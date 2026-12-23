@@ -24,8 +24,9 @@ Uma etapa só fecha quando o critério de pronto passa no CI em Windows, macOS e
 - [x] Base local de pacotes populares e maliciosos, com script de atualização
 - [x] Regras, uma por arquivo, cada uma com seus testes
 - [x] Motor de decisão com modo offline e sugestão
-- [ ] Resolução da árvore sem executar código
-- [ ] Allowlist de scripts no npm: decidir como rodar só os scripts dos pacotes da lista
+- [x] Resolução da árvore sem executar código, com análise incremental e OSV em lote
+- [x] Allowlist de scripts no npm: `npm rebuild` só nos pacotes da lista (ADR-0013)
+- [x] Orquestração do `check` e do `scan` no core
 - [ ] Comandos `check` e `scan`
 
 **Pronto quando:** `check` acerta todos os casos, com e sem rede.

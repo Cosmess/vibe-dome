@@ -190,7 +190,7 @@ Cada falso positivo empurra a pessoa a desinstalar o vibe-dome. Por isso:
 ### Detalhes que evitam erro
 
 - **OSV mistura malware com vulnerabilidade comum.** É malware quando o ID ou um alias começa com `MAL-`, ou quando o registro traz `CWE-506`. O `axois` aparece com os dois tipos de registro; não conte com ter sempre o `MAL-`.
-- **Vulnerabilidade comum não bloqueia.** O `scan` informa. Se bloqueasse, quase todo projeto real travaria.
+- **Vulnerabilidade comum não bloqueia.** O `scan` informa ([ADR-0015](adr/0015-scan-procura-malware-nas-versoes-instaladas.md)). Se bloqueasse, quase todo projeto real travaria.
 - **Consulte o OSV com a versão resolvida.** Malware em uma versão antiga do `axios` não condena o pacote inteiro.
 - **Semelhança:** compare edição de caracteres (com transposição), troca de `-`, `_` e `.`, prefixo ou sufixo extra e caracteres parecidos. Seja mais rigoroso com nomes curtos.
 - **Pacotes com escopo:** compare escopo e nome separadamente. Escopo do npm tem dono: dentro de um escopo popular (`@types`, `@aws-sdk`) só a organização publica, então não há imitação; um erro de digitação ali (`@types/nod`) não existe e vira `NOT_FOUND` com sugestão. Imitação com escopo é escopo desconhecido parecido com um popular (`@typess/node`) ou o projeto popular usado como organização (`@axios/axios`).
@@ -199,10 +199,10 @@ Cada falso positivo empurra a pessoa a desinstalar o vibe-dome. Por isso:
 - **PyPI:** normalize nomes conforme a PEP 503. A API oficial não dá downloads confiáveis; use uma lista local de populares.
 - **Data de upload no PyPI:** peça o JSON com `Accept: application/vnd.pypi.simple.v1+json`.
 - **Scripts:** o `init` desliga scripts na configuração do npm e exige wheel no pip. O hook só age se o comando tentar religar.
-- **Allowlist inicial de scripts.** Desligar scripts quebra pacotes populares que precisam deles (por exemplo `prisma`, `@prisma/client`, `esbuild`, `husky`). O `init` já vem com uma lista curta, versionada no repositório e revisada a cada release, no estilo do `onlyBuiltDependencies` do pnpm. O bloqueio explica como pedir a inclusão de outro pacote. O npm não tem allowlist nativa de scripts: defina no começo da etapa 1 como o vibe-dome roda os scripts dos pacotes da lista depois do `install`, sem executar os dos outros.
+- **Allowlist inicial de scripts.** Desligar scripts quebra pacotes populares que precisam deles (por exemplo `prisma`, `@prisma/client`, `esbuild`, `husky`). O `init` já vem com uma lista curta, versionada no repositório e revisada a cada release, no estilo do `onlyBuiltDependencies` do pnpm. O bloqueio explica como pedir a inclusão de outro pacote. O npm não tem allowlist nativa de scripts: o vibe-dome roda `npm rebuild <nome>@<versão>` só nos pacotes da lista que passaram pela verificação, depois do `install` com scripts desligados ([ADR-0013](adr/0013-allowlist-de-scripts-por-npm-rebuild.md)).
 - **sdist sem wheel:** pacotes antigos de Python puro às vezes só têm código-fonte. Antes de fixar a regra, meça no benchmark quantos dos populares caem nela.
 - **Correção urgente:** `FRESH_VERSION` não se aplica quando a versão corrige falha listada no OSV.
-- **Árvore npm:** `npm install --package-lock-only --ignore-scripts` em pasta temporária.
+- **Árvore npm:** `npm install --package-lock-only --ignore-scripts` em pasta temporária ([ADR-0014](adr/0014-resolucao-da-arvore-sem-executar-codigo.md)).
 - **Árvore Python:** resolva só com wheels. Nunca permita build de código-fonte. Não escreva um resolvedor: use `pip install --dry-run --report - --only-binary :all:` em ambiente temporário, ou `uv pip compile --only-binary :all:` quando houver uv. A resolução depende da plataforma e da versão do Python: use as do ambiente do usuário.
 
 ## Hook

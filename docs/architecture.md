@@ -39,7 +39,7 @@ Visão de alto nível do vibe-dome no MVP. Os detalhes de cada regra e do contra
 | `agent/` | Fonte única das instruções do agente e o build do formato do Claude Code | — |
 | `benchmark/` | Casos, fixtures gravadas e, depois, o script de medição | `core` (a partir da etapa 1) |
 
-Regra de dependência: `core` não importa nada de `cli`, `hooks` ou do terminal, e não sabe qual agente o chamou. Um teste de arquitetura vai garantir isso a partir da etapa 1.
+Regra de dependência: `core` não importa nada de `cli`, `hooks` ou do terminal, e não sabe qual agente o chamou. O teste `packages/core/test/architecture.test.ts` garante isso: o core só importa `node:` e arquivos do próprio `src`.
 
 ## Decisão
 

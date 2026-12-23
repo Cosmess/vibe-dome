@@ -8,14 +8,9 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 
 **Última atualização:** 2026-12-23
 
-**Onde paramos:** etapa 1 em andamento. PR #4: contrato, limites, nomes e versões, base local, `LOOKALIKE` e `IMPORT_NAME`. PR #5: faixas de versão, HTTP com cache e prazo, clientes de npm, PyPI e OSV, as regras restantes e o motor `Engine.evaluate`, que acerta os 17 casos de pacote do benchmark (com e sem rede) que não dependem da árvore.
+**Onde paramos:** etapa 1 em andamento. PRs #4 e #5 mergeadas (contrato, base local, regras e motor). PR #6: resolução da árvore com npm, pip e uv sem executar código, análise incremental, OSV em lote, `check` e `scan` no core, allowlist de scripts (ADR-0013) e o harness do benchmark. Os 19 casos de pacote passam pelo `check`, com e sem rede (`benchmark/test/run.test.ts`).
 
-**Próximo passo:** etapa 1, terceira PR:
-
-1. Resolução da árvore sem executar código (npm `install --package-lock-only --ignore-scripts --before`; pip `--dry-run --report --only-binary :all:` e uv), avaliando cada nó com `Engine.evaluate(pedido, { path })`. Destrava os casos `synthetic-npm-fresh-transitive-cutoff` e `synthetic-npm-malicious-third-level` (hoje `it.todo` em `packages/core/test/engine.test.ts`).
-2. Análise incremental contra o lockfile.
-3. CLI `check` e `scan` (`--json`; saída 0, 1 ou 2) e o runner do benchmark.
-4. Decidir a allowlist de scripts no npm.
+**Próximo passo:** etapa 1, última PR: a CLI `vibe-dome check` e `vibe-dome scan` (`--json`; saída 0, 1 ou 2) sobre o `check` e o `scan` do core, e `pnpm benchmark`, que imprime a tabela dos casos com o tempo de cada um. Com ela a etapa 1 fecha; depois, a etapa 2 (hook).
 
 **Pendências do humano:** reservar `vibe-dome` e a organização `@vibe-dome` no npm (com `@vibe-dome/canary`) e `vibe-dome` no PyPI. Em 23/12/2026 os três nomes estavam livres (`npm view` e `pypi.org/pypi/vibe-dome/json` devolveram 404).
 
@@ -34,11 +29,41 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 |---|---|---|
 | Fundação da documentação | Concluída | #1 |
 | 0 — Fundação (código, fixtures e casos) | Concluída (falta a reserva dos nomes) | #2 |
-| 1 — Núcleo e CLI | Em andamento | #4, #5 |
+| 1 — Núcleo e CLI | Em andamento | #4, #5, #6 |
 | 2 — Hook do Claude Code | Pendente | — |
 | 3 — Plugin e versão 0.1 | Pendente | — |
 
 ## Registro
+
+### 2026-12-23 — Etapa 1, parte 3: árvore, check e scan no core (PR #6)
+
+Entregue:
+
+- `tree/npm.ts`: resolução com `npm install --package-lock-only --ignore-scripts --before --registry` em pasta temporária e leitura do package-lock (versões 2 e 3; a 1 só para o incremental), com o caminho mais curto pela resolução de `node_modules`. Workspaces e `link` não viram nó; git, URL e registry não autorizado viram `UNTRUSTED_SOURCE`.
+- `tree/python.ts`: `pip --isolated install --dry-run --report --only-binary :all:` com `--uploaded-prior-to` quando o pip tem a opção, ou `uv pip compile --only-binary :all: --exclude-newer --no-config`; leitura do relatório do pip e da saída do uv, com o grafo pelas `Requires-Dist` e pelas anotações `# via`.
+- Pedidos validados e escritos em arquivo (package.json, requirements), nunca na linha de comando. `process.ts` não usa shell, exceto o `npm.cmd` no Windows, com os argumentos conferidos.
+- `clients/osv.ts`: `queryBatch` (`/v1/querybatch`, até 1.000 por requisição) com o detalhe de cada id que não é `MAL-` (`/v1/vulns/{id}`), porque malware também aparece como GHSA com alias `MAL-` ou `CWE-506`. `Engine.prefetchOsv` guarda o lote, e `evaluate` o usa.
+- `check.ts`: pacotes pedidos primeiro; se todos passam e há rede, a árvore, só nos nós novos (incremental), com prazo de 60 s. Devolve também o plano de scripts.
+- `scan.ts` (ADR-0015) e `project.ts` (package-lock, uv.lock, requirements.txt).
+- Allowlist de scripts (ADR-0013): `npm rebuild <nome>@<versão>` só nos pacotes da lista, depois do install. Os scripts foram conferidos no registry: esbuild 0.28.2 e `@prisma/engines` 7.10.1 têm `postinstall`; prisma e `@prisma/client` só na linha 6.x; husky 9.1.7 não tem script e saiu da lista.
+- Benchmark: `src/fake-fetch.ts`, `src/scenarios.ts` e `src/harness.ts`; `test/run.test.ts` roda os 19 casos de pacote pelo `check`, com e sem rede. Saídas reais de árvore em `benchmark/trees/` (`scripts/record-trees.ts`).
+- Teste de arquitetura: o core só importa `node:` e o próprio `src`, e não menciona agente nem hook.
+
+Conferido antes de implementar (ADR-0014): npm 12.2, pip 26.2 e uv 0.14 têm as opções usadas. Com o cache do npm vazio, a resolução do axios só buscou packuments (nenhum `.tgz` no cache) e não criou `node_modules`; o relatório do pip não instalou nada no venv. Com o corte, o npm resolveu o axios 1.22.0, a mesma versão do motor.
+
+Verificação:
+
+```
+$ pnpm lint
+Checked 110 files in 18ms. No fixes applied.
+$ pnpm typecheck
+benchmark typecheck: Done
+packages/core typecheck: Done
+packages/cli typecheck: Done
+$ pnpm test
+ Test Files  16 passed (16)
+      Tests  273 passed (273)
+```
 
 ### 2026-12-23 — Etapa 1, parte 2: clientes, regras e motor (PR #5)
 

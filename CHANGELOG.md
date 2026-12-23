@@ -12,3 +12,4 @@ Todas as mudanças relevantes deste projeto ficam aqui. O formato segue o [Keep 
 - Fixtures de npm, PyPI e OSV gravadas só com metadados, e 32 casos de benchmark com resultado esperado online e offline.
 - Contrato do core, limites, base local de populares e maliciosos e as regras `LOOKALIKE` e `IMPORT_NAME`.
 - Clientes de npm, PyPI e OSV com cache e prazo, faixas de versão do npm e da PEP 440, as demais regras e o motor de decisão com modo offline.
+- Resolução da árvore com npm, pip e uv sem executar código, análise incremental, OSV em lote, `check` e `scan` no core e allowlist de scripts do npm.
