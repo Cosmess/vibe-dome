@@ -1,0 +1,18 @@
+{
+  "url": "https://pypi.org/pypi/opencv-python/json",
+  "method": "GET",
+  "status": 200,
+  "recordedAt": "2026-12-23T21:28:51.482Z",
+  "sha256": "d86a772b0f02c2648f139435d40a60fb92ebd00a8f048773c0f6c224dd5a3a43",
+  "body": {
+    "info": {
+      "name": "opencv-python",
+      "version": "5.1.0.95",
+      "summary": "Wrapper package for OpenCV python bindings.",
+      "yanked": false,
+      "project_urls": {
+        "Homepage": "https://github.com/opencv/opencv-python"
+      }
+    }
+  }
+}

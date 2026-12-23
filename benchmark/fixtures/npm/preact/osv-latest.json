@@ -1,0 +1,17 @@
+{
+  "url": "https://api.osv.dev/v1/query",
+  "method": "POST",
+  "status": 200,
+  "recordedAt": "2026-12-23T21:28:51.135Z",
+  "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "body": {
+    "vulns": []
+  },
+  "requestBody": {
+    "package": {
+      "name": "preact",
+      "ecosystem": "npm"
+    },
+    "version": "11.3.0"
+  }
+}

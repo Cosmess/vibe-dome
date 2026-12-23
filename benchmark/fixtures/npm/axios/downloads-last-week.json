@@ -1,0 +1,13 @@
+{
+  "url": "https://api.npmjs.org/downloads/point/last-week/axios",
+  "method": "GET",
+  "status": 200,
+  "recordedAt": "2026-12-23T21:28:47.100Z",
+  "sha256": "9225ba71954923581a080ebdbdfd92e9df0437b4370360e3f81a573f9658457d",
+  "body": {
+    "downloads": 151491174,
+    "start": "2026-12-16",
+    "end": "2026-12-22",
+    "package": "axios"
+  }
+}

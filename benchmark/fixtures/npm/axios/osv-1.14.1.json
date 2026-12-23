@@ -1,0 +1,552 @@
+{
+  "url": "https://api.osv.dev/v1/query",
+  "method": "POST",
+  "status": 200,
+  "recordedAt": "2026-12-23T21:28:49.188Z",
+  "sha256": "1b79d078ff7edc35da3fa486bce0ef152f0ba425178f237381641435eeb3e681",
+  "body": {
+    "vulns": [
+      {
+        "id": "GHSA-26pv-57r2-4g6r",
+        "aliases": [
+          "CVE-2026-144616"
+        ],
+        "summary": "Axios: allowAbsoluteUrls bypass can redirect requests from a slash-only baseURL",
+        "published": "2026-12-04T03:30:59Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-918"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-35jp-ww65-95wh",
+        "aliases": [
+          "CVE-2026-44494"
+        ],
+        "summary": "axios Vulnerable to Full Man-in-the-Middle via Prototype Pollution Gadget in `config.proxy`",
+        "published": "2026-05-29T16:04:00Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-1321",
+            "CWE-441"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-3g43-6gmg-66jw",
+        "aliases": [
+          "CVE-2026-44495"
+        ],
+        "summary": "axios Vulnerable to Credential Theft and Response Hijacking via Prototype Pollution Gadget in Config Merge",
+        "published": "2026-05-29T16:07:31Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-1321",
+            "CWE-94"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-3p68-rc4w-qgx5",
+        "aliases": [
+          "CVE-2025-62718"
+        ],
+        "summary": "Axios has a NO_PROXY Hostname Normalization Bypass that Leads to SSRF",
+        "published": "2026-04-09T17:32:19Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-441",
+            "CWE-918"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-3pq3-5fj3-cg6v",
+        "aliases": [
+          "CVE-2026-101898"
+        ],
+        "summary": "Axios: HTTP/2 adapter bypasses configured DNS lookup and proxy controls",
+        "published": "2026-09-30T15:02:14Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-918"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-3w6x-2g7m-8v23",
+        "aliases": [
+          "CVE-2026-42044"
+        ],
+        "summary": "Axios: Invisible JSON Response Tampering via Prototype Pollution Gadget in `parseReviver`",
+        "published": "2026-05-05T00:19:33Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-1321",
+            "CWE-915"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-42h9-826w-cgv3",
+        "aliases": [
+          "CVE-2026-67313"
+        ],
+        "summary": "Axios: Excessive recursion in formDataToJSON can cause denial of service",
+        "published": "2026-07-20T17:58:59Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-400",
+            "CWE-674"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-445q-vr5w-6q77",
+        "aliases": [
+          "CVE-2026-42037"
+        ],
+        "summary": "Axios: CRLF Injection in multipart/form-data body via unsanitized blob.type in formDataToStream",
+        "published": "2026-05-05T00:40:45Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-93"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-4hqw-qxg8-jxx2",
+        "aliases": [
+          "CVE-2026-101900"
+        ],
+        "summary": "Axios: Fetch Adapter Header Injection via Inherited FormData getHeaders",
+        "published": "2026-09-30T15:34:46Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-1321",
+            "CWE-693",
+            "CWE-74"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-542g-h47m-68v8",
+        "aliases": [
+          "CVE-2026-101901"
+        ],
+        "summary": "Axios: Denial of Service via Unhandled 'error' Event in HTTP/2 ClientHttp2Session Initialization",
+        "published": "2026-09-30T15:01:07Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-400"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-5c9x-8gcm-mpgx",
+        "aliases": [
+          "CVE-2026-42034"
+        ],
+        "summary": "Axios' HTTP adapter-streamed uploads bypass maxBodyLength when maxRedirects: 0",
+        "published": "2026-05-05T00:33:25Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-770"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-62hf-57xw-28j9",
+        "aliases": [
+          "CVE-2026-42039"
+        ],
+        "summary": "Axios: unbounded recursion in toFormData causes DoS via deeply nested request data",
+        "published": "2026-05-05T00:34:32Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-674"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-6746-99mh-37fc",
+        "aliases": [
+          "CVE-2026-139876"
+        ],
+        "summary": "axios: Prototype-polluted unsubscribe causes an uncaught exception in fetch signal cleanup",
+        "published": "2026-12-22T18:38:17Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-1321"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-6chq-wfr3-2hj9",
+        "aliases": [
+          "CVE-2026-42035"
+        ],
+        "summary": "Axios: Header Injection via Prototype Pollution",
+        "published": "2026-05-05T00:25:47Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-113",
+            "CWE-1321"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-777c-7fjr-54vf",
+        "aliases": [
+          "CVE-2026-44488"
+        ],
+        "summary": "Allocation of Resources Without Limits or Throttling in Axios",
+        "published": "2026-06-04T14:21:37Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-770"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-7q8q-rj6j-mhjq",
+        "aliases": [
+          "CVE-2026-67319"
+        ],
+        "summary": "Axios: Nested axios option objects can consume polluted prototype values",
+        "published": "2026-07-20T22:37:31Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-1321"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-898c-q2cr-xwhg",
+        "aliases": [
+          "CVE-2026-44490"
+        ],
+        "summary": "axios has DoS & Header Injection via Prototype Pollution Read-Side Gadgets in axios merge functions",
+        "published": "2026-05-29T15:54:57Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-1321"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-9fr6-4gfg-395g",
+        "aliases": [
+          "CVE-2026-101902"
+        ],
+        "summary": "Axios: Prototype-Pollution Gadget in the Default Instance Allows Inherited Object.prototype.method to Override HTTP Method",
+        "published": "2026-09-30T15:12:49Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-1321"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-fvcv-3m26-pcqx",
+        "aliases": [
+          "CVE-2026-40175"
+        ],
+        "summary": "Axios has Unrestricted Cloud Metadata Exfiltration via Header Injection Chain",
+        "published": "2026-04-10T19:47:16Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-113",
+            "CWE-444",
+            "CWE-918"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-hfxv-24rg-xrqf",
+        "aliases": [
+          "CVE-2026-44496"
+        ],
+        "summary": "Axios: Regular Expression Denial of Service (ReDoS) via Cookie Name Injection",
+        "published": "2026-06-04T14:24:06Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-1333",
+            "CWE-400"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-j5f8-grm9-p9fc",
+        "aliases": [
+          "CVE-2026-44486"
+        ],
+        "summary": "Axios: Proxy-Authorization header leaks to redirect target when proxy is re-evaluated to direct connection",
+        "published": "2026-06-04T14:15:01Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-200"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-j8rh-479h-cp32",
+        "aliases": [
+          "CVE-2026-101904"
+        ],
+        "summary": "Axios: Header Injection via Inherited headers After Minimal Interceptor",
+        "published": "2026-09-30T15:35:14Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-1321",
+            "CWE-74"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-jqh4-m9w3-8hp9",
+        "aliases": [
+          "CVE-2026-67317"
+        ],
+        "summary": "Axios: Fetch adapter `ReadableStream` uploads bypass `maxBodyLength`",
+        "published": "2026-07-20T22:27:12Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-770"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-m7pr-hjqh-92cm",
+        "aliases": [
+          "CVE-2026-42038"
+        ],
+        "summary": "Axios: no_proxy bypass via IP alias allows SSRF",
+        "published": "2026-05-05T00:40:17Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-918"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-mmx7-hfxf-jppx",
+        "aliases": [
+          "CVE-2026-67316"
+        ],
+        "summary": "Axios: Prototype pollution gadgets can alter axios request construction",
+        "published": "2026-07-20T22:25:07Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-1321"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-mwf2-3pr3-8698",
+        "aliases": [
+          "CVE-2026-67318"
+        ],
+        "summary": "Axios: HTTP/2 streamed uploads bypass `maxBodyLength`",
+        "published": "2026-07-20T22:37:03Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-400"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-p92q-9vqr-4j8v",
+        "aliases": [
+          "CVE-2026-44487"
+        ],
+        "summary": "Axios: Proxy-Authorization Credential Leak to Origin Server Across HTTP-to-HTTPS Redirect in Axios Node.js HTTP Adapter",
+        "published": "2026-06-04T14:19:53Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-201"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-pf86-5x62-jrwf",
+        "aliases": [
+          "CVE-2026-42033"
+        ],
+        "summary": "Axios: Prototype Pollution Gadgets - Response Tampering, Data Exfiltration, and Request Hijacking",
+        "published": "2026-05-05T00:26:29Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-1321"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-pmv8-rq9r-6j72",
+        "aliases": [
+          "CVE-2026-67312"
+        ],
+        "summary": "Axios: Deep formToJSON Key Recursion Can Cause Denial of Service",
+        "published": "2026-07-20T17:48:18Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-400",
+            "CWE-770"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-pmwg-cvhr-8vh7",
+        "aliases": [
+          "CVE-2026-42043"
+        ],
+        "summary": "Axios: Incomplete Fix for CVE-2025-62718 — NO_PROXY Protection Bypassed via RFC 1122 Loopback Subnet (127.0.0.0/8) in Axios 1.15.0",
+        "published": "2026-05-05T00:20:58Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-183",
+            "CWE-441",
+            "CWE-918"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-q8qp-cvcw-x6jj",
+        "aliases": [
+          "CVE-2026-42264"
+        ],
+        "summary": "Axios has prototype pollution read-side gadgets in HTTP adapter that allow credential injection and request hijacking",
+        "published": "2026-05-05T00:18:38Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-1321"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-vf2m-468p-8v99",
+        "aliases": [
+          "CVE-2026-42036"
+        ],
+        "summary": "Axios: HTTP adapter streamed responses bypass maxContentLength",
+        "published": "2026-05-05T00:26:57Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-770"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-vh66-26gq-q6x8",
+        "aliases": [
+          "CVE-2026-101908"
+        ],
+        "summary": "Axios: Prototype pollution gadget in fetch adapter can alter outbound requests",
+        "published": "2026-09-30T15:13:16Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-1321"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-w9j2-pvgh-6h63",
+        "aliases": [
+          "CVE-2026-42041"
+        ],
+        "summary": "Axios: Authentication Bypass via Prototype Pollution Gadget in `validateStatus` Merge Strategy",
+        "published": "2026-05-05T00:21:39Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-1321",
+            "CWE-287"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-xhjh-pmcv-23jw",
+        "aliases": [
+          "CVE-2026-42040"
+        ],
+        "summary": "Axios: Null Byte Injection via Reverse-Encoding in AxiosURLSearchParams",
+        "published": "2026-05-05T00:18:03Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-116",
+            "CWE-626"
+          ]
+        }
+      },
+      {
+        "id": "GHSA-xx6v-rp6x-q39c",
+        "aliases": [
+          "CVE-2026-42042"
+        ],
+        "summary": "Axios: XSRF Token Cross-Origin Leakage via Prototype Pollution Gadget in `withXSRFToken` Boolean Coercion",
+        "published": "2026-05-05T00:25:22Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-183",
+            "CWE-201"
+          ]
+        }
+      },
+      {
+        "id": "MAL-2026-2307",
+        "aliases": [
+          "GHSA-fw8c-xr5c-95f9"
+        ],
+        "summary": "Malicious code in axios (npm)",
+        "published": "2026-03-31T03:15:49Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": null
+        }
+      }
+    ]
+  },
+  "requestBody": {
+    "package": {
+      "name": "axios",
+      "ecosystem": "npm"
+    },
+    "version": "1.14.1"
+  }
+}

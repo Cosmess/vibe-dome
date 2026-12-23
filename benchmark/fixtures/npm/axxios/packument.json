@@ -1,0 +1,41 @@
+{
+  "url": "https://registry.npmjs.org/axxios",
+  "method": "GET",
+  "status": 200,
+  "recordedAt": "2026-12-23T21:28:47.143Z",
+  "sha256": "9ffc3fe6a6e38904229bf4240363a2ca241bc74cf2020c24da2c758591eee233",
+  "body": {
+    "name": "axxios",
+    "dist-tags": {
+      "latest": "0.1.0"
+    },
+    "time": {
+      "created": "2021-07-10T00:13:15.694Z",
+      "0.1.0": "2021-07-10T00:13:15.882Z",
+      "modified": "2022-04-11T16:26:21.922Z"
+    },
+    "versions": {
+      "0.1.0": {
+        "dependencies": {
+          "@testing-library/jest-dom": "^5.14.1",
+          "@testing-library/react": "^11.2.7",
+          "@testing-library/user-event": "^12.8.3",
+          "antd": "^4.16.6",
+          "antd-mobile": "^2.3.4",
+          "axios": "^0.21.1",
+          "better-scroll": "^2.4.1",
+          "hook-debounce": "^0.1.0",
+          "mockjs": "^1.1.0",
+          "rc-bullets": "^1.5.14",
+          "react": "^17.0.2",
+          "react-dom": "^17.0.2",
+          "react-lazyload": "^3.2.0",
+          "react-loadable": "^5.5.0",
+          "react-router-dom": "^5.2.0",
+          "react-scripts": "4.0.3",
+          "web-vitals": "^1.1.2"
+        }
+      }
+    }
+  }
+}
