@@ -2,8 +2,8 @@
   "url": "https://api.osv.dev/v1/query",
   "method": "POST",
   "status": 200,
-  "recordedAt": "2026-12-23T21:28:49.188Z",
-  "sha256": "1b79d078ff7edc35da3fa486bce0ef152f0ba425178f237381641435eeb3e681",
+  "recordedAt": "2026-12-23T23:14:54.408Z",
+  "sha256": "eb5323a2bdda5f79710c3405cbbc08d00bdd0edf1817b74a6d7e5b81caeba981",
   "body": {
     "vulns": [
       {

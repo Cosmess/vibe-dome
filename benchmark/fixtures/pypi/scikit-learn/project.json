@@ -2,7 +2,7 @@
   "url": "https://pypi.org/pypi/scikit-learn/json",
   "method": "GET",
   "status": 200,
-  "recordedAt": "2026-12-23T21:28:51.571Z",
+  "recordedAt": "2026-12-23T23:14:57.097Z",
   "sha256": "972a6a61e03b8d6497ba6ba5cc01f33a2c716e75de29e03cff120ca743b41e32",
   "body": {
     "info": {

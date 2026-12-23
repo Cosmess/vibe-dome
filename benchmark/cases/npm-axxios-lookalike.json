@@ -31,6 +31,7 @@
   "fixtures": [
     "npm/axxios/packument.json",
     "npm/axxios/downloads-last-week.json",
-    "npm/axxios/osv.json"
+    "npm/axxios/osv.json",
+    "npm/axxios/osv-resolved.json"
   ]
 }

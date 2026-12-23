@@ -2,7 +2,7 @@
   "url": "https://pypi.org/simple/cv2/",
   "method": "GET",
   "status": 200,
-  "recordedAt": "2026-12-23T21:28:51.240Z",
+  "recordedAt": "2026-12-23T23:14:56.604Z",
   "sha256": "14812c1825cc68094f69910549c8b2f99a6f71ffe581fd1a43312eeae908b025",
   "body": {
     "name": "cv2",

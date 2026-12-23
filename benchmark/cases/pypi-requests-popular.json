@@ -25,6 +25,6 @@
   "fixtures": [
     "pypi/requests/simple.json",
     "pypi/requests/project.json",
-    "pypi/requests/osv-latest.json"
+    "pypi/requests/osv-resolved.json"
   ]
 }

@@ -12,6 +12,11 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parsePackument } from "../../packages/core/src/clients/npm.ts";
+import { parseSimple } from "../../packages/core/src/clients/pypi.ts";
+import { DEFAULT_LIMITS } from "../../packages/core/src/limits.ts";
+import type { PackageMetadata } from "../../packages/core/src/metadata.ts";
+import { resolveVersion } from "../../packages/core/src/resolve.ts";
 
 const FIXTURES_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures");
 const USER_AGENT = "vibe-dome-fixture-recorder (+https://github.com/Cosmess/vibe-dome)";
@@ -72,10 +77,13 @@ function trimPackument(body: Json): Json {
       if (manifest.hasInstallScript !== undefined)
         entry.hasInstallScript = manifest.hasInstallScript;
       if (isObject(manifest.scripts)) {
-        const lifecycle = ["preinstall", "install", "postinstall"].filter(
-          (name) => isObject(manifest.scripts) && manifest.scripts[name] !== undefined,
-        );
-        if (lifecycle.length > 0) entry.installScripts = lifecycle;
+        // Só os scripts de ciclo de instalação, no mesmo formato do packument.
+        const scripts: { [key: string]: Json } = {};
+        for (const name of ["preinstall", "install", "postinstall"]) {
+          const script = manifest.scripts[name];
+          if (script !== undefined) scripts[name] = script;
+        }
+        if (Object.keys(scripts).length > 0) entry.scripts = scripts;
       }
       if (isObject(manifest.dependencies)) entry.dependencies = manifest.dependencies;
       versions[version] = entry;
@@ -216,20 +224,24 @@ async function main(): Promise<void> {
     await npmPackage(name);
   }
   await osv("npm/axios/osv-1.14.1.json", "npm", "axios", "1.14.1");
-  await osv("npm/axxios/osv.json", "npm", "axxios");
-  await osv("npm/axois/osv.json", "npm", "axois");
-  await osv("npm/axiosqqq/osv.json", "npm", "axiosqqq");
+  for (const name of ["axxios", "axois", "axiosqqq"]) {
+    await osv(`npm/${name}/osv.json`, "npm", name);
+  }
 
-  for (const name of ["axios", "preact"]) {
-    const latest = await latestNpm(name);
-    await osv(`npm/${name}/osv-latest.json`, "npm", name, latest);
+  // A versão que o motor consulta no OSV é a que ele resolve com o corte de data.
+  for (const name of ["axios", "axxios", "preact"]) {
+    const version = resolved(
+      parsePackument(name, await readBody(`npm/${safe(name)}/packument.json`)),
+    );
+    await osv(`npm/${name}/osv-resolved.json`, "npm", name, version);
   }
 
   for (const name of ["cv2", "sklearn", "opencv-python", "scikit-learn", "requests"]) {
     await pypiPackage(name);
   }
   await osv("pypi/sklearn/osv.json", "PyPI", "sklearn");
-  await osv("pypi/requests/osv-latest.json", "PyPI", "requests", await latestPypi("requests"));
+  const requests = resolved(parseSimple("requests", await readBody("pypi/requests/simple.json")));
+  await osv("pypi/requests/osv-resolved.json", "PyPI", "requests", requests);
 }
 
 async function readBody(path: string): Promise<Json> {
@@ -237,17 +249,9 @@ async function readBody(path: string): Promise<Json> {
   return fixture.body;
 }
 
-async function latestNpm(name: string): Promise<string> {
-  const body = await readBody(`npm/${safe(name)}/packument.json`);
-  const latest = isObject(body) && isObject(body["dist-tags"]) ? body["dist-tags"].latest : null;
-  if (typeof latest !== "string") throw new Error(`sem dist-tag latest para ${name}`);
-  return latest;
-}
-
-async function latestPypi(name: string): Promise<string> {
-  const body = await readBody(`pypi/${name}/project.json`);
-  const version = isObject(body) && isObject(body.info) ? body.info.version : null;
-  if (typeof version !== "string") throw new Error(`sem versão atual para ${name}`);
+function resolved(metadata: PackageMetadata): string {
+  const version = resolveVersion(metadata, undefined, new Date(), DEFAULT_LIMITS).resolved;
+  if (!version) throw new Error(`sem versão resolvida para ${metadata.name}`);
   return version;
 }
 

@@ -2,7 +2,7 @@
   "url": "https://pypi.org/pypi/cv2/json",
   "method": "GET",
   "status": 404,
-  "recordedAt": "2026-12-23T21:28:51.270Z",
+  "recordedAt": "2026-12-23T23:14:56.817Z",
   "sha256": "b82014934f66beeb9e05a37f65357c4b50db0349d25d68d818ed0319dd4feb40",
   "body": {
     "message": "Not Found"
