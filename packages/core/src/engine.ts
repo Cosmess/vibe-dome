@@ -6,7 +6,7 @@
 
 import { defaultLocalBase, isMaliciousVersion, type LocalBase } from "./base/local-base.ts";
 import { NpmClient } from "./clients/npm.ts";
-import { OsvClient } from "./clients/osv.ts";
+import { OsvClient, type OsvQuery } from "./clients/osv.ts";
 import { PypiClient } from "./clients/pypi.ts";
 import {
   type Cache,
@@ -64,13 +64,15 @@ const RULES: Rule[] = [
 class Timeout extends Error {}
 
 export class Engine {
-  private readonly base: LocalBase;
-  private readonly limits: Limits;
-  private readonly now: () => Date;
-  private readonly offline: boolean;
+  readonly base: LocalBase;
+  readonly limits: Limits;
+  readonly now: () => Date;
+  readonly offline: boolean;
   private readonly npm: NpmClient;
   private readonly pypi: PypiClient;
   private readonly osv: OsvClient;
+  /** Resultados do OSV buscados em lote, por `ecossistema nome versão`. */
+  private readonly prefetched = new Map<string, Vulnerability[]>();
 
   constructor(options: EngineOptions = {}) {
     this.base = options.base ?? defaultLocalBase();
@@ -85,6 +87,36 @@ export class Engine {
     this.npm = new NpmClient(http);
     this.pypi = new PypiClient(http);
     this.osv = new OsvClient(http);
+  }
+
+  /**
+   * Busca no OSV, em lote, as consultas que `evaluate` faria para cada pacote: por versão
+   * e, para não popular, pelo pacote inteiro. Usado antes de avaliar uma árvore.
+   */
+  async prefetchOsv(queries: OsvQuery[]): Promise<void> {
+    const all: OsvQuery[] = [];
+    for (const q of queries) {
+      all.push(q);
+      const request = { ecosystem: q.ecosystem, name: q.name, source: "registry" as const };
+      if (!this.isPopular(request)) all.push({ ecosystem: q.ecosystem, name: q.name });
+    }
+    const pending = [...new Map(all.map((q) => [osvKey(q), q])).values()].filter(
+      (q) => !this.prefetched.has(osvKey(q)),
+    );
+    const results = await this.osv.queryBatch(pending);
+    for (const [i, q] of pending.entries()) this.prefetched.set(osvKey(q), results[i] ?? []);
+  }
+
+  /** Consulta em lote sem guardar: para o `scan`. */
+  osvBatch(queries: OsvQuery[]): Promise<Vulnerability[][]> {
+    return this.osv.queryBatch(queries);
+  }
+
+  private async vulns(query: OsvQuery): Promise<Vulnerability[]> {
+    return (
+      this.prefetched.get(osvKey(query)) ??
+      this.osv.query(query.ecosystem, query.name, query.version)
+    );
   }
 
   async evaluate(request: PackageRequest, options: EvaluateOptions = {}): Promise<Verdict> {
@@ -191,8 +223,8 @@ export class Engine {
     const queried = requestedExact ?? resolved;
 
     const [versionVulns, packageVulns] = await Promise.all([
-      queried ? this.osv.query(ecosystem, name, queried) : Promise.resolve([]),
-      popular ? Promise.resolve([]) : this.osv.query(ecosystem, name),
+      queried ? this.vulns({ ecosystem, name, version: queried }) : Promise.resolve([]),
+      popular ? Promise.resolve([]) : this.vulns({ ecosystem, name }),
     ]);
 
     const context: RuleContext = {
@@ -238,14 +270,18 @@ export class Engine {
     if (!fresh || !context.mature || fresh === context.mature) return false;
     const fixed = (vulns: Vulnerability[]) => vulns.filter((v) => !v.withdrawn && !isMalware(v));
     const old = fixed(
-      await this.osv.query(context.request.ecosystem, context.request.name, context.mature),
+      await this.vulns({
+        ecosystem: context.request.ecosystem,
+        name: context.request.name,
+        version: context.mature,
+      }),
     );
     if (old.length === 0) return false;
     const still = new Set(fixed(context.versionVulns).map((v) => v.id));
     return old.some((v) => !still.has(v.id));
   }
 
-  private isPopular(request: PackageRequest): boolean {
+  isPopular(request: Pick<PackageRequest, "ecosystem" | "name">): boolean {
     const { ecosystem, name } = request;
     return this.base.popular(ecosystem).get(canonicalName(ecosystem, name)) !== undefined;
   }
@@ -273,3 +309,5 @@ function isEstablished(metadata: PackageMetadata | null, now: Date, limits: Limi
     age >= limits.establishedMinAgeDays && metadata.versions.size >= limits.establishedMinVersions
   );
 }
+
+const osvKey = (q: OsvQuery) => `${q.ecosystem} ${q.name} ${q.version ?? ""}`;
