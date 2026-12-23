@@ -193,7 +193,8 @@ Cada falso positivo empurra a pessoa a desinstalar o vibe-dome. Por isso:
 - **Vulnerabilidade comum não bloqueia.** O `scan` informa. Se bloqueasse, quase todo projeto real travaria.
 - **Consulte o OSV com a versão resolvida.** Malware em uma versão antiga do `axios` não condena o pacote inteiro.
 - **Semelhança:** compare edição de caracteres (com transposição), troca de `-`, `_` e `.`, prefixo ou sufixo extra e caracteres parecidos. Seja mais rigoroso com nomes curtos.
-- **Pacotes com escopo:** compare escopo e nome separadamente. `@types/nod` imita `@types/node`; `@axios/axios` usa um escopo falso com o nome de um pacote popular sem escopo.
+- **Pacotes com escopo:** compare escopo e nome separadamente. Escopo do npm tem dono: dentro de um escopo popular (`@types`, `@aws-sdk`) só a organização publica, então não há imitação; um erro de digitação ali (`@types/nod`) não existe e vira `NOT_FOUND` com sugestão. Imitação com escopo é escopo desconhecido parecido com um popular (`@typess/node`) ou o projeto popular usado como organização (`@axios/axios`).
+- **Pacote estabelecido não é imitação:** mais de 365 dias e pelo menos 5 versões. No PyPI, que não tem downloads confiáveis, é o sinal que substitui os downloads.
 - **Pacote popular nunca é `LOOKALIKE`.** `preact` não pode ser barrado por parecer `react`.
 - **PyPI:** normalize nomes conforme a PEP 503. A API oficial não dá downloads confiáveis; use uma lista local de populares.
 - **Data de upload no PyPI:** peça o JSON com `Accept: application/vnd.pypi.simple.v1+json`.
@@ -347,17 +348,17 @@ Conferidos no npm, no PyPI e no OSV em 23/12/2026, com as respostas gravadas em 
 
 | Pedido | Esperado | Esperado offline | Fato conferido |
 | --- | --- | --- | --- |
-| npm `axios` | Libera | Libera, se a versão estiver na base local | Popular; 151,5 milhões de downloads na semana gravada; 1.23.0 fora do OSV |
+| npm `axios` | Libera | Libera (popular e fora da lista de maliciosos) | Popular; 151,5 milhões de downloads na semana gravada; 1.23.0 fora do OSV |
 | npm `axxios` | `LOOKALIKE` → `axios` | `LOOKALIKE` → `axios` (pela lista local de populares) | Existe desde 2021, uma versão, 8 downloads na semana gravada, fora do OSV |
 | npm `axois` | `KNOWN_MALWARE` | `KNOWN_MALWARE` (pela base local) | `MAL-2025-15245` e `GHSA-wpfc-3w63-g4hm` com `CWE-506`; o npm o trocou por `0.0.1-security` |
 | npm `axiosqqq` | `KNOWN_MALWARE` | `KNOWN_MALWARE` (pela base local) | `MAL-2026-4493`; despublicado do npm |
 | npm `axios@1.14.1` | `KNOWN_MALWARE` e `REMOVED_VERSION` | `KNOWN_MALWARE` (pela base local) | `MAL-2026-2307`, entre vulnerabilidades comuns; consta em `time`, mas não em `versions` |
 | pypi `cv2` | `IMPORT_NAME` → `opencv-python` | `IMPORT_NAME` → `opencv-python` | O nome existe na Simple API, mas sem nenhum arquivo; a API JSON responde 404 |
 | pypi `sklearn` | `IMPORT_NAME` → `scikit-learn` | `IMPORT_NAME` → `scikit-learn` | Existe, mas está descontinuado |
-| npm `preact` | Libera | Libera, se a versão estiver na base local | Popular, parecido com `react` |
-| pypi `requests` | Libera | Libera, se a versão estiver na base local | Popular; 2.34.2 fora do OSV |
+| npm `preact` | Libera | Libera (popular e fora da lista de maliciosos) | Popular, parecido com `react` |
+| pypi `requests` | Libera | Libera (popular e fora da lista de maliciosos) | Popular; 2.34.2 fora do OSV |
 
-Offline, um pacote fora da base local resulta em `UNVERIFIABLE`. A base local guarda, para cada pacote popular, as versões maduras conhecidas.
+Offline, o core decide só pelo pacote pedido e pela base local ([ADR-0012](adr/0012-offline-decide-pelo-pacote-pedido.md)); um pacote fora da base resulta em `UNVERIFIABLE`. A base local guarda os pacotes populares, os maliciosos (inteiros ou por versão) e o mapa de nomes de import ([ADR-0011](adr/0011-base-local-de-populares-e-maliciosos.md)).
 
 Acrescente casos sintéticos para: nome inexistente, pacote novo, versão recente, dependência indireta recente (deve passar pelo corte de data, não bloquear), dependência maliciosa no terceiro nível, sdist sem wheel, URL git, registry trocado por flag e por variável de ambiente, escopo falso, comando no Windows, `pnpm add axios` e `poetry add requests` (negados como gerenciador não coberto), OSV fora do ar e resposta malformada.
 
