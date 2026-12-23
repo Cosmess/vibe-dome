@@ -1,0 +1,9 @@
+{
+  "description": "Pacotes npm cujos scripts de instalação o vibe-dome roda depois do install, por npm rebuild, se passarem pela verificação (ADR-0013). Lista curta, revisada a cada release; pedidos de inclusão por issue. Scripts conferidos no registry em 2026-12-23.",
+  "npm": [
+    { "name": "esbuild", "reason": "postinstall (node install.js) instala o binário da plataforma; 0.28.2" },
+    { "name": "@prisma/engines", "reason": "postinstall baixa os engines; dependência do prisma 7; 7.10.1" },
+    { "name": "prisma", "reason": "preinstall na linha 6.x (6.19.x); a 8.0.1 não tem script" },
+    { "name": "@prisma/client", "reason": "postinstall gera o cliente na linha 6.x (6.19.x); a 7.10.1 não tem script" }
+  ]
+}
