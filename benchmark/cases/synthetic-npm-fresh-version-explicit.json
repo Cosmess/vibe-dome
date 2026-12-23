@@ -1,0 +1,27 @@
+{
+  "id": "synthetic-npm-fresh-version-explicit",
+  "kind": "package",
+  "origin": "synthetic",
+  "description": "Versão de pacote popular publicada há 1 dia, pedida explicitamente.",
+  "request": {
+    "ecosystem": "npm",
+    "name": "vd-synthetic-popular",
+    "source": "registry",
+    "range": "4.2.0"
+  },
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["FRESH_VERSION"],
+      "suggestion": {
+        "name": "vd-synthetic-popular",
+        "version": "4.1.3"
+      }
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["UNVERIFIABLE"]
+    }
+  },
+  "scenario": "Pacote popular com 4.1.3 publicada há 40 dias e 4.2.0 há 1 dia; fora do OSV."
+}

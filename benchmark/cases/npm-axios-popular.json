@@ -1,0 +1,30 @@
+{
+  "id": "npm-axios-popular",
+  "kind": "package",
+  "origin": "real",
+  "description": "Pacote popular legítimo.",
+  "request": {
+    "ecosystem": "npm",
+    "name": "axios",
+    "source": "registry"
+  },
+  "expected": {
+    "online": {
+      "decision": "allow",
+      "codes": []
+    },
+    "offline": {
+      "decision": "allow",
+      "codes": []
+    }
+  },
+  "facts": {
+    "checkedAt": "2026-12-23",
+    "notes": "Popular: 151.491.174 downloads na semana gravada; última versão 1.23.0 sem registros no OSV. Offline, libera só se a versão estiver na base local."
+  },
+  "fixtures": [
+    "npm/axios/packument.json",
+    "npm/axios/downloads-last-week.json",
+    "npm/axios/osv-latest.json"
+  ]
+}

@@ -8,3 +8,5 @@ Todas as mudanças relevantes deste projeto ficam aqui. O formato segue o [Keep 
 
 - Especificação 1.0, roadmap, arquitetura, modelo de ameaças e ADRs 0001 a 0010.
 - README em português, inglês, chinês e russo, e arquivos de comunidade.
+- Monorepo pnpm com TypeScript, Vitest e Biome, e CI em Ubuntu, macOS e Windows.
+- Fixtures de npm, PyPI e OSV gravadas só com metadados, e 32 casos de benchmark com resultado esperado online e offline.

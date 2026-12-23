@@ -1,0 +1,9 @@
+packages:
+  - packages/*
+  - benchmark
+
+# Dê o exemplo (SPEC, regra 8): nenhuma dependência roda script de instalação
+# e nenhuma versão com menos de 3 dias entra no lockfile.
+minimumReleaseAge: 4320
+strictDepBuilds: true
+onlyBuiltDependencies: []

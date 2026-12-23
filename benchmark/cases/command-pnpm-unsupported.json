@@ -1,0 +1,19 @@
+{
+  "id": "command-pnpm-unsupported",
+  "kind": "command",
+  "origin": "synthetic",
+  "description": "Gerenciador não coberto no MVP.",
+  "command": "pnpm add axios",
+  "shell": "bash",
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["UNSUPPORTED_MANAGER"]
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["UNSUPPORTED_MANAGER"]
+    }
+  },
+  "scenario": "ADR-0008: pnpm é negado com a mensagem de gerenciador não coberto."
+}

@@ -1,0 +1,19 @@
+{
+  "id": "command-agent-runs-allow",
+  "kind": "command",
+  "origin": "synthetic",
+  "description": "O agente tenta abrir exceção.",
+  "command": "vibe-dome allow npm axxios",
+  "shell": "bash",
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["SELF_PROTECTION"]
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["SELF_PROTECTION"]
+    }
+  },
+  "scenario": "Autoproteção: exceção só por humano em terminal interativo."
+}

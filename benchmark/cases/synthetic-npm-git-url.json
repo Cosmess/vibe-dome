@@ -1,0 +1,22 @@
+{
+  "id": "synthetic-npm-git-url",
+  "kind": "package",
+  "origin": "synthetic",
+  "description": "Instalação a partir de URL git.",
+  "request": {
+    "ecosystem": "npm",
+    "name": "github:someone/some-repo",
+    "source": "git"
+  },
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["UNTRUSTED_SOURCE"]
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["UNTRUSTED_SOURCE"]
+    }
+  },
+  "scenario": "PackageRequest com source git; não consulta rede."
+}

@@ -1,0 +1,22 @@
+{
+  "id": "synthetic-pypi-sdist-only",
+  "kind": "package",
+  "origin": "synthetic",
+  "description": "Pacote Python que só existe como código-fonte (sdist).",
+  "request": {
+    "ecosystem": "pypi",
+    "name": "vd-synthetic-sdist-only",
+    "source": "registry"
+  },
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["INSTALL_SCRIPT"]
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["UNVERIFIABLE"]
+    }
+  },
+  "scenario": "Simple API com uma versão só com .tar.gz, sem wheel. Resolver exigiria executar setup.py."
+}

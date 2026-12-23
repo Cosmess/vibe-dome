@@ -1,0 +1,22 @@
+{
+  "id": "synthetic-osv-down",
+  "kind": "package",
+  "origin": "synthetic",
+  "description": "OSV fora do ar para um pacote fora da base local.",
+  "request": {
+    "ecosystem": "npm",
+    "name": "vd-synthetic-ordinary",
+    "source": "registry"
+  },
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["UNVERIFIABLE"]
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["UNVERIFIABLE"]
+    }
+  },
+  "scenario": "Registry responde normalmente; OSV responde 503 ou estoura o prazo."
+}

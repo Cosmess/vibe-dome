@@ -1,0 +1,27 @@
+{
+  "url": "https://api.osv.dev/v1/query",
+  "method": "POST",
+  "status": 200,
+  "recordedAt": "2026-12-23T21:28:50.458Z",
+  "sha256": "2f8bc7c99ad5fa5fa706e66773dc56443c59cf53559988f79e533f56f3aef404",
+  "body": {
+    "vulns": [
+      {
+        "id": "MAL-2026-4493",
+        "aliases": [],
+        "summary": "Malicious code in axiosqqq (npm)",
+        "published": "2026-05-20T04:16:47Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": null
+        }
+      }
+    ]
+  },
+  "requestBody": {
+    "package": {
+      "name": "axiosqqq",
+      "ecosystem": "npm"
+    }
+  }
+}

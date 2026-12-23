@@ -1,0 +1,25 @@
+{
+  "id": "command-windows-npm-cmd",
+  "kind": "command",
+  "origin": "synthetic",
+  "description": "Comando no Windows com npm.cmd.",
+  "command": "npm.cmd install axxios",
+  "shell": "powershell",
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["LOOKALIKE"],
+      "suggestion": {
+        "name": "axios"
+      }
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["LOOKALIKE"],
+      "suggestion": {
+        "name": "axios"
+      }
+    }
+  },
+  "scenario": "O leitor reconhece npm.cmd e extrai axxios; a decisão vem do core, como no caso npm-axxios-lookalike."
+}

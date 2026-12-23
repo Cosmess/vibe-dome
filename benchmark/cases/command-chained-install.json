@@ -1,0 +1,25 @@
+{
+  "id": "command-chained-install",
+  "kind": "command",
+  "origin": "synthetic",
+  "description": "Instalação escondida num comando encadeado.",
+  "command": "cd app && npm i axxios",
+  "shell": "bash",
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["LOOKALIKE"],
+      "suggestion": {
+        "name": "axios"
+      }
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["LOOKALIKE"],
+      "suggestion": {
+        "name": "axios"
+      }
+    }
+  },
+  "scenario": "O leitor segue o encadeamento com && e o alias i."
+}

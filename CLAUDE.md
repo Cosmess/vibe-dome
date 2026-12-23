@@ -60,7 +60,7 @@ pnpm lint                        # Biome (lint e formatação)
 pnpm typecheck                   # tsc --noEmit em todos os pacotes
 pnpm test                        # Vitest, sem rede
 pnpm build                       # compila os pacotes
-pnpm fixtures:record             # regrava as fixtures (rede; só metadados, nunca tarballs)
+pnpm fixtures:record             # regrava as fixtures (rede; só metadados; exige Node 22.18+)
 ```
 
 Antes de dizer que terminou: `pnpm lint && pnpm typecheck && pnpm test`, com a saída registrada em `docs/progress.md`.

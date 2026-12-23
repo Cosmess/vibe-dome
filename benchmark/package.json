@@ -1,0 +1,11 @@
+{
+  "name": "@vibe-dome/benchmark",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Casos de teste, fixtures gravadas e, depois, o script de medição do vibe-dome.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

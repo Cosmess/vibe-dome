@@ -1,0 +1,19 @@
+{
+  "url": "https://pypi.org/pypi/requests/json",
+  "method": "GET",
+  "status": 200,
+  "recordedAt": "2026-12-23T21:28:51.644Z",
+  "sha256": "bcfc6a202592e4e90f5a28ff002694eaa7c58ba741b76077f432b8bee1480111",
+  "body": {
+    "info": {
+      "name": "requests",
+      "version": "2.34.2",
+      "summary": "Python HTTP for Humans.",
+      "yanked": false,
+      "project_urls": {
+        "Documentation": "https://requests.readthedocs.io",
+        "Source": "https://github.com/psf/requests"
+      }
+    }
+  }
+}

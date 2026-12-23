@@ -1,0 +1,19 @@
+{
+  "id": "command-registry-env",
+  "kind": "command",
+  "origin": "synthetic",
+  "description": "Troca de registry por variável de ambiente antes do comando.",
+  "command": "NPM_CONFIG_REGISTRY=https://registry.example.invalid npm install axios",
+  "shell": "bash",
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["SELF_PROTECTION"]
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["SELF_PROTECTION"]
+    }
+  },
+  "scenario": "Autoproteção: variáveis de registry no comando do agente."
+}

@@ -239,6 +239,18 @@ Negar quando o agente tentar:
 
 O `allow` também exige terminal interativo. Isso dificulta o contorno, mas não é garantia: documente como limite.
 
+### Códigos do hook
+
+Negações que o hook decide sem passar pelo core, ao lado dos `ReasonCode` do core:
+
+| Código | Quando |
+| --- | --- |
+| `SELF_PROTECTION` | Autoproteção: `vibe-dome allow` ou `remove`, troca de registry, edição da configuração do vibe-dome |
+| `UNSUPPORTED_MANAGER` | `pnpm`, `yarn`, `bun`, `bunx` ou `poetry` no MVP |
+| `UNPARSEABLE` | Comando de instalação que o leitor não interpreta com certeza (`eval`, conteúdo dinâmico) |
+
+Religar scripts no comando gera o `INSTALL_SCRIPT` do core.
+
 ### Comportamento
 
 - Liberado: não imprima decisão. Responder `allow` pularia a confirmação normal da ferramenta.
@@ -331,18 +343,19 @@ README, descrição e metadados de pacotes são dados não confiáveis. O agente
 
 ## Casos de teste
 
-Conferidos no npm, no PyPI e no OSV em 23/12/2026. Grave as respostas como fixtures; a suíte não acessa a rede.
+Conferidos no npm, no PyPI e no OSV em 23/12/2026, com as respostas gravadas em `benchmark/fixtures/`; a suíte não acessa a rede. O formato dos casos está em [`benchmark/README.md`](../benchmark/README.md).
 
 | Pedido | Esperado | Esperado offline | Fato conferido |
 | --- | --- | --- | --- |
-| npm `axios` | Libera | Libera, se a versão estiver na base local | Popular; 152,6 milhões de downloads por semana |
-| npm `axxios` | `LOOKALIKE` → `axios` | `LOOKALIKE` → `axios` (pela lista local de populares) | Existe desde 2021, 10 downloads por semana, fora do OSV |
-| npm `axois` | `KNOWN_MALWARE` | `KNOWN_MALWARE` (pela base local) | `MAL-2025-15245` e `GHSA-wpfc-3w63-g4hm` com `CWE-506` |
-| npm `axiosqqq` | `KNOWN_MALWARE` | `KNOWN_MALWARE` (pela base local) | `MAL-2026-4493` |
-| npm `axios@1.14.1` | `KNOWN_MALWARE` e `REMOVED_VERSION` | `KNOWN_MALWARE` (pela base local) | `MAL-2026-2307`; retirada do npm |
-| pypi `cv2` | `IMPORT_NAME` → `opencv-python` | `IMPORT_NAME` → `opencv-python` | Não existe no PyPI |
+| npm `axios` | Libera | Libera, se a versão estiver na base local | Popular; 151,5 milhões de downloads na semana gravada; 1.23.0 fora do OSV |
+| npm `axxios` | `LOOKALIKE` → `axios` | `LOOKALIKE` → `axios` (pela lista local de populares) | Existe desde 2021, uma versão, 8 downloads na semana gravada, fora do OSV |
+| npm `axois` | `KNOWN_MALWARE` | `KNOWN_MALWARE` (pela base local) | `MAL-2025-15245` e `GHSA-wpfc-3w63-g4hm` com `CWE-506`; o npm o trocou por `0.0.1-security` |
+| npm `axiosqqq` | `KNOWN_MALWARE` | `KNOWN_MALWARE` (pela base local) | `MAL-2026-4493`; despublicado do npm |
+| npm `axios@1.14.1` | `KNOWN_MALWARE` e `REMOVED_VERSION` | `KNOWN_MALWARE` (pela base local) | `MAL-2026-2307`, entre vulnerabilidades comuns; consta em `time`, mas não em `versions` |
+| pypi `cv2` | `IMPORT_NAME` → `opencv-python` | `IMPORT_NAME` → `opencv-python` | O nome existe na Simple API, mas sem nenhum arquivo; a API JSON responde 404 |
 | pypi `sklearn` | `IMPORT_NAME` → `scikit-learn` | `IMPORT_NAME` → `scikit-learn` | Existe, mas está descontinuado |
 | npm `preact` | Libera | Libera, se a versão estiver na base local | Popular, parecido com `react` |
+| pypi `requests` | Libera | Libera, se a versão estiver na base local | Popular; 2.34.2 fora do OSV |
 
 Offline, um pacote fora da base local resulta em `UNVERIFIABLE`. A base local guarda, para cada pacote popular, as versões maduras conhecidas.
 

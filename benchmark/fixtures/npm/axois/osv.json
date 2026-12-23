@@ -1,0 +1,39 @@
+{
+  "url": "https://api.osv.dev/v1/query",
+  "method": "POST",
+  "status": 200,
+  "recordedAt": "2026-12-23T21:28:50.025Z",
+  "sha256": "b7c8aed0653ecd733bca87628fc1b2c5dbaca2bd77c5854cfa240770e95bd69a",
+  "body": {
+    "vulns": [
+      {
+        "id": "GHSA-wpfc-3w63-g4hm",
+        "aliases": [],
+        "summary": "Malicious Package in axois",
+        "published": "2020-09-01T21:09:48Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": [
+            "CWE-506"
+          ]
+        }
+      },
+      {
+        "id": "MAL-2025-15245",
+        "aliases": [],
+        "summary": "Malicious code in axois (npm)",
+        "published": "2025-08-14T18:52:04Z",
+        "withdrawn": null,
+        "database_specific": {
+          "cwe_ids": null
+        }
+      }
+    ]
+  },
+  "requestBody": {
+    "package": {
+      "name": "axois",
+      "ecosystem": "npm"
+    }
+  }
+}

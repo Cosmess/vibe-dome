@@ -1,0 +1,22 @@
+{
+  "id": "synthetic-npm-fresh-transitive-cutoff",
+  "kind": "package",
+  "origin": "synthetic",
+  "description": "Dependência indireta recém-publicada: o corte de data resolve a anterior e libera.",
+  "request": {
+    "ecosystem": "npm",
+    "name": "vd-synthetic-popular-app",
+    "source": "registry"
+  },
+  "expected": {
+    "online": {
+      "decision": "allow",
+      "codes": []
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["UNVERIFIABLE"]
+    }
+  },
+  "scenario": "Pacote popular maduro cuja dependência indireta tem uma versão de 1 dia e outra de 30 dias, ambas dentro do range; a resolução com corte escolhe a de 30 dias."
+}

@@ -1,0 +1,19 @@
+{
+  "id": "command-grep-mention",
+  "kind": "command",
+  "origin": "synthetic",
+  "description": "Busca por texto de instalação num arquivo.",
+  "command": "grep \"npm install\" README.md",
+  "shell": "bash",
+  "expected": {
+    "online": {
+      "decision": "allow",
+      "codes": []
+    },
+    "offline": {
+      "decision": "allow",
+      "codes": []
+    }
+  },
+  "scenario": "Nenhum PackageRequest: grep não instala."
+}

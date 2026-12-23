@@ -1,0 +1,22 @@
+{
+  "url": "https://registry.npmjs.org/axois",
+  "method": "GET",
+  "status": 200,
+  "recordedAt": "2026-12-23T21:28:47.238Z",
+  "sha256": "1c867281e04f31e6a871a94c98f49bd4a3cc7d344e43c203e44415de22fecba5",
+  "body": {
+    "name": "axois",
+    "dist-tags": {
+      "latest": "0.0.1-security"
+    },
+    "time": {
+      "1.0.0": "2019-08-29T17:19:41.090Z",
+      "created": "2019-08-29T17:20:17.606Z",
+      "0.0.1-security": "2019-08-29T17:20:17.725Z",
+      "modified": "2022-04-11T16:25:50.920Z"
+    },
+    "versions": {
+      "0.0.1-security": {}
+    }
+  }
+}

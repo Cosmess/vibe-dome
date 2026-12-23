@@ -1,0 +1,13 @@
+{
+  "url": "https://api.npmjs.org/downloads/point/last-week/axxios",
+  "method": "GET",
+  "status": 200,
+  "recordedAt": "2026-12-23T21:28:47.193Z",
+  "sha256": "4a586f882356bdc28e92fc82277c1731ea5bcccb4bf6737b6f3caf47b8cbb5e9",
+  "body": {
+    "downloads": 8,
+    "start": "2026-12-16",
+    "end": "2026-12-22",
+    "package": "axxios"
+  }
+}

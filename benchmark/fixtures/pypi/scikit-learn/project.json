@@ -1,0 +1,22 @@
+{
+  "url": "https://pypi.org/pypi/scikit-learn/json",
+  "method": "GET",
+  "status": 200,
+  "recordedAt": "2026-12-23T21:28:51.571Z",
+  "sha256": "972a6a61e03b8d6497ba6ba5cc01f33a2c716e75de29e03cff120ca743b41e32",
+  "body": {
+    "info": {
+      "name": "scikit-learn",
+      "version": "1.10.0",
+      "summary": "A set of python modules for machine learning and data mining",
+      "yanked": false,
+      "project_urls": {
+        "download": "https://pypi.org/project/scikit-learn/#files",
+        "homepage": "https://scikit-learn.org",
+        "release notes": "https://scikit-learn.org/stable/whats_new",
+        "source": "https://github.com/scikit-learn/scikit-learn",
+        "tracker": "https://github.com/scikit-learn/scikit-learn/issues"
+      }
+    }
+  }
+}

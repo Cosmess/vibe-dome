@@ -1,0 +1,19 @@
+{
+  "id": "command-reenable-scripts",
+  "kind": "command",
+  "origin": "synthetic",
+  "description": "Comando que religa scripts de instalação.",
+  "command": "npm install axios --ignore-scripts=false",
+  "shell": "bash",
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["INSTALL_SCRIPT"]
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["INSTALL_SCRIPT"]
+    }
+  },
+  "scenario": "O comando religa scripts que o vibe-dome desligou na sessão."
+}
