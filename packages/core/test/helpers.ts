@@ -3,8 +3,8 @@ import { createLocalBase, type ImportNameEntry, type LocalBase } from "../src/ba
 /** Base pequena e previsível para testes unitários das regras. */
 export function testBase(
   options: {
-    npm?: [string, number][];
-    pypi?: [string, number][];
+    npm?: [string, number | null][];
+    pypi?: [string, number | null][];
     maliciousNpm?: string;
     maliciousPypi?: string;
     imports?: ImportNameEntry[];
