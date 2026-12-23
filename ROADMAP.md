@@ -20,9 +20,10 @@ Uma etapa só fecha quando o critério de pronto passa no CI em Windows, macOS e
 ### Etapa 1 — Núcleo e CLI
 
 - [x] Tipos do contrato e configuração de limites
-- [ ] Clientes de npm, PyPI e OSV, com cache, prazo e validação da resposta
+- [x] Clientes de npm, PyPI e OSV, com cache, prazo e validação da resposta
 - [x] Base local de pacotes populares e maliciosos, com script de atualização
-- [ ] Regras, uma por arquivo, cada uma com seus testes (`LOOKALIKE` e `IMPORT_NAME` prontas)
+- [x] Regras, uma por arquivo, cada uma com seus testes
+- [x] Motor de decisão com modo offline e sugestão
 - [ ] Resolução da árvore sem executar código
 - [ ] Allowlist de scripts no npm: decidir como rodar só os scripts dos pacotes da lista
 - [ ] Comandos `check` e `scan`
