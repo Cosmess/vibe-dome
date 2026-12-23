@@ -348,7 +348,7 @@ Conferidos no npm, no PyPI e no OSV em 23/12/2026, com as respostas gravadas em 
 
 | Pedido | Esperado | Esperado offline | Fato conferido |
 | --- | --- | --- | --- |
-| npm `axios` | Libera | Libera (popular e fora da lista de maliciosos) | Popular; 151,5 milhões de downloads na semana gravada; 1.23.0 fora do OSV |
+| npm `axios` | Libera | Libera (popular e fora da lista de maliciosos) | Popular; 151,5 milhões de downloads na semana gravada; a latest 1.23.0 tinha 1 dia, então o corte resolve para a 1.22.0, fora do OSV |
 | npm `axxios` | `LOOKALIKE` → `axios` | `LOOKALIKE` → `axios` (pela lista local de populares) | Existe desde 2021, uma versão, 8 downloads na semana gravada, fora do OSV |
 | npm `axois` | `KNOWN_MALWARE` | `KNOWN_MALWARE` (pela base local) | `MAL-2025-15245` e `GHSA-wpfc-3w63-g4hm` com `CWE-506`; o npm o trocou por `0.0.1-security` |
 | npm `axiosqqq` | `KNOWN_MALWARE` | `KNOWN_MALWARE` (pela base local) | `MAL-2026-4493`; despublicado do npm |
@@ -358,7 +358,7 @@ Conferidos no npm, no PyPI e no OSV em 23/12/2026, com as respostas gravadas em 
 | npm `preact` | Libera | Libera (popular e fora da lista de maliciosos) | Popular, parecido com `react` |
 | pypi `requests` | Libera | Libera (popular e fora da lista de maliciosos) | Popular; 2.34.2 fora do OSV |
 
-Offline, o core decide só pelo pacote pedido e pela base local ([ADR-0012](adr/0012-offline-decide-pelo-pacote-pedido.md)); um pacote fora da base resulta em `UNVERIFIABLE`. A base local guarda os pacotes populares, os maliciosos (inteiros ou por versão) e o mapa de nomes de import ([ADR-0011](adr/0011-base-local-de-populares-e-maliciosos.md)).
+Offline, o core decide só pelo pacote pedido e pela base local ([ADR-0012](adr/0012-offline-decide-pelo-pacote-pedido.md)); um pacote fora da base, ou uma versão exata de um popular, resulta em `UNVERIFIABLE`. A base local guarda os pacotes populares, os maliciosos (inteiros ou por versão) e o mapa de nomes de import ([ADR-0011](adr/0011-base-local-de-populares-e-maliciosos.md)).
 
 Acrescente casos sintéticos para: nome inexistente, pacote novo, versão recente, dependência indireta recente (deve passar pelo corte de data, não bloquear), dependência maliciosa no terceiro nível, sdist sem wheel, URL git, registry trocado por flag e por variável de ambiente, escopo falso, comando no Windows, `pnpm add axios` e `poetry add requests` (negados como gerenciador não coberto), OSV fora do ar e resposta malformada.
 
