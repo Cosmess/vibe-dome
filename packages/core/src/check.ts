@@ -106,13 +106,18 @@ export async function checkTree(
   const results: Verdict[] = new Array(registry.length);
   await mapLimit(registry, CONCURRENCY, async (node, index) => {
     results[index] = await engine.evaluate(
-      { ecosystem: node.ecosystem, name: node.name, range: node.version, source: "registry" },
+      { ecosystem: node.ecosystem, name: node.name, range: exactRange(node), source: "registry" },
       { path: node.path, scriptsEnabled: options.scriptsEnabled ?? false },
     );
   });
   verdicts.push(...results);
   const plan = scriptsPlan(nodes, options.scriptsAllowlist ?? defaultScriptsAllowlist());
   return { ...combine(verdicts), checked: nodes.length, scripts: plan };
+}
+
+/** Versão exata na sintaxe do ecossistema: `1.2.3` no npm, `==1.2.3` no PyPI. */
+export function exactRange(node: Pick<TreeNode, "ecosystem" | "version">): string {
+  return node.ecosystem === "pypi" ? `==${node.version}` : node.version;
 }
 
 function untrusted(node: TreeNode): Finding {

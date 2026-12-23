@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fakeFetch, OSV_QUERY, type Reply, replyKey } from "../../../benchmark/src/fake-fetch.ts";
 import { NO_VULNS, NOW, SCENARIOS, syntheticBase } from "../../../benchmark/src/scenarios.ts";
-import { check, combine } from "../src/check.ts";
+import { check, checkTree, combine, exactRange } from "../src/check.ts";
 import { OsvClient } from "../src/clients/osv.ts";
 import { Engine } from "../src/engine.ts";
 import { MemoryCache } from "../src/http.ts";
@@ -131,6 +131,53 @@ describe("check", () => {
       run: ["vd-synthetic-mid@1.5.0"],
       skipped: ["vd-synthetic-top@1.5.0"],
     });
+  });
+
+  it("nó PyPI da árvore é avaliado pela versão exata (==)", async () => {
+    const pypi = new Map<string, Reply>([
+      [
+        replyKey("GET", "https://pypi.org/simple/vd-synthetic-wheel/"),
+        {
+          status: 200,
+          body: {
+            files: [
+              {
+                filename: "vd_synthetic_wheel-1.0.0-py3-none-any.whl",
+                "upload-time": "2024-01-01T00:00:00Z",
+              },
+              {
+                filename: "vd_synthetic_wheel-2.0.0-py3-none-any.whl",
+                "upload-time": "2025-01-01T00:00:00Z",
+              },
+            ],
+          },
+        },
+      ],
+      [
+        replyKey("GET", "https://pypi.org/pypi/vd-synthetic-wheel/json"),
+        { status: 200, body: { info: {} } },
+      ],
+      [
+        replyKey("POST", OSV_QUERY, {
+          package: { name: "vd-synthetic-wheel", ecosystem: "PyPI" },
+          version: "1.0.0",
+        }),
+        NO_VULNS,
+      ],
+      [
+        replyKey("POST", OSV_QUERY, { package: { name: "vd-synthetic-wheel", ecosystem: "PyPI" } }),
+        NO_VULNS,
+      ],
+    ]);
+    const wheel = {
+      ...node("vd-synthetic-wheel", ["app", "vd-synthetic-wheel"]),
+      ecosystem: "pypi" as const,
+      version: "1.0.0",
+    };
+    const result = await checkTree(engine(pypi), { nodes: [wheel], previous: new Set() });
+    expect(result.findings).toEqual([]);
+    expect(exactRange(wheel)).toBe("==1.0.0");
+    expect(exactRange({ ecosystem: "npm", version: "1.0.0" })).toBe("1.0.0");
   });
 
   it("combine junta achados sem repetir e mantém a primeira sugestão", () => {
