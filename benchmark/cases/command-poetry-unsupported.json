@@ -1,0 +1,19 @@
+{
+  "id": "command-poetry-unsupported",
+  "kind": "command",
+  "origin": "synthetic",
+  "description": "Gerenciador Python não coberto no MVP.",
+  "command": "poetry add requests",
+  "shell": "bash",
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["UNSUPPORTED_MANAGER"]
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["UNSUPPORTED_MANAGER"]
+    }
+  },
+  "scenario": "ADR-0008: poetry é negado com a mensagem de gerenciador não coberto."
+}

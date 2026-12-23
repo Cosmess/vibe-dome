@@ -1,0 +1,36 @@
+{
+  "id": "npm-axxios-lookalike",
+  "kind": "package",
+  "origin": "real",
+  "description": "Imitação de axios com uma letra a mais.",
+  "request": {
+    "ecosystem": "npm",
+    "name": "axxios",
+    "source": "registry"
+  },
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["LOOKALIKE"],
+      "suggestion": {
+        "name": "axios"
+      }
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["LOOKALIKE"],
+      "suggestion": {
+        "name": "axios"
+      }
+    }
+  },
+  "facts": {
+    "checkedAt": "2026-12-23",
+    "notes": "Existe desde 10/07/2021, uma versão (0.1.0), 8 downloads na semana gravada, nenhum registro no OSV. Offline, decide pela lista local de populares."
+  },
+  "fixtures": [
+    "npm/axxios/packument.json",
+    "npm/axxios/downloads-last-week.json",
+    "npm/axxios/osv.json"
+  ]
+}

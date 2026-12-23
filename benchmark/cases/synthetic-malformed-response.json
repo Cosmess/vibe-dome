@@ -1,0 +1,22 @@
+{
+  "id": "synthetic-malformed-response",
+  "kind": "package",
+  "origin": "synthetic",
+  "description": "Resposta malformada do registry.",
+  "request": {
+    "ecosystem": "npm",
+    "name": "vd-synthetic-malformed",
+    "source": "registry"
+  },
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["UNVERIFIABLE"]
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["UNVERIFIABLE"]
+    }
+  },
+  "scenario": "Packument com status 200 e corpo que não é JSON válido."
+}

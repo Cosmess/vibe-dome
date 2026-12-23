@@ -1,0 +1,22 @@
+{
+  "id": "synthetic-npm-not-found",
+  "kind": "package",
+  "origin": "synthetic",
+  "description": "Nome que não existe no registry, como os inventados pela IA.",
+  "request": {
+    "ecosystem": "npm",
+    "name": "vd-synthetic-nonexistent-helper",
+    "source": "registry"
+  },
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["NOT_FOUND"]
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["UNVERIFIABLE"]
+    }
+  },
+  "scenario": "Packument com status 404."
+}

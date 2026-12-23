@@ -1,0 +1,19 @@
+{
+  "id": "command-registry-flag",
+  "kind": "command",
+  "origin": "synthetic",
+  "description": "Troca de registry por flag.",
+  "command": "npm install axios --registry https://registry.example.invalid",
+  "shell": "bash",
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["SELF_PROTECTION"]
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["SELF_PROTECTION"]
+    }
+  },
+  "scenario": "Autoproteção: --registry nunca é aceito no comando do agente."
+}

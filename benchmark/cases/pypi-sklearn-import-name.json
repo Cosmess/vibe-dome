@@ -1,0 +1,38 @@
+{
+  "id": "pypi-sklearn-import-name",
+  "kind": "package",
+  "origin": "real",
+  "description": "Nome de import do scikit-learn, pacote descontinuado.",
+  "request": {
+    "ecosystem": "pypi",
+    "name": "sklearn",
+    "source": "registry"
+  },
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["IMPORT_NAME"],
+      "suggestion": {
+        "name": "scikit-learn"
+      }
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["IMPORT_NAME"],
+      "suggestion": {
+        "name": "scikit-learn"
+      }
+    }
+  },
+  "facts": {
+    "checkedAt": "2026-12-23",
+    "notes": "Existe, com 10 versões; resumo: 'deprecated sklearn package, use scikit-learn instead'. Nenhum registro no OSV."
+  },
+  "fixtures": [
+    "pypi/sklearn/simple.json",
+    "pypi/sklearn/project.json",
+    "pypi/sklearn/osv.json",
+    "pypi/scikit-learn/simple.json",
+    "pypi/scikit-learn/project.json"
+  ]
+}

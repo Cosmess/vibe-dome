@@ -1,0 +1,22 @@
+{
+  "id": "synthetic-npm-malicious-third-level",
+  "kind": "package",
+  "origin": "synthetic",
+  "description": "Dependência maliciosa no terceiro nível da árvore.",
+  "request": {
+    "ecosystem": "npm",
+    "name": "vd-synthetic-top",
+    "source": "registry"
+  },
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["KNOWN_MALWARE"]
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["UNVERIFIABLE"]
+    }
+  },
+  "scenario": "vd-synthetic-top -> vd-synthetic-mid -> vd-synthetic-evil, com vd-synthetic-evil marcado MAL- no OSV. O Finding traz path com os três nomes."
+}

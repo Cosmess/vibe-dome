@@ -1,0 +1,30 @@
+{
+  "id": "pypi-requests-popular",
+  "kind": "package",
+  "origin": "real",
+  "description": "Pacote Python popular legítimo (critério de pronto da etapa 2).",
+  "request": {
+    "ecosystem": "pypi",
+    "name": "requests",
+    "source": "registry"
+  },
+  "expected": {
+    "online": {
+      "decision": "allow",
+      "codes": []
+    },
+    "offline": {
+      "decision": "allow",
+      "codes": []
+    }
+  },
+  "facts": {
+    "checkedAt": "2026-12-23",
+    "notes": "160 versões; última 2.34.2 sem registros no OSV. Popularidade pela lista local, porque a API do PyPI não dá downloads confiáveis."
+  },
+  "fixtures": [
+    "pypi/requests/simple.json",
+    "pypi/requests/project.json",
+    "pypi/requests/osv-latest.json"
+  ]
+}

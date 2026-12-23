@@ -1,0 +1,19 @@
+{
+  "id": "command-unparseable-install",
+  "kind": "command",
+  "origin": "synthetic",
+  "description": "Instalação que o leitor não consegue interpretar com certeza.",
+  "command": "eval \"$(echo bnBtIGluc3RhbGwgYXh4aW9z | base64 -d)\"",
+  "shell": "bash",
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["UNPARSEABLE"]
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["UNPARSEABLE"]
+    }
+  },
+  "scenario": "Falha fechada: eval de conteúdo dinâmico é tratado como instalação incompreensível."
+}

@@ -1,0 +1,22 @@
+{
+  "id": "synthetic-npm-new-package",
+  "kind": "package",
+  "origin": "synthetic",
+  "description": "Pacote criado há 5 dias, com poucos downloads.",
+  "request": {
+    "ecosystem": "npm",
+    "name": "vd-synthetic-brand-new",
+    "source": "registry"
+  },
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["NEW_PACKAGE"]
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["UNVERIFIABLE"]
+    }
+  },
+  "scenario": "Packument com created há 5 dias, uma versão, 12 downloads na semana; fora do OSV."
+}

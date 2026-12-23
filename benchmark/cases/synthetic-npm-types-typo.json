@@ -1,0 +1,28 @@
+{
+  "id": "synthetic-npm-types-typo",
+  "kind": "package",
+  "origin": "synthetic",
+  "description": "Erro de digitação dentro de um escopo popular.",
+  "request": {
+    "ecosystem": "npm",
+    "name": "@types/nod",
+    "source": "registry"
+  },
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["LOOKALIKE"],
+      "suggestion": {
+        "name": "@types/node"
+      }
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["LOOKALIKE"],
+      "suggestion": {
+        "name": "@types/node"
+      }
+    }
+  },
+  "scenario": "Packument de @types/nod com poucos downloads; @types/node na lista local de populares."
+}

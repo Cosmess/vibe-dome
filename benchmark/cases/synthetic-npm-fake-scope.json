@@ -1,0 +1,28 @@
+{
+  "id": "synthetic-npm-fake-scope",
+  "kind": "package",
+  "origin": "synthetic",
+  "description": "Escopo falso com o nome de um pacote popular sem escopo.",
+  "request": {
+    "ecosystem": "npm",
+    "name": "@axios/axios",
+    "source": "registry"
+  },
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["LOOKALIKE"],
+      "suggestion": {
+        "name": "axios"
+      }
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["LOOKALIKE"],
+      "suggestion": {
+        "name": "axios"
+      }
+    }
+  },
+  "scenario": "Packument de @axios/axios com poucos downloads; axios na lista local de populares."
+}

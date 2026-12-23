@@ -1,0 +1,30 @@
+{
+  "id": "npm-preact-popular-similar",
+  "kind": "package",
+  "origin": "real",
+  "description": "Pacote popular parecido com react: nunca é LOOKALIKE.",
+  "request": {
+    "ecosystem": "npm",
+    "name": "preact",
+    "source": "registry"
+  },
+  "expected": {
+    "online": {
+      "decision": "allow",
+      "codes": []
+    },
+    "offline": {
+      "decision": "allow",
+      "codes": []
+    }
+  },
+  "facts": {
+    "checkedAt": "2026-12-23",
+    "notes": "Popular: 64.016.317 downloads na semana gravada; última versão 11.3.0 sem registros no OSV."
+  },
+  "fixtures": [
+    "npm/preact/packument.json",
+    "npm/preact/downloads-last-week.json",
+    "npm/preact/osv-latest.json"
+  ]
+}

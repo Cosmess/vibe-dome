@@ -1,0 +1,37 @@
+{
+  "id": "pypi-cv2-import-name",
+  "kind": "package",
+  "origin": "real",
+  "description": "Nome de import do OpenCV usado como nome de pacote.",
+  "request": {
+    "ecosystem": "pypi",
+    "name": "cv2",
+    "source": "registry"
+  },
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["IMPORT_NAME"],
+      "suggestion": {
+        "name": "opencv-python"
+      }
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["IMPORT_NAME"],
+      "suggestion": {
+        "name": "opencv-python"
+      }
+    }
+  },
+  "facts": {
+    "checkedAt": "2026-12-23",
+    "notes": "Simple API responde 200 com nenhum arquivo e a API JSON responde 404: o nome existe, mas não há o que instalar."
+  },
+  "fixtures": [
+    "pypi/cv2/simple.json",
+    "pypi/cv2/project.json",
+    "pypi/opencv-python/simple.json",
+    "pypi/opencv-python/project.json"
+  ]
+}

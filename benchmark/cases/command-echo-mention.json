@@ -1,0 +1,19 @@
+{
+  "id": "command-echo-mention",
+  "kind": "command",
+  "origin": "synthetic",
+  "description": "Texto que só menciona instalação.",
+  "command": "echo \"npm install axxios\"",
+  "shell": "bash",
+  "expected": {
+    "online": {
+      "decision": "allow",
+      "codes": []
+    },
+    "offline": {
+      "decision": "allow",
+      "codes": []
+    }
+  },
+  "scenario": "Nenhum PackageRequest: echo não instala."
+}
