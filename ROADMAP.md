@@ -8,10 +8,10 @@ Uma etapa só fecha quando o critério de pronto passa no CI em Windows, macOS e
 
 ### Etapa 0 — Fundação
 
-- [ ] Monorepo, TypeScript, Vitest, Biome e CI nos três sistemas
+- [x] Monorepo, TypeScript, Vitest, Biome e CI nos três sistemas
 - [x] `docs/threat-model.md`: atacantes, caminhos, o que fica de fora
-- [ ] Fixtures da tabela de casos (só metadados dos registries e do OSV)
-- [ ] Casos de teste em `benchmark/cases`, com resultado esperado online e offline, e teste do formato
+- [x] Fixtures da tabela de casos (só metadados dos registries e do OSV)
+- [x] Casos de teste em `benchmark/cases`, com resultado esperado online e offline, e teste do formato
 - [x] `README.md` (quatro idiomas), `SECURITY.md` e licença
 - [ ] Reservar `vibe-dome`, a organização `@vibe-dome` e `@vibe-dome/canary` no npm, e `vibe-dome` no PyPI (feito pelo humano)
 
