@@ -20,7 +20,7 @@
   },
   "facts": {
     "checkedAt": "2026-12-23",
-    "notes": "Popular: 151.491.174 downloads na semana gravada; última versão 1.23.0 sem registros no OSV. Offline, libera só se a versão estiver na base local."
+    "notes": "Popular: 151.491.174 downloads na semana gravada; última versão 1.23.0 sem registros no OSV. Offline, libera por ser popular e estar fora da lista de maliciosos (ADR-0012)."
   },
   "fixtures": [
     "npm/axios/packument.json",

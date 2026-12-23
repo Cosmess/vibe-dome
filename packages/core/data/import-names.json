@@ -1,0 +1,195 @@
+{
+  "description": "Nomes de import usados como nome de pacote no PyPI (regra IMPORT_NAME). Curado à mão; conferido no PyPI em 2026-12-23.",
+  "reasons": {
+    "missing": "o nome não existe no PyPI ou não tem arquivos",
+    "placeholder": "pacote descontinuado ou placeholder que aponta para o certo",
+    "unrelated": "pacote sem relação com a biblioteca de mesmo nome de import"
+  },
+  "pypi": [
+    {
+      "import": "attr",
+      "package": "attrs",
+      "reason": "unrelated"
+    },
+    {
+      "import": "bs4",
+      "package": "beautifulsoup4",
+      "reason": "placeholder"
+    },
+    {
+      "import": "cairo",
+      "package": "pycairo",
+      "reason": "missing"
+    },
+    {
+      "import": "corsheaders",
+      "package": "django-cors-headers",
+      "reason": "missing"
+    },
+    {
+      "import": "Crypto",
+      "package": "pycryptodome",
+      "reason": "unrelated"
+    },
+    {
+      "import": "cv2",
+      "package": "opencv-python",
+      "reason": "missing"
+    },
+    {
+      "import": "dateutil",
+      "package": "python-dateutil",
+      "reason": "missing"
+    },
+    {
+      "import": "discord",
+      "package": "discord.py",
+      "reason": "placeholder"
+    },
+    {
+      "import": "docx",
+      "package": "python-docx",
+      "reason": "unrelated"
+    },
+    {
+      "import": "dotenv",
+      "package": "python-dotenv",
+      "reason": "placeholder"
+    },
+    {
+      "import": "engineio",
+      "package": "python-engineio",
+      "reason": "missing"
+    },
+    {
+      "import": "environ",
+      "package": "django-environ",
+      "reason": "unrelated"
+    },
+    {
+      "import": "git",
+      "package": "gitpython",
+      "reason": "missing"
+    },
+    {
+      "import": "grpc",
+      "package": "grpcio",
+      "reason": "placeholder"
+    },
+    {
+      "import": "Image",
+      "package": "pillow",
+      "reason": "unrelated"
+    },
+    {
+      "import": "ldap",
+      "package": "python-ldap",
+      "reason": "placeholder"
+    },
+    {
+      "import": "mpl_toolkits",
+      "package": "matplotlib",
+      "reason": "missing"
+    },
+    {
+      "import": "MySQLdb",
+      "package": "mysqlclient",
+      "reason": "missing"
+    },
+    {
+      "import": "OpenSSL",
+      "package": "pyopenssl",
+      "reason": "missing"
+    },
+    {
+      "import": "PIL",
+      "package": "pillow",
+      "reason": "unrelated"
+    },
+    {
+      "import": "pkg_resources",
+      "package": "setuptools",
+      "reason": "missing"
+    },
+    {
+      "import": "pptx",
+      "package": "python-pptx",
+      "reason": "missing"
+    },
+    {
+      "import": "pyximport",
+      "package": "cython",
+      "reason": "missing"
+    },
+    {
+      "import": "rest_framework",
+      "package": "djangorestframework",
+      "reason": "missing"
+    },
+    {
+      "import": "serial",
+      "package": "pyserial",
+      "reason": "unrelated"
+    },
+    {
+      "import": "skimage",
+      "package": "scikit-image",
+      "reason": "placeholder"
+    },
+    {
+      "import": "sklearn",
+      "package": "scikit-learn",
+      "reason": "placeholder"
+    },
+    {
+      "import": "speech_recognition",
+      "package": "SpeechRecognition",
+      "reason": "missing"
+    },
+    {
+      "import": "umap",
+      "package": "umap-learn",
+      "reason": "missing"
+    },
+    {
+      "import": "usb",
+      "package": "pyusb",
+      "reason": "unrelated"
+    },
+    {
+      "import": "vlc",
+      "package": "python-vlc",
+      "reason": "missing"
+    },
+    {
+      "import": "whisper",
+      "package": "openai-whisper",
+      "reason": "unrelated"
+    },
+    {
+      "import": "win32api",
+      "package": "pywin32",
+      "reason": "missing"
+    },
+    {
+      "import": "win32com",
+      "package": "pywin32",
+      "reason": "missing"
+    },
+    {
+      "import": "wx",
+      "package": "wxpython",
+      "reason": "missing"
+    },
+    {
+      "import": "yaml",
+      "package": "pyyaml",
+      "reason": "missing"
+    },
+    {
+      "import": "zmq",
+      "package": "pyzmq",
+      "reason": "placeholder"
+    }
+  ]
+}
