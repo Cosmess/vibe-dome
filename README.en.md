@@ -10,7 +10,7 @@ Install the plugin in Claude Code and you're done. No configuration, no extra co
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/Cosmess/vibe-dome/blob/main/LICENSE)
 
-> **Status:** under development, stage 0 (foundation). **It does not protect anything yet**: do not install it expecting protection. Real progress, with evidence, is tracked in [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md) (in Portuguese).
+> **Status:** under development, stage 1 (core and CLI). The decision core and the `check` and `scan` CLI already work from source, but the Claude Code hook (stage 2) does not exist yet: **installing the plugin does not protect anything yet**. Real progress, with evidence, is tracked in [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md) (in Portuguese).
 
 ## The problem
 
@@ -51,6 +51,20 @@ The rules apply to the whole dependency tree, not only to the requested package.
 ```
 
 That's it. In your first session, a single line confirms the dome is active.
+
+## Try the CLI now (from source)
+
+Requires Node 22.12 or later and pnpm. The CLI only queries npm, PyPI and OSV metadata; nothing is installed.
+
+```bash
+git clone https://github.com/Cosmess/vibe-dome && cd vibe-dome
+pnpm install --frozen-lockfile && pnpm build
+node packages/cli/dist/bin.js check npm axxios      # axios lookalike: blocked
+node packages/cli/dist/bin.js check pypi cv2        # import name: suggests opencv-python
+node packages/cli/dist/bin.js scan --cwd ../meu-app # malware in installed versions
+```
+
+`check` verifies the package and the dependencies that would come with it; `scan` looks for known malware in the versions your project already has (`package-lock.json`, `uv.lock` or `requirements.txt`). Exit codes: `0` allowed, `1` blocked, `2` error; `--json` prints the full result and `--offline` decides from the local list only. Messages are in Portuguese for now; English comes with version 0.1.
 
 ## What version 0.1 covers
 

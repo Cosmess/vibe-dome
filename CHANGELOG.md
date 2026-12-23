@@ -13,3 +13,4 @@ Todas as mudanças relevantes deste projeto ficam aqui. O formato segue o [Keep 
 - Contrato do core, limites, base local de populares e maliciosos e as regras `LOOKALIKE` e `IMPORT_NAME`.
 - Clientes de npm, PyPI e OSV com cache e prazo, faixas de versão do npm e da PEP 440, as demais regras e o motor de decisão com modo offline.
 - Resolução da árvore com npm, pip e uv sem executar código, análise incremental, OSV em lote, `check` e `scan` no core e allowlist de scripts do npm.
+- CLI `vibe-dome check` e `vibe-dome scan`, com mensagens em português, `--json` e `--offline`; leitura de pedidos como `axios@^1`, `requests>=2` e `x @ url`; `pnpm benchmark`.

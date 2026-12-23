@@ -33,7 +33,7 @@ Visão de alto nível do vibe-dome no MVP. Os detalhes de cada regra e do contra
 | Pacote | Responsabilidade | Depende de |
 |---|---|---|
 | `packages/core` | Contrato (`PackageRequest`, `Finding`, `Verdict`), regras, clientes de registry e OSV, cache, base local, resolução da árvore | Nada interno |
-| `packages/cli` | `check`, `scan`, `allow`, `doctor`, `remove` e `init` opcional; textos em português e inglês | `core` |
+| `packages/cli` | `check` e `scan` (etapa 1); `allow`, `doctor`, `remove` e `init` opcional (etapa 2); textos em português e inglês | `core` |
 | `packages/hooks` | Leitor de comandos, autoproteção e adaptador do Claude Code (`PreToolUse` e `SessionStart`) | `core` |
 | `plugins/claude-code` | Plugin distribuído: `hooks/hooks.json`, agente e skill | `hooks` (empacotado) |
 | `agent/` | Fonte única das instruções do agente e o build do formato do Claude Code | — |

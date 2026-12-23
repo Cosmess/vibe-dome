@@ -10,7 +10,7 @@
 
 [![Лицензия: Apache-2.0](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-Apache--2.0-blue.svg)](https://github.com/Cosmess/vibe-dome/blob/main/LICENSE)
 
-> **Статус:** в разработке, этап 0 (фундамент). **Пока ничего не защищает**: не устанавливайте, рассчитывая на защиту. Реальный прогресс с доказательствами ведётся в [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md) (на португальском).
+> **Статус:** в разработке, этап 1 (ядро и CLI). Ядро принятия решений и команды `check` и `scan` уже работают из исходного кода, но хука для Claude Code (этап 2) пока нет: **установка плагина пока ничего не защищает**. Реальный прогресс с доказательствами ведётся в [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md) (на португальском).
 
 ## Проблема
 
@@ -51,6 +51,20 @@ Claude: npm install axios   ✓
 ```
 
 Вот и всё. В первой сессии одна строка подтвердит, что купол активен.
+
+## Попробовать CLI уже сейчас (из исходного кода)
+
+Нужны Node 22.12 или новее и pnpm. CLI запрашивает только метаданные npm, PyPI и OSV; ничего не устанавливается.
+
+```bash
+git clone https://github.com/Cosmess/vibe-dome && cd vibe-dome
+pnpm install --frozen-lockfile && pnpm build
+node packages/cli/dist/bin.js check npm axxios      # подделка под axios: блокируется
+node packages/cli/dist/bin.js check pypi cv2        # имя импорта: предлагает opencv-python
+node packages/cli/dist/bin.js scan --cwd ../meu-app # вредоносное ПО в установленных версиях
+```
+
+`check` проверяет пакет и зависимости, которые пришли бы вместе с ним; `scan` ищет известное вредоносное ПО в версиях, которые уже есть в проекте (`package-lock.json`, `uv.lock` или `requirements.txt`). Коды выхода: `0` разрешено, `1` заблокировано, `2` ошибка; `--json` выводит полный результат, `--offline` решает только по локальному списку. Сообщения пока на португальском; английский появится в версии 0.1.
 
 ## Что покрывает версия 0.1
 
