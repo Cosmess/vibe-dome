@@ -8,14 +8,14 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 
 **Última atualização:** 2026-12-23
 
-**Onde paramos:** etapa 0 concluída do lado do código: monorepo pnpm com `packages/core` e `packages/cli` vazios, CI em Ubuntu, macOS e Windows (Node 22.12.0 e 24), fixtures gravadas só com metadados e 32 casos em `benchmark/cases` com resultado esperado online e offline, validados por teste. Falta só a reserva dos nomes, que é do humano.
+**Onde paramos:** etapa 1 em andamento. Entregue na PR #4: contrato do core (`types.ts`), limites (`limits.ts`), normalização e comparação de nomes e versões, base local (5.000 populares do npm, 15.000 do PyPI, 226.058 maliciosos do npm e 12.258 do PyPI, mapa de 37 nomes de import) e as regras `LOOKALIKE` e `IMPORT_NAME`.
 
-**Próximo passo:** etapa 1, nesta ordem:
+**Próximo passo:** etapa 1, segunda PR:
 
-1. Tipos do contrato em `packages/core` (`PackageRequest`, `ReasonCode`, `Finding`, `Verdict`) e o arquivo único de limites; `benchmark/src/cases.ts` passa a importar os códigos de lá.
-2. Regra `LOOKALIKE`, uma por arquivo, com `axxios`, `axios` e `preact` como primeiros testes, usando as fixtures gravadas. Montar as fixtures sintéticas de cada regra junto com ela (campo `scenario` dos casos).
-3. Depois as demais regras, os clientes de npm, PyPI e OSV, a base local, a resolução da árvore e `check`/`scan`.
-4. No começo da etapa 1, decidir como funciona a allowlist de scripts no npm (ROADMAP).
+1. Clientes de npm, PyPI e OSV com cache em disco, prazo e validação da resposta; testes com as fixtures gravadas por um `fetch` falso.
+2. Regras `NOT_FOUND`, `KNOWN_MALWARE`, `NEW_PACKAGE`, `FRESH_VERSION`, `REMOVED_VERSION`, `INSTALL_SCRIPT`, `UNTRUSTED_SOURCE` e `UNVERIFIABLE`, uma por arquivo.
+3. Motor de decisão (`evaluate`): monta o contexto, roda as regras, escolhe a sugestão (inclusive para `NOT_FOUND`, pelo popular mais próximo) e aplica o modo offline do ADR-0012.
+4. Depois, terceira PR: resolução da árvore sem executar código, `check`, `scan` e o benchmark rodando os casos de pacote online e offline. Decidir a allowlist de scripts no npm.
 
 **Pendências do humano:** reservar `vibe-dome` e a organização `@vibe-dome` no npm (com `@vibe-dome/canary`) e `vibe-dome` no PyPI. Em 23/12/2026 os três nomes estavam livres (`npm view` e `pypi.org/pypi/vibe-dome/json` devolveram 404).
 
@@ -34,11 +34,37 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 |---|---|---|
 | Fundação da documentação | Concluída | #1 |
 | 0 — Fundação (código, fixtures e casos) | Concluída (falta a reserva dos nomes) | #2 |
-| 1 — Núcleo e CLI | Pendente | — |
+| 1 — Núcleo e CLI | Em andamento | #4 |
 | 2 — Hook do Claude Code | Pendente | — |
 | 3 — Plugin e versão 0.1 | Pendente | — |
 
 ## Registro
+
+### 2026-12-23 — Etapa 1, parte 1: contrato, base local e regras de nome (PR #4)
+
+Entregue:
+
+- `packages/core/src/types.ts` (contrato da SPEC) e `limits.ts` (todos os limites num lugar só). `benchmark/src/cases.ts` passa a importar os códigos do core.
+- `names.ts`: nome canônico (PEP 503 no PyPI), escopo, esqueleto com separadores e caracteres parecidos (`rn`→`m`, `0`→`o`, `1`/`i`/`l`), distância de edição com transposição e parada antecipada, afixos de imitação.
+- `versions.ts`: comparação de versões (SemVer e aproximação da PEP 440) e faixas do OSV.
+- Base local (ADR-0011): `scripts/update-base.ts` gera `packages/core/data/` em cerca de 1 minuto. Populares do npm pela lista `npm-high-impact` com downloads da API oficial (pacotes com escopo ficam `null`, porque a API em lote não os aceita e consultá-los um a um esbarrou no limite de taxa: a primeira tentativa passou de 20 minutos e foi interrompida). Maliciosos do `ossf/malicious-packages` pela árvore do git, sem baixar os registros; para pacotes populares, só as versões ou faixas afetadas: 59 no npm (ex.: `axios 0.30.4,1.14.1`, `fsevents [1.0.0,1.2.11)`) e 11 no PyPI. Nenhum pacote popular ficou condenado inteiro.
+- Achado durante a gravação: o primeiro script marcava `fsevents` como malicioso inteiro, porque o registro `MAL-2023-462` só traz uma faixa (`>=1.0.0 <1.2.11`), sem lista de versões. Corrigido guardando faixas; há teste.
+- `data/import-names.json`: 37 nomes de import, cada um conferido no PyPI em 23/12/2026 (inexistente, placeholder ou sem relação). Alternativas legítimas (`jwt`, `kafka`, `jose`, `psycopg2`) ficaram fora de propósito.
+- Regras `LOOKALIKE` e `IMPORT_NAME`. Na `LOOKALIKE`: pacote popular nunca é imitação; candidato com uso relevante (10.000 downloads por semana, ou 1/100 do alvo) ou estabelecido (365 dias e 5 versões) não é imitação; nomes até 3 caracteres só por caractere parecido ou separador.
+- ADR-0012: sem rede, decide pelo pacote pedido e pela base local. A SPEC foi ajustada na coluna offline.
+
+Correção da SPEC por evidência: escopos do npm têm dono. Dentro de um escopo popular (`@types`, `@aws-sdk`) só a organização publica, então não há imitação. O caso `@types/nod` passou de `LOOKALIKE` para `NOT_FOUND` com sugestão de `@types/node`.
+
+Medição de falso positivo (sem rede, sem downloads do candidato): rodando `LOOKALIKE` nos 18.003 pacotes da lista `npm-high-impact` fora do top 5.000, todos legítimos:
+
+| Versão da regra | Marcados | Taxa |
+|---|---|---|
+| Primeira (escopo desconhecido + nome popular = imitação) | 733 | 4,07% |
+| Escopo com dono e nomes até 9 caracteres com distância 1 | 290 | 1,61% |
+
+Sem rede esses pacotes já resultam em `UNVERIFIABLE` (ADR-0012), então a decisão não muda; com rede, os downloads ou o sinal de estabelecido os liberam. A medição com rede entra no benchmark da etapa 3. Tempo: 3,3 ms por pacote.
+
+Evidência local (macOS, Node 22.23.2): `pnpm lint` sem avisos, `pnpm typecheck` ok nos três pacotes, `pnpm test` com 115 testes passando.
 
 ### 2026-12-23 — Etapa 0: fundação (código, fixtures e casos)
 
