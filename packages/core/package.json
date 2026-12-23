@@ -2,7 +2,7 @@
   "name": "@vibe-dome/core",
   "version": "0.0.0",
   "private": true,
-  "description": "Regras, clientes de npm, PyPI e OSV e base local do vibe-dome. Não conhece agente, hook nem terminal.",
+  "description": "Regras, clientes de npm, PyPI e OSV e base local do vibe-dome. N\u00e3o conhece agente, hook nem terminal.",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
@@ -12,10 +12,12 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "data"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.check.json",
+    "update-base": "node scripts/update-base.ts"
   }
 }
