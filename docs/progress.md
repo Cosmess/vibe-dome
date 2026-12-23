@@ -77,6 +77,8 @@ $ pnpm build
 (core e cli compilados em dist/)
 ```
 
+CI da PR #2 ([run 51443228727](https://github.com/Cosmess/vibe-dome/actions/runs/51443228727)): os 8 jobs verdes. Testes em Ubuntu, macOS e Windows com Node 22.12.0 e 24, auditoria de dependências e varredura de segredos.
+
 ### 2026-12-23 — Fundação da documentação
 
 - `docs/SPEC.md` 1.0, a partir da especificação revisada com o humano: MVP só Claude Code com npm, pip e uv; só o hook; zero burocracia (instalar o plugin é o único passo); corte de data no lugar de bloquear versões recentes; análise incremental; gerenciadores não cobertos negados.
