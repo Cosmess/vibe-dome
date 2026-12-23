@@ -10,3 +10,4 @@ Todas as mudanças relevantes deste projeto ficam aqui. O formato segue o [Keep 
 - README em português, inglês, chinês e russo, e arquivos de comunidade.
 - Monorepo pnpm com TypeScript, Vitest e Biome, e CI em Ubuntu, macOS e Windows.
 - Fixtures de npm, PyPI e OSV gravadas só com metadados, e 32 casos de benchmark com resultado esperado online e offline.
+- Contrato do core, limites, base local de populares e maliciosos e as regras `LOOKALIKE` e `IMPORT_NAME`.

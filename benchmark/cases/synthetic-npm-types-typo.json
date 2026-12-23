@@ -2,7 +2,7 @@
   "id": "synthetic-npm-types-typo",
   "kind": "package",
   "origin": "synthetic",
-  "description": "Erro de digitação dentro de um escopo popular.",
+  "description": "Erro de digitação dentro de um escopo popular, que tem dono: o pacote não existe.",
   "request": {
     "ecosystem": "npm",
     "name": "@types/nod",
@@ -11,18 +11,15 @@
   "expected": {
     "online": {
       "decision": "deny",
-      "codes": ["LOOKALIKE"],
+      "codes": ["NOT_FOUND"],
       "suggestion": {
         "name": "@types/node"
       }
     },
     "offline": {
       "decision": "deny",
-      "codes": ["LOOKALIKE"],
-      "suggestion": {
-        "name": "@types/node"
-      }
+      "codes": ["UNVERIFIABLE"]
     }
   },
-  "scenario": "Packument de @types/nod com poucos downloads; @types/node na lista local de populares."
+  "scenario": "Packument de @types/nod com status 404. Só o dono do escopo @types (DefinitelyTyped) publica nele, então não há imitação: o nome simplesmente não existe, e a sugestão vem do popular mais próximo."
 }

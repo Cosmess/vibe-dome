@@ -1,24 +1,13 @@
 // Formato dos casos de benchmark/cases e o validador usado pelo teste de formato.
 //
-// Os códigos do core repetem o `ReasonCode` da SPEC ("Contrato do core"). Quando a
-// etapa 1 criar os tipos em @vibe-dome/core, esta lista passa a ser importada de lá.
-// Os códigos do hook são negações que não passam pelo core.
+// Os códigos do core vêm do contrato em @vibe-dome/core. Os códigos do hook são
+// negações que não passam pelo core (SPEC, "Códigos do hook").
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
+import { REASON_CODES } from "../../packages/core/src/types.ts";
 
-export const CORE_REASON_CODES = [
-  "NOT_FOUND",
-  "KNOWN_MALWARE",
-  "LOOKALIKE",
-  "IMPORT_NAME",
-  "NEW_PACKAGE",
-  "FRESH_VERSION",
-  "REMOVED_VERSION",
-  "INSTALL_SCRIPT",
-  "UNTRUSTED_SOURCE",
-  "UNVERIFIABLE",
-] as const;
+export const CORE_REASON_CODES = REASON_CODES;
 
 export const HOOK_REASON_CODES = ["SELF_PROTECTION", "UNSUPPORTED_MANAGER", "UNPARSEABLE"] as const;
 

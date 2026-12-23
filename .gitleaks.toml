@@ -1,0 +1,14 @@
+# Configuração do gitleaks: as regras padrão, menos os arquivos de dados de terceiros.
+#
+# packages/core/data/malicious-*.txt são nomes de pacotes maliciosos copiados do
+# ossf/malicious-packages, mais o hash do commit de origem. Hashes e nomes como
+# `@wxplugin-types/wxf51d01cf670e28d3` parecem tokens para as regras genéricas, mas
+# não são credenciais. Nenhum segredo do projeto vive nesses arquivos: eles são
+# gerados só por `pnpm --filter @vibe-dome/core update-base`.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Dados públicos de terceiros (packages/core/data)"
+paths = ['''^packages/core/data/malicious-(npm|pypi)\.txt$''']

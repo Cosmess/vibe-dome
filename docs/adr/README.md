@@ -14,3 +14,5 @@ Cada decisão relevante fica registrada aqui, no formato do [modelo](0000-modelo
 | [0008](0008-gerenciadores-nao-cobertos-sao-negados.md) | Gerenciadores não cobertos são negados | Aceito |
 | [0009](0009-testes-so-com-respostas-gravadas.md) | Testes só com respostas gravadas dos registries | Aceito |
 | [0010](0010-licenca-apache-2.md) | Licença Apache-2.0 | Aceito |
+| [0011](0011-base-local-de-populares-e-maliciosos.md) | Base local de populares e maliciosos, versionada no repositório | Aceito |
+| [0012](0012-offline-decide-pelo-pacote-pedido.md) | Sem rede, a decisão olha o pacote pedido pela base local | Aceito |
