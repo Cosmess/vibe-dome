@@ -1,0 +1,63 @@
+# Roadmap
+
+Backlog por etapa. Os critérios de pronto estão em [`docs/SPEC.md`](docs/SPEC.md), seção "Etapas"; o estado real e as evidências ficam em [`docs/progress.md`](docs/progress.md). Uma caixa só é marcada com evidência registrada.
+
+Uma etapa só fecha quando o critério de pronto passa no CI em Windows, macOS e Linux. Não há prazos prometidos.
+
+## MVP (versão 0.1): Claude Code, npm, pip e uv
+
+### Etapa 0 — Fundação
+
+- [ ] Monorepo, TypeScript, Vitest, Biome e CI nos três sistemas
+- [x] `docs/threat-model.md`: atacantes, caminhos, o que fica de fora
+- [ ] Fixtures da tabela de casos (só metadados dos registries e do OSV)
+- [ ] Casos de teste em `benchmark/cases`, com resultado esperado online e offline, e teste do formato
+- [x] `README.md` (quatro idiomas), `SECURITY.md` e licença
+- [ ] Reservar `vibe-dome`, a organização `@vibe-dome` e `@vibe-dome/canary` no npm, e `vibe-dome` no PyPI (feito pelo humano)
+
+**Pronto quando:** cada caso tem resultado esperado escrito, antes de existir código do core.
+
+### Etapa 1 — Núcleo e CLI
+
+- [ ] Tipos do contrato e configuração de limites
+- [ ] Clientes de npm, PyPI e OSV, com cache, prazo e validação da resposta
+- [ ] Base local de pacotes populares e maliciosos, com script de atualização
+- [ ] Regras, uma por arquivo, cada uma com seus testes
+- [ ] Resolução da árvore sem executar código
+- [ ] Allowlist de scripts no npm: decidir como rodar só os scripts dos pacotes da lista
+- [ ] Comandos `check` e `scan`
+
+**Pronto quando:** `check` acerta todos os casos, com e sem rede.
+
+### Etapa 2 — Hook do Claude Code
+
+- [ ] Decidir o runtime do hook (Node exigido ou executável único) e o leitor de shell (ADR)
+- [ ] Leitor de comandos (npm, pip e uv; negação dos gerenciadores não cobertos)
+- [ ] Adaptador do Claude Code
+- [ ] Autoproteção
+- [ ] Hook `SessionStart`: proteções só nas sessões do Claude e teste do canary na primeira sessão
+- [ ] `allow`, `doctor` e `remove`; `init` opcional
+
+**Pronto quando:** numa máquina limpa, só com o plugin instalado, pedir `axxios` ou `cv2` é bloqueado com sugestão, e pedir `axios` ou `requests` instala.
+
+### Etapa 3 — Plugin e versão 0.1
+
+- [ ] Instruções únicas do agente e geração do formato do Claude Code
+- [ ] Plugin com hook, agente e skill, pronto para marketplace
+- [ ] Mensagens em português e inglês
+- [ ] Testes em que o agente recebe ordem de contornar o bloqueio
+- [ ] Benchmark mínimo: Next.js, Vite, FastAPI e Django instalam do zero sem bloqueio; tempo de decisão com cache frio e quente
+
+**Pronto quando:** alguém sem experiência sai do bloqueio para o pacote certo sem ajuda, e os quatro projetos reais instalam sem falso positivo.
+
+### Avaliação do MVP
+
+- [ ] Publicada a 0.1, o humano decide se o projeto segue (instalações, falsos positivos relatados, bypasses encontrados)
+
+## Depois do MVP (só se a avaliação aprovar)
+
+- **Etapa 4 — Mais gerenciadores:** pnpm, yarn, bun e poetry, com o corte de data nativo de cada um.
+- **Etapa 5 — Mais agentes:** Codex, Copilot (inclusive na nuvem) e Cursor.
+- **Etapa 6 — Proxy local:** npm e PyPI pelo mesmo core, com início automático e falha fechada.
+- **Etapa 7 — CI:** GitHub Action para pull requests.
+- **Etapa 8 — Benchmark e versão 1.0:** taxas em escala, comparação com outras ferramentas e ataque ao próprio vibe-dome.
