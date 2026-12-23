@@ -15,7 +15,7 @@ const cases = readdirSync(dir)
 
 describe("check contra os casos de pacote", () => {
   it("há casos de pacote", () => {
-    expect(cases.length).toBeGreaterThanOrEqual(19);
+    expect(cases.length).toBeGreaterThanOrEqual(20);
   });
 
   for (const c of cases) {
