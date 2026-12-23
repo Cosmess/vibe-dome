@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Reportar vulnerabilidade
+    url: https://github.com/Cosmess/vibe-dome/security/advisories/new
+    about: Vulnerabilidades no próprio vibe-dome devem ser relatadas em privado.

@@ -1,0 +1,17 @@
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vitest/
+
+# Estado local e segredos
+/.vibe-dome/
+.env
+.env.*
+!.env.example
+
+# Editor e sistema
+.DS_Store
+.idea/
+.vscode/
