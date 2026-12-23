@@ -2,7 +2,7 @@
   "url": "https://api.npmjs.org/downloads/point/last-week/axiosqqq",
   "method": "GET",
   "status": 200,
-  "recordedAt": "2026-12-23T21:28:47.370Z",
+  "recordedAt": "2026-12-23T23:14:52.733Z",
   "sha256": "9d5d1ebcecab49c6bc25fe82086d4294d6236ac545b5348a1ed438d4093b9a58",
   "body": {
     "downloads": 0,

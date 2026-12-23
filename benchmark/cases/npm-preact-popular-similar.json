@@ -25,6 +25,6 @@
   "fixtures": [
     "npm/preact/packument.json",
     "npm/preact/downloads-last-week.json",
-    "npm/preact/osv-latest.json"
+    "npm/preact/osv-resolved.json"
   ]
 }

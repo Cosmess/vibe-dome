@@ -2,7 +2,7 @@
   "url": "https://pypi.org/pypi/sklearn/json",
   "method": "GET",
   "status": 200,
-  "recordedAt": "2026-12-23T21:28:51.336Z",
+  "recordedAt": "2026-12-23T23:14:56.886Z",
   "sha256": "c69c3927789b769e708dfc27b24886f2f35ed7aeb88ea9ec769e260381c9d4fe",
   "body": {
     "info": {

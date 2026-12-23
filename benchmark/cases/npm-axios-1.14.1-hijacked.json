@@ -23,5 +23,9 @@
     "checkedAt": "2026-12-23",
     "notes": "OSV: MAL-2026-2307 (alias GHSA-fw8c-xr5c-95f9) entre vulnerabilidades comuns. 1.14.1 consta em time (31/03/2026) mas não em versions. Vulnerabilidade comum não bloqueia; só o MAL-."
   },
-  "fixtures": ["npm/axios/packument.json", "npm/axios/osv-1.14.1.json"]
+  "fixtures": [
+    "npm/axios/packument.json",
+    "npm/axios/downloads-last-week.json",
+    "npm/axios/osv-1.14.1.json"
+  ]
 }

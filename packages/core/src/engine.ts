@@ -1,0 +1,275 @@
+// Motor de decisão: monta o contexto de um PackageRequest e aplica as regras.
+//
+// Ordem: origem; checagens rápidas na base local; sem rede, ADR-0012; com rede,
+// metadados do registry e OSV. Falha fechada: rede fora cai no modo offline, resposta
+// estranha, faixa incompreensível ou prazo estourado viram UNVERIFIABLE.
+
+import { defaultLocalBase, isMaliciousVersion, type LocalBase } from "./base/local-base.ts";
+import { NpmClient } from "./clients/npm.ts";
+import { OsvClient } from "./clients/osv.ts";
+import { PypiClient } from "./clients/pypi.ts";
+import {
+  type Cache,
+  type FetchLike,
+  type HttpOptions,
+  MalformedResponseError,
+  MemoryCache,
+  NetworkError,
+} from "./http.ts";
+import { DEFAULT_LIMITS, type Limits } from "./limits.ts";
+import { isMalware, type PackageMetadata, type Vulnerability } from "./metadata.ts";
+import { canonicalName } from "./names.ts";
+import { exactVersion } from "./ranges.ts";
+import { resolveVersion } from "./resolve.ts";
+import type { Rule, RuleContext } from "./rules/context.ts";
+import { DAY } from "./rules/context.ts";
+import { freshVersion } from "./rules/fresh-version.ts";
+import { importName } from "./rules/import-name.ts";
+import { installScript } from "./rules/install-script.ts";
+import { knownMalware } from "./rules/known-malware.ts";
+import { lookalike } from "./rules/lookalike.ts";
+import { newPackage } from "./rules/new-package.ts";
+import { notFound } from "./rules/not-found.ts";
+import { removedVersion } from "./rules/removed-version.ts";
+import { untrustedSource } from "./rules/untrusted-source.ts";
+import { suggestionFor } from "./suggest.ts";
+import type { Evidence, Finding, PackageRequest, Verdict } from "./types.ts";
+
+export interface EngineOptions {
+  fetch?: FetchLike;
+  cache?: Cache;
+  base?: LocalBase;
+  limits?: Limits;
+  now?: () => Date;
+  /** Sem rede: decide só com a base local (ADR-0012). */
+  offline?: boolean;
+}
+
+export interface EvaluateOptions {
+  /** Caminho na árvore até o pacote; padrão: só o próprio nome. */
+  path?: string[];
+  /** O comando religa scripts de instalação. */
+  scriptsEnabled?: boolean;
+}
+
+const RULES: Rule[] = [
+  notFound,
+  knownMalware,
+  removedVersion,
+  freshVersion,
+  newPackage,
+  installScript,
+];
+
+class Timeout extends Error {}
+
+export class Engine {
+  private readonly base: LocalBase;
+  private readonly limits: Limits;
+  private readonly now: () => Date;
+  private readonly offline: boolean;
+  private readonly npm: NpmClient;
+  private readonly pypi: PypiClient;
+  private readonly osv: OsvClient;
+
+  constructor(options: EngineOptions = {}) {
+    this.base = options.base ?? defaultLocalBase();
+    this.limits = options.limits ?? DEFAULT_LIMITS;
+    this.now = options.now ?? (() => new Date());
+    this.offline = options.offline ?? false;
+    const http: HttpOptions = {
+      fetch: options.fetch ?? fetch,
+      cache: options.cache ?? new MemoryCache(),
+      timeoutMs: this.limits.requestTimeoutMs,
+    };
+    this.npm = new NpmClient(http);
+    this.pypi = new PypiClient(http);
+    this.osv = new OsvClient(http);
+  }
+
+  async evaluate(request: PackageRequest, options: EvaluateOptions = {}): Promise<Verdict> {
+    const path = options.path ?? [request.name];
+    const withPath = (findings: Finding[]) => findings.map((f) => ({ ...f, path }));
+
+    const untrusted = untrustedSource(request);
+    if (untrusted.length > 0) return this.verdict(request, withPath(untrusted), false);
+
+    const quick = this.quickChecks(request);
+    if (quick.length > 0) return this.verdict(request, withPath(quick), this.offline);
+    if (this.offline) return this.offlineVerdict(request, path);
+
+    let timer: NodeJS.Timeout | undefined;
+    const deadline = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Timeout()), this.limits.decisionTimeoutMs);
+    });
+    try {
+      return await Promise.race([this.online(request, path, options), deadline]);
+    } catch (error) {
+      if (error instanceof NetworkError) return this.offlineVerdict(request, path);
+      const reason =
+        error instanceof Timeout
+          ? "timeout"
+          : error instanceof MalformedResponseError
+            ? "malformed"
+            : "error";
+      return this.verdict(request, [unverifiable(request, path, { reason })], false);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /** Base local sem rede: nome de import e pacote inteiro malicioso. */
+  private quickChecks(request: PackageRequest): Finding[] {
+    const { ecosystem, name } = request;
+    const findings = importName({ ecosystem, name, base: this.base });
+    const local = this.base.malicious(ecosystem, name);
+    if (local?.whole) {
+      findings.push({
+        code: "KNOWN_MALWARE",
+        package: name,
+        path: [name],
+        evidence: { ids: "ossf/malicious-packages", source: "base" },
+      });
+    }
+    return findings;
+  }
+
+  /** ADR-0012: decide só sobre o pacote pedido, com a base local. */
+  private offlineVerdict(request: PackageRequest, path: string[]): Verdict {
+    const { ecosystem, name } = request;
+    const findings = lookalike({
+      ecosystem,
+      name,
+      weeklyDownloads: null,
+      base: this.base,
+      limits: this.limits,
+    });
+    const local = this.base.malicious(ecosystem, name);
+    const exact = exactVersion(ecosystem, request.range) ?? undefined;
+    if (local && isMaliciousVersion(local, exact)) {
+      findings.push({
+        code: "KNOWN_MALWARE",
+        package: name,
+        path,
+        evidence: { ids: "ossf/malicious-packages", source: "base" },
+        ...(exact ? { version: exact } : {}),
+      });
+    }
+    // Versão exata de popular: sem rede, a idade dela não pode ser conferida.
+    if (findings.length === 0 && (!this.isPopular(request) || exact)) {
+      findings.push(unverifiable(request, path, { reason: "offline" }));
+    }
+    return this.verdict(
+      request,
+      findings.map((f) => ({ ...f, path })),
+      true,
+    );
+  }
+
+  private async online(
+    request: PackageRequest,
+    path: string[],
+    options: EvaluateOptions,
+  ): Promise<Verdict> {
+    const { ecosystem, name } = request;
+    const now = this.now();
+    const [metadata, weeklyDownloads] = await Promise.all([
+      ecosystem === "npm" ? this.npm.metadata(name) : this.pypi.metadata(name),
+      ecosystem === "npm" ? this.npm.weeklyDownloads(name) : Promise.resolve(null),
+    ]);
+    const popular = this.isPopular(request);
+
+    const resolution = metadata?.exists
+      ? resolveVersion(metadata, request.range, now, this.limits)
+      : null;
+    if (resolution && !resolution.understood) {
+      const finding = unverifiable(request, path, { reason: "range", range: request.range ?? "" });
+      return this.verdict(request, [finding], false);
+    }
+    const requestedExact = resolution?.requestedExact ?? exactVersion(ecosystem, request.range);
+    const resolved = resolution?.resolved ?? null;
+    const queried = requestedExact ?? resolved;
+
+    const [versionVulns, packageVulns] = await Promise.all([
+      queried ? this.osv.query(ecosystem, name, queried) : Promise.resolve([]),
+      popular ? Promise.resolve([]) : this.osv.query(ecosystem, name),
+    ]);
+
+    const context: RuleContext = {
+      request,
+      path,
+      metadata,
+      resolved,
+      requestedExact,
+      mature: resolution?.mature ?? null,
+      escapesCutoff: resolution?.escapesCutoff ?? false,
+      weeklyDownloads,
+      versionVulns,
+      packageVulns,
+      popular,
+      scriptsEnabled: options.scriptsEnabled ?? false,
+      fixesKnownVulnerability: false,
+      base: this.base,
+      limits: this.limits,
+      now,
+    };
+    if (freshVersion(context).length > 0) {
+      context.fixesKnownVulnerability = await this.fixesKnownVulnerability(context);
+    }
+
+    const findings: Finding[] = [];
+    for (const rule of RULES) findings.push(...rule(context));
+    findings.push(
+      ...lookalike({
+        ecosystem,
+        name,
+        weeklyDownloads,
+        established: isEstablished(metadata, now, this.limits),
+        base: this.base,
+        limits: this.limits,
+      }).map((f) => ({ ...f, path })),
+    );
+    return this.verdict(request, findings, false);
+  }
+
+  /** A versão recente some com uma falha comum que a versão madura tem. */
+  private async fixesKnownVulnerability(context: RuleContext): Promise<boolean> {
+    const fresh = context.requestedExact ?? (context.escapesCutoff ? context.resolved : null);
+    if (!fresh || !context.mature || fresh === context.mature) return false;
+    const fixed = (vulns: Vulnerability[]) => vulns.filter((v) => !v.withdrawn && !isMalware(v));
+    const old = fixed(
+      await this.osv.query(context.request.ecosystem, context.request.name, context.mature),
+    );
+    if (old.length === 0) return false;
+    const still = new Set(fixed(context.versionVulns).map((v) => v.id));
+    return old.some((v) => !still.has(v.id));
+  }
+
+  private isPopular(request: PackageRequest): boolean {
+    const { ecosystem, name } = request;
+    return this.base.popular(ecosystem).get(canonicalName(ecosystem, name)) !== undefined;
+  }
+
+  private verdict(request: PackageRequest, findings: Finding[], offline: boolean): Verdict {
+    const verdict: Verdict = {
+      decision: findings.length > 0 ? "deny" : "allow",
+      findings,
+      offline,
+    };
+    const suggestion = suggestionFor(findings, request.ecosystem, this.base, this.limits);
+    if (suggestion) verdict.suggestion = suggestion;
+    return verdict;
+  }
+}
+
+function unverifiable(request: PackageRequest, path: string[], evidence: Evidence): Finding {
+  return { code: "UNVERIFIABLE", package: request.name, path, evidence };
+}
+
+function isEstablished(metadata: PackageMetadata | null, now: Date, limits: Limits): boolean {
+  if (!metadata?.exists || !metadata.createdAt) return false;
+  const age = (now.getTime() - metadata.createdAt.getTime()) / DAY;
+  return (
+    age >= limits.establishedMinAgeDays && metadata.versions.size >= limits.establishedMinVersions
+  );
+}

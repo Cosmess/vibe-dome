@@ -25,6 +25,6 @@
   "fixtures": [
     "npm/axios/packument.json",
     "npm/axios/downloads-last-week.json",
-    "npm/axios/osv-latest.json"
+    "npm/axios/osv-resolved.json"
   ]
 }

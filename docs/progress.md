@@ -8,14 +8,14 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 
 **Última atualização:** 2026-12-23
 
-**Onde paramos:** etapa 1 em andamento. Entregue na PR #4: contrato do core (`types.ts`), limites (`limits.ts`), normalização e comparação de nomes e versões, base local (5.000 populares do npm, 15.000 do PyPI, 226.058 maliciosos do npm e 12.258 do PyPI, mapa de 37 nomes de import) e as regras `LOOKALIKE` e `IMPORT_NAME`.
+**Onde paramos:** etapa 1 em andamento. PR #4: contrato, limites, nomes e versões, base local, `LOOKALIKE` e `IMPORT_NAME`. PR #5: faixas de versão, HTTP com cache e prazo, clientes de npm, PyPI e OSV, as regras restantes e o motor `Engine.evaluate`, que acerta os 17 casos de pacote do benchmark (com e sem rede) que não dependem da árvore.
 
-**Próximo passo:** etapa 1, segunda PR:
+**Próximo passo:** etapa 1, terceira PR:
 
-1. Clientes de npm, PyPI e OSV com cache em disco, prazo e validação da resposta; testes com as fixtures gravadas por um `fetch` falso.
-2. Regras `NOT_FOUND`, `KNOWN_MALWARE`, `NEW_PACKAGE`, `FRESH_VERSION`, `REMOVED_VERSION`, `INSTALL_SCRIPT`, `UNTRUSTED_SOURCE` e `UNVERIFIABLE`, uma por arquivo.
-3. Motor de decisão (`evaluate`): monta o contexto, roda as regras, escolhe a sugestão (inclusive para `NOT_FOUND`, pelo popular mais próximo) e aplica o modo offline do ADR-0012.
-4. Depois, terceira PR: resolução da árvore sem executar código, `check`, `scan` e o benchmark rodando os casos de pacote online e offline. Decidir a allowlist de scripts no npm.
+1. Resolução da árvore sem executar código (npm `install --package-lock-only --ignore-scripts --before`; pip `--dry-run --report --only-binary :all:` e uv), avaliando cada nó com `Engine.evaluate(pedido, { path })`. Destrava os casos `synthetic-npm-fresh-transitive-cutoff` e `synthetic-npm-malicious-third-level` (hoje `it.todo` em `packages/core/test/engine.test.ts`).
+2. Análise incremental contra o lockfile.
+3. CLI `check` e `scan` (`--json`; saída 0, 1 ou 2) e o runner do benchmark.
+4. Decidir a allowlist de scripts no npm.
 
 **Pendências do humano:** reservar `vibe-dome` e a organização `@vibe-dome` no npm (com `@vibe-dome/canary`) e `vibe-dome` no PyPI. Em 23/12/2026 os três nomes estavam livres (`npm view` e `pypi.org/pypi/vibe-dome/json` devolveram 404).
 
@@ -34,11 +34,46 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 |---|---|---|
 | Fundação da documentação | Concluída | #1 |
 | 0 — Fundação (código, fixtures e casos) | Concluída (falta a reserva dos nomes) | #2 |
-| 1 — Núcleo e CLI | Em andamento | #4 |
+| 1 — Núcleo e CLI | Em andamento | #4, #5 |
 | 2 — Hook do Claude Code | Pendente | — |
 | 3 — Plugin e versão 0.1 | Pendente | — |
 
 ## Registro
+
+### 2026-12-23 — Etapa 1, parte 2: clientes, regras e motor (PR #5)
+
+Entregue:
+
+- `ranges.ts`: faixas do npm (`^`, `~`, `x`, hífen, `||`, comparadores, regra de pré-release) e da PEP 440 (`==`, `!=`, `~=`, `===`, `.*`, comparadores). Sintaxe não entendida devolve `null`, e o motor decide `UNVERIFIABLE`.
+- `http.ts`: requisição JSON com prazo por chamada, `redirect: "error"`, cache em memória e em disco (`~/.vibe-dome/cache`, arquivos `0600`, gravação atômica). 200 e 404 vão para o cache; 5xx, 429 e falha de rede viram `NetworkError` (cai no modo offline); outro status ou corpo que não é JSON vira `MalformedResponseError` (`UNVERIFIABLE`).
+- Clientes `npm.ts`, `pypi.ts` e `osv.ts`, que montam um `PackageMetadata` igual para os dois registries.
+- `resolve.ts`: versão que seria instalada com o corte de 3 dias (ADR-0007). Sem faixa, a maior versão madura até a dist-tag `latest`.
+- Regras, uma por arquivo em `rules/`: `NOT_FOUND`, `KNOWN_MALWARE`, `NEW_PACKAGE`, `FRESH_VERSION` (não se aplica se a versão nova corrige falha que o OSV lista para a madura), `REMOVED_VERSION`, `INSTALL_SCRIPT` e `UNTRUSTED_SOURCE`.
+- `engine.ts`: origem, checagens rápidas na base, modo offline (ADR-0012), metadados e OSV, prazo total de 8 s. `suggest.ts`: sugestão por `IMPORT_NAME`, `LOOKALIKE`, `FRESH_VERSION` e, para `NOT_FOUND`, o popular mais próximo no mesmo escopo.
+- Fixtures regravadas: o packument guarda `scripts` só com `preinstall`, `install` e `postinstall`, e o OSV é gravado para a versão que o motor resolve (`osv-resolved.json`, calculada pelo próprio `resolveVersion`), no lugar da `latest`.
+- `tsconfig.base.json` com `erasableSyntaxOnly`: o Node executa os scripts em TypeScript só removendo tipos, e `constructor(private x)` quebrava o `fixtures:record`.
+- Varredura de segredos (na PR #4): `.gitleaks.toml` e `.github/secret_scanning.yml` ignoram só `packages/core/data/malicious-*.txt`. O gitleaks leu o hash do commit do ossf como token do Sourcegraph, e o GitHub leu o nome `@wxplugin-types/wxf51d01cf670e28d3` como App ID do WeChat. O alerta 1 do GitHub foi fechado como falso positivo.
+
+Decisões e fatos novos:
+
+- Versão exata de um popular sem rede (`axios@4.2.0` offline) resulta em `UNVERIFIABLE`, como o caso `synthetic-npm-fresh-version-explicit` já pedia. O ADR-0012 dizia o contrário e foi corrigido: o ataque típico a um popular, a conta sequestrada, publica justamente uma versão nova fixada.
+- Na gravação, a `latest` do axios (1.23.0) tinha 1 dia; com o corte, o motor resolve a 1.22.0, fora do OSV. A tabela da SPEC foi atualizada.
+
+Verificação:
+
+```
+$ pnpm lint
+Checked 90 files in 22ms. No fixes applied.
+$ pnpm typecheck
+benchmark typecheck: Done
+packages/core typecheck: Done
+packages/cli typecheck: Done
+$ pnpm test
+ Test Files  11 passed (11)
+      Tests  220 passed | 2 todo (222)
+```
+
+Os 2 `todo` são os casos que dependem da árvore (próxima PR).
 
 ### 2026-12-23 — Etapa 1, parte 1: contrato, base local e regras de nome (PR #4)
 

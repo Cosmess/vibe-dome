@@ -2,7 +2,7 @@
   "url": "https://api.osv.dev/v1/query",
   "method": "POST",
   "status": 200,
-  "recordedAt": "2026-12-23T21:28:50.795Z",
+  "recordedAt": "2026-12-23T23:14:55.812Z",
   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
   "body": {
     "vulns": []
@@ -12,6 +12,6 @@
       "name": "axios",
       "ecosystem": "npm"
     },
-    "version": "1.23.0"
+    "version": "1.22.0"
   }
 }

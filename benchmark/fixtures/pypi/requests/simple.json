@@ -2,7 +2,7 @@
   "url": "https://pypi.org/simple/requests/",
   "method": "GET",
   "status": 200,
-  "recordedAt": "2026-12-23T21:28:51.606Z",
+  "recordedAt": "2026-12-23T23:14:57.133Z",
   "sha256": "10134c88be5b9cf099b4b23c758c26a85f47097243c082f126019f1b3dbbf654",
   "body": {
     "name": "requests",

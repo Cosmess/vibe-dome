@@ -2,7 +2,7 @@
   "url": "https://registry.npmjs.org/preact",
   "method": "GET",
   "status": 200,
-  "recordedAt": "2026-12-23T21:28:47.426Z",
+  "recordedAt": "2026-12-23T23:14:52.994Z",
   "sha256": "33cc2a61831324f857c6971dcf8d17f6b25b04eb02325a02bb00202439ea82d5",
   "body": {
     "name": "preact",
@@ -425,192 +425,192 @@
       "8.0.1": {},
       "8.1.0": {},
       "8.2.0": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "npm run -s donate"
+        }
       },
       "8.2.1": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "npm run -s donate"
+        }
       },
       "8.2.2": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node ./config/donation-message.js"
+        }
       },
       "8.2.3": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "8.2.4": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "8.2.5": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "8.2.6": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "8.2.7": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "8.2.8": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "8.2.9": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "8.3.0": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "8.3.1": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "8.4.0": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "8.4.1": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "8.4.2": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "10.0.0-alpha.0": {
-        "installScripts": [
-          "postinstall"
-        ],
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        },
         "dependencies": {
           "prop-types": "^15.6.2"
         }
       },
       "10.0.0-alpha.1": {
-        "installScripts": [
-          "postinstall"
-        ],
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        },
         "dependencies": {
           "prop-types": "^15.6.2"
         }
       },
       "10.0.0-alpha.2": {
-        "installScripts": [
-          "postinstall"
-        ],
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        },
         "dependencies": {
           "prop-types": "^15.6.2"
         }
       },
       "10.0.0-alpha.3": {
-        "installScripts": [
-          "postinstall"
-        ],
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        },
         "dependencies": {
           "prop-types": "^15.6.2"
         }
       },
       "10.0.0-alpha.4": {
-        "installScripts": [
-          "postinstall"
-        ],
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        },
         "dependencies": {
           "prop-types": "^15.6.2"
         }
       },
       "10.0.0-beta.0": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "10.0.0-beta.1": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "10.0.0-beta.2": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "10.0.0-beta.3": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "10.0.0-rc.0": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "8.5.0": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "10.0.0-rc.1": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "8.5.1": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "8.5.2": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "10.0.0-rc.2": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "10.0.0-rc.3": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "10.0.0": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "10.0.1": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "10.0.2": {},
       "10.0.3": {},
       "10.0.4": {},
       "8.5.3": {
-        "installScripts": [
-          "postinstall"
-        ]
+        "scripts": {
+          "postinstall": "node -e \"console.log('\\u001b[35m\\u001b[1mLove Preact? You can now donate to our open collective:\\u001b[22m\\u001b[39m\\n > \\u001b[34mhttps://opencollective.com/preact/donate\\u001b[0m')\""
+        }
       },
       "10.0.5": {},
       "10.1.0": {},
