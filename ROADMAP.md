@@ -33,9 +33,9 @@ Uma etapa só fecha quando o critério de pronto passa no CI em Windows, macOS e
 
 ### Etapa 2 — Hook do Claude Code
 
-- [ ] Decidir o runtime do hook (Node exigido ou executável único) e o leitor de shell (ADR)
-- [ ] Leitor de comandos (npm, pip e uv; negação dos gerenciadores não cobertos)
-- [ ] Adaptador do Claude Code
+- [x] Decidir o runtime do hook, o leitor de shell e o tratamento de registry privado (ADR-0016 a 0018)
+- [x] Leitor de comandos em bash e PowerShell (npm, pip e uv; negação dos gerenciadores não cobertos)
+- [ ] Adaptador do Claude Code, com filtro antes do Node e detecção de registry privado
 - [ ] Autoproteção
 - [ ] Hook `SessionStart`: proteções só nas sessões do Claude e teste do canary na primeira sessão
 - [ ] `allow`, `doctor` e `remove`; `init` opcional

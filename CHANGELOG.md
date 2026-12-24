@@ -14,3 +14,4 @@ Todas as mudanças relevantes deste projeto ficam aqui. O formato segue o [Keep 
 - Clientes de npm, PyPI e OSV com cache e prazo, faixas de versão do npm e da PEP 440, as demais regras e o motor de decisão com modo offline.
 - Resolução da árvore com npm, pip e uv sem executar código, análise incremental, OSV em lote, `check` e `scan` no core e allowlist de scripts do npm.
 - CLI `vibe-dome check` e `vibe-dome scan`, com mensagens em português, `--json` e `--offline`; leitura de pedidos como `axios@^1`, `requests>=2` e `x @ url`; `pnpm benchmark`.
+- Leitor de comandos de bash, PowerShell e `cmd /c` em `packages/hooks`: reconhece instalações de npm, pip e uv, nega gerenciadores não cobertos, troca de registry e comandos que não dá para ler com certeza (ADR-0016 a 0018).

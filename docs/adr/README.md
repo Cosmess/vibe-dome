@@ -19,3 +19,6 @@ Cada decisão relevante fica registrada aqui, no formato do [modelo](0000-modelo
 | [0013](0013-allowlist-de-scripts-por-npm-rebuild.md) | Allowlist de scripts do npm por `npm rebuild` | Aceito |
 | [0014](0014-resolucao-da-arvore-sem-executar-codigo.md) | Resolução da árvore sem executar código | Aceito |
 | [0015](0015-scan-procura-malware-nas-versoes-instaladas.md) | O `scan` procura malware nas versões instaladas | Aceito |
+| [0016](0016-hook-roda-com-o-node-da-maquina.md) | O hook roda com o Node da máquina | Aceito |
+| [0017](0017-leitor-de-shell-proprio.md) | Leitor de shell próprio | Aceito |
+| [0018](0018-registry-privado-e-negado.md) | Instalação por registry privado é negada no MVP | Aceito |

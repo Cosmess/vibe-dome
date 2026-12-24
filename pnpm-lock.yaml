@@ -208,6 +208,12 @@ importers:
 
   packages/core: {}
 
+  packages/hooks:
+    dependencies:
+      '@vibe-dome/core':
+        specifier: workspace:*
+        version: link:../core
+
 packages:
 
   '@biomejs/biome@2.6.11':
