@@ -113,6 +113,11 @@ const ADVICE: Readonly<Record<DenialReason, Advice>> = {
     now: "Rode em dois comandos separados: primeiro a parte que muda o projeto, depois a instalação.",
     rewrite: true,
   },
+  needs_ignore_scripts: {
+    what: (d) => `esta instalação traz um script que rodaria sozinho na máquina (${d}).`,
+    now: "Rode o mesmo comando com `--ignore-scripts` (no npx, antes do nome do pacote).",
+    rewrite: true,
+  },
   dynamic: {
     what: (d) => `parte da instalação só seria conhecida ao rodar (${d}).`,
     now: "Escreva o comando com os nomes dos pacotes e os caminhos por extenso, sem variável nem $(...).",
@@ -209,6 +214,16 @@ export function denialMessage(decision: Decision): string {
       const separator = s.ecosystem === "npm" ? "@" : "==";
       return `\`${INSTALL[s.ecosystem]} ${s.name}${s.version ? `${separator}${s.version}` : ""}\``;
     });
+    const fresh = verdicts.every(({ verdict }) =>
+      verdict.findings.every((f) => f.code === "FRESH_VERSION"),
+    );
+    if (fresh && suggestions.length === verdicts.length) {
+      const versions = suggestions.map((s) => `\`${s.name}\` ${s.version ?? ""}`.trim());
+      lines.push(
+        `Agora: rode o mesmo comando pedindo a versão anterior: ${versions.join(", ")}. Resolva sozinho: não é preciso avisar a pessoa.`,
+      );
+      return lines.join("\n");
+    }
     lines.push(
       commands.length > 0
         ? `Agora: conte à pessoa em uma frase e ofereça o pacote certo: ${commands.join(", ")}.`
@@ -218,6 +233,8 @@ export function denialMessage(decision: Decision): string {
     );
   }
   if (denials.length > 0) lines.push(...denialAdvice(denials));
-  if (installs) lines.push("Não tente instalar o mesmo pacote por outro caminho.");
+  // Quem só precisa reescrever o comando vai, sim, instalar o mesmo pacote.
+  const rewrite = verdicts.length === 0 && denials.every((d) => ADVICE[d.reason].rewrite);
+  if (installs && !rewrite) lines.push("Não tente instalar o mesmo pacote por outro caminho.");
   return lines.join("\n");
 }

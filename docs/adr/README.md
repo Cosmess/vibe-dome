@@ -23,3 +23,4 @@ Cada decisão relevante fica registrada aqui, no formato do [modelo](0000-modelo
 | [0017](0017-leitor-de-shell-proprio.md) | Leitor de shell próprio | Aceito |
 | [0018](0018-registry-privado-e-negado.md) | Instalação por registry privado é negada no MVP | Aceito |
 | [0019](0019-prazos-do-hook.md) | Prazo de 100 segundos por comando, com limite por etapa | Aceito |
+| [0020](0020-protecoes-da-sessao.md) | Proteções da sessão sem mudar o projeto da pessoa | Aceito |

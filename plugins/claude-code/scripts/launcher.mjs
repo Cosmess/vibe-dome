@@ -21,7 +21,13 @@ const INSTALLS =
 if (major > 22 || (major === 22 && minor >= 12)) {
   const { main } = await import("../runtime/hooks/dist/claude-code/bin.js");
   await main(process.argv[2]);
-} else {
+} else if (process.argv[2] === "session-start") {
+  process.stdout.write(
+    JSON.stringify({
+      systemMessage: `vibe-dome precisa do Node 22.12 ou superior, e esta máquina usa o ${process.versions.node}. Atualize em https://nodejs.org e abra o Claude Code de novo.`,
+    }),
+  );
+} else if (process.argv[2] === "pre-tool-use") {
   let input = "";
   for await (const chunk of process.stdin) input += chunk;
   const command = input.slice(Math.max(0, input.indexOf('"tool_input"')));

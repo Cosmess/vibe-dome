@@ -1,6 +1,6 @@
 # ADR-0013: Allowlist de scripts do npm por `npm rebuild`
 
-- **Estado:** Aceito
+- **Estado:** Aceito, ajustado pelo [ADR-0020](0020-protecoes-da-sessao.md) (os scripts não são desligados por variável)
 - **Data:** 2026-12-23
 
 ## Contexto

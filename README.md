@@ -73,7 +73,7 @@ pnpm build:plugin
 claude --plugin-dir plugins/claude-code
 ```
 
-Nesta fase, o hook já verifica e bloqueia, mas ainda não desliga os scripts de instalação nem aplica o corte de 3 dias na instalação em si; isso entra na próxima entrega.
+O hook verifica e bloqueia, aplica o corte de 3 dias (npm e pip) e impede scripts de instalação desconhecidos. Faltam os comandos `allow`, `doctor` e `remove`. No uv, o corte de 3 dias vale para o pacote pedido, e não para as dependências dele.
 
 ## O que ele cobre na versão 0.1
 

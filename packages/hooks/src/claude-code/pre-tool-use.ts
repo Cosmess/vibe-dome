@@ -9,8 +9,10 @@ import { DiskCache, defaultRunner, Engine, type Runner, type TreeResolver } from
 import { decide } from "../decide.ts";
 import { protectEdit } from "../files.ts";
 import { denialMessage } from "../messages.ts";
+import { readText } from "../project/files.ts";
 import { readCommand } from "../reader.ts";
-import { type CommandReading, Denied } from "../types.ts";
+import { savePending } from "../rebuild.ts";
+import { type CommandReading, Denied, type HookDenial } from "../types.ts";
 
 export interface HookDeps {
   engine?: Engine;
@@ -83,6 +85,7 @@ async function respond(input: string, deps: HookDeps): Promise<string> {
   if (reading.denials.length + reading.installs.length === 0) return "";
 
   const home = deps.home ?? homedir();
+  const stateDir = deps.stateDir ?? join(home, ".vibe-dome");
   const decision = await withDeadline(
     decide(reading, {
       engine: deps.engine ?? new Engine({ cache: new DiskCache() }),
@@ -91,17 +94,27 @@ async function respond(input: string, deps: HookDeps): Promise<string> {
       env,
       home,
       platform: deps.platform ?? process.platform,
-      stateDir: deps.stateDir ?? join(home, ".vibe-dome"),
+      stateDir,
     }),
     deps.timeoutMs ?? HOOK_TIMEOUT_MS,
   );
-  return decision.decision === "allow" ? "" : denyOutput(denialMessage(decision));
+  if (decision.decision === "deny") return denyOutput(denialMessage(decision));
+  savePending(stateDir, text(event.tool_use_id), decision.rebuilds);
+  return "";
 }
 
 /** Edit, Write e NotebookEdit: só a autoproteção se aplica. */
 function readEdit(tool: Obj, pluginRoot: string | undefined): CommandReading {
   const path = text(tool.file_path) || text(tool.notebook_path);
   const changed = [tool.content, tool.old_string, tool.new_string, tool.new_source].map(text);
+  // Liberar script pelo `allowScripts` do package.json (npm 11 e 12) é decisão da pessoa.
+  if (/package\.json$/.test(path) && changed.join("\n").includes('"allowScripts"')) {
+    const before = text(tool.old_string) || (readText(path) ?? "");
+    if (!before.includes('"allowScripts"')) {
+      const denial = { code: "SELF_PROTECTION", reason: "vibe_dome", detail: "allowScripts" };
+      return { installs: [], denials: [denial as HookDenial] };
+    }
+  }
   try {
     if (path !== "") protectEdit(path, changed.join("\n"), pluginRoot);
   } catch (error) {

@@ -41,6 +41,8 @@ export function emptyInstall(
     constraints: [],
     localProjects: [],
     scriptFiles: [],
+    upgrade: false,
+    scriptsOff: false,
     scriptsEnabled: false,
     global: false,
     cwd,

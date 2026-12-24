@@ -150,6 +150,9 @@ function base(parsed: ParsedArgs, ctx: ManagerContext): InstallRequest {
   out.requirements = values(parsed, "requirements", "with-requirements");
   out.constraints = values(parsed, "constraints", "build-constraints", "overrides");
   out.scriptsEnabled = sourceBuilds(parsed);
+  out.upgrade =
+    flagOn(parsed, "upgrade") === true ||
+    values(parsed, "upgrade-package", "upgrade-group").length > 0;
   addPythonSpecs(
     out,
     values(parsed, "with", "with-executables-from").flatMap(splitWith).map(toolSpec),

@@ -1,6 +1,6 @@
 # ADR-0007: Corte de data no lugar de bloquear versões recentes
 
-- **Estado:** Aceito
+- **Estado:** Aceito, ajustado pelo [ADR-0020](0020-protecoes-da-sessao.md) no uv
 - **Data:** 2026-12-23
 
 ## Contexto

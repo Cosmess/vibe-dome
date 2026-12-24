@@ -19,20 +19,31 @@ export function scriptsPlan(nodes: TreeNode[], allowlist: ReadonlySet<string>): 
   const skipped: string[] = [];
   for (const node of nodes) {
     if (node.ecosystem !== "npm" || !node.hasInstallScript) continue;
+    if (needless().has(node.name)) continue;
     (allowlist.has(node.name) ? run : skipped).push(`${node.name}@${node.version}`);
   }
   return { run: run.sort(), skipped: skipped.sort() };
 }
 
-let cached: ReadonlySet<string> | undefined;
+interface Lists {
+  run: ReadonlySet<string>;
+  needless: ReadonlySet<string>;
+}
+let cached: Lists | undefined;
 
-export function defaultScriptsAllowlist(): ReadonlySet<string> {
+export const defaultScriptsAllowlist = (): ReadonlySet<string> => lists().run;
+/** Pacotes conhecidos em que rodar ou pular o script dá no mesmo. */
+const needless = (): ReadonlySet<string> => lists().needless;
+
+function lists(): Lists {
   if (!cached) {
     const dir = join(fileURLToPath(new URL(".", import.meta.url)), "..", "data");
     const file = JSON.parse(readFileSync(join(dir, "scripts-allowlist.json"), "utf8")) as {
-      npm: { name: string; reason: string }[];
+      npm: { name: string; reason: string; rebuild?: false }[];
     };
-    cached = new Set(file.npm.map((entry) => entry.name));
+    const names = (needed: boolean) =>
+      new Set(file.npm.filter((e) => (e.rebuild !== false) === needed).map((e) => e.name));
+    cached = { run: names(true), needless: names(false) };
   }
   return cached;
 }

@@ -64,11 +64,13 @@ O `hooks.json` chama um lançador pequeno: `guard.sh` no Bash (inclusive no Git 
 
 ## Proteções da sessão
 
-O hook `SessionStart` define, só para os comandos do Claude, scripts desligados, só wheels e corte de data de 3 dias, sem alterar `~/.npmrc` ou `pip.conf` (ADR-0006). Na primeira sessão, roda o teste do canary e mostra uma linha confirmando que o domo está ativo.
+O hook `SessionStart` define, só para os comandos do Claude, só wheels e corte de data de 3 dias (npm e pip), sem alterar `~/.npmrc` ou `pip.conf`. Na primeira sessão, passa um nome falso pelo hook inteiro, sem rede, e mostra uma linha confirmando que o domo está ativo.
+
+Script de instalação do npm fora da allowlist não roda. Os da allowlist que o npm pulou são executados pelo `PostToolUse`, depois que a instalação termina ([ADR-0020](adr/0020-protecoes-da-sessao.md)). O plano fica em `~/.vibe-dome/pending` até lá.
 
 ## Estado local
 
-`~/.vibe-dome/`: cache dos registries e do OSV, exceções registradas por `allow` (com motivo, versão e data) e a marca de que o teste do canary passou. Nada disso sai da máquina; não há telemetria.
+`~/.vibe-dome/`: cache dos registries e do OSV, exceções registradas por `allow` (com motivo, versão e data) planos de scripts à espera, projetos aprovados nas últimas 24 horas e a marca de que o teste da primeira sessão passou. Nada disso sai da máquina; não há telemetria.
 
 ## Depois do MVP
 

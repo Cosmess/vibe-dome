@@ -17,6 +17,9 @@ Todas as mudanças relevantes deste projeto ficam aqui. O formato segue o [Keep 
 - Leitor de comandos de bash, PowerShell e `cmd /c` em `packages/hooks`: reconhece instalações de npm, pip e uv, nega gerenciadores não cobertos, troca de registry e comandos que não dá para ler com certeza (ADR-0016 a 0018).
 - Hook `PreToolUse` do Claude Code: verifica o pacote, a árvore, o projeto, os arquivos de requisitos e os scripts PEP 723 antes de instalar, com mensagem que diz ao agente o que fazer; autoproteção também nas edições de arquivo; negação de registry privado (ADR-0019).
 - Plugin em `plugins/claude-code`, montado por `pnpm build:plugin` e testado por `pnpm smoke:plugin`.
+- Hook `SessionStart`: só wheels e corte de 3 dias (npm e pip) nas sessões do Claude, e uma linha na primeira sessão confirmando que o bloqueio funciona (ADR-0020).
+- Scripts de instalação do npm: fora da allowlist não rodam; os da lista rodam depois da instalação. A lista ganhou `bcrypt`, `sqlite3`, `better-sqlite3`, `puppeteer` e `cypress`.
+- `npm update`, `npm audit fix` e `uv sync --upgrade` conferem as versões novas, e não as do lockfile.
 
 ### Alterado
 

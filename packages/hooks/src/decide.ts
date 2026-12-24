@@ -2,13 +2,13 @@
 // requisitos) e passa ao core. Aqui não há regra sobre pacote; as regras são do core.
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
-  type CheckResult,
   canonicalName,
   check,
   combine,
+  defaultScriptsAllowlist,
   type Engine,
   exactVersion,
   type Finding,
@@ -18,6 +18,7 @@ import {
   resolvePythonTree,
   type ScriptsPlan,
   scan,
+  scriptsPlan,
   type TreeNode,
   type TreeResolver,
   type TreeSpec,
@@ -38,6 +39,7 @@ import {
   checkUvIndex,
   type RegistryContext,
 } from "./project/registries.ts";
+import { planRebuild, type Rebuild } from "./rebuild.ts";
 import {
   type CommandReading,
   Denied,
@@ -60,7 +62,8 @@ export interface Decision {
   denials: HookDenial[];
   /** Vereditos negados do core, um por instalação. */
   verdicts: { ecosystem: InstallRequest["ecosystem"]; verdict: Verdict }[];
-  scripts: ScriptsPlan;
+  /** Scripts da allowlist a rodar depois que a instalação terminar (ADR-0013). */
+  rebuilds: Rebuild[];
 }
 
 /** O que uma instalação traria. */
@@ -83,18 +86,18 @@ export async function decide(reading: CommandReading, ctx: DecideContext): Promi
     decision: "allow",
     denials: [...reading.denials],
     verdicts: [],
-    scripts: { run: [], skipped: [] },
+    rebuilds: [],
   };
   // Uma negação do leitor já decide: nada de rede.
   if (out.denials.length > 0) return { ...out, decision: "deny" };
   for (const install of reading.installs) {
     try {
       const result = await evaluate(install, ctx);
-      if (!result) continue;
-      out.scripts.run.push(...result.scripts.run);
-      out.scripts.skipped.push(...result.scripts.skipped);
-      if (result.decision === "deny") {
-        out.verdicts.push({ ecosystem: install.ecosystem, verdict: result });
+      if (result.verdict.decision === "deny") {
+        out.verdicts.push({ ecosystem: install.ecosystem, verdict: result.verdict });
+      } else {
+        const rebuild = await planRebuild(install, result.scripts, ctx);
+        if (rebuild) out.rebuilds.push(rebuild);
       }
     } catch (error) {
       if (!(error instanceof Denied)) throw error;
@@ -108,7 +111,7 @@ export async function decide(reading: CommandReading, ctx: DecideContext): Promi
 async function evaluate(
   install: InstallRequest,
   ctx: DecideContext,
-): Promise<CheckResult | undefined> {
+): Promise<{ verdict: Verdict; scripts: ScriptsPlan }> {
   if (install.scriptsEnabled) {
     throw new Denied("INSTALL_SCRIPT", "protection", "liga scripts de instalação");
   }
@@ -122,14 +125,22 @@ async function evaluate(
   const gathered =
     install.ecosystem === "npm" ? gatherNpm(install, ctx) : gatherPython(install, ctx);
   const { packages, locked, resolver, fingerprint } = gathered;
-  if (packages.length === 0 && locked.length === 0 && !resolver) return undefined;
+  // O que já está no lockfile também roda script quando é baixado de novo (`npm ci`).
+  const lockedScripts = scriptsPlan(locked, defaultScriptsAllowlist());
+  const approved = (scripts: ScriptsPlan) => ({
+    verdict: { decision: "allow" as const, findings: [], offline: false },
+    scripts: merge(lockedScripts, scripts),
+  });
+  if (packages.length === 0 && locked.length === 0 && !resolver) return approved(NO_SCRIPTS);
   const marker = fingerprint && join(ctx.stateDir, "verified", fingerprint);
-  if (marker && isFresh(marker)) return undefined;
+  const remembered = marker && recall(marker);
+  if (remembered) return approved(remembered);
 
   const { engine } = ctx;
   const result = await check(engine, {
     packages,
     ...(resolver ? { resolver: ctx.resolver ?? resolver } : {}),
+    allowFreshDependencies: install.manager === "uv",
   });
   const known = await scan(engine, locked);
   // Lockfile adulterado: o nome é conhecido, mas o arquivo vem de outro lugar.
@@ -148,23 +159,34 @@ async function evaluate(
     findings,
     offline: known.offline,
   };
-  const combined: CheckResult = { ...result, ...combine([result, verdict]) };
-  if (marker && combined.decision === "allow" && !combined.offline) remember(marker);
-  return combined;
+  const combined = combine([result, verdict]);
+  if (marker && combined.decision === "allow" && !combined.offline) {
+    remember(marker, result.scripts);
+  }
+  return { verdict: combined, scripts: merge(lockedScripts, result.scripts) };
 }
 
-function isFresh(marker: string): boolean {
+const NO_SCRIPTS: ScriptsPlan = { run: [], skipped: [] };
+const merge = (a: ScriptsPlan, b: ScriptsPlan): ScriptsPlan => ({
+  run: [...new Set([...a.run, ...b.run])],
+  skipped: [...new Set([...a.skipped, ...b.skipped])],
+});
+
+/** Projeto aprovado há pouco: o plano de scripts dele. */
+function recall(marker: string): ScriptsPlan | undefined {
   try {
-    return Date.now() - statSync(marker).mtimeMs < VERIFIED_TTL;
+    if (Date.now() - statSync(marker).mtimeMs >= VERIFIED_TTL) return undefined;
+    const plan = JSON.parse(readFileSync(marker, "utf8")) as ScriptsPlan;
+    return Array.isArray(plan.run) && Array.isArray(plan.skipped) ? plan : undefined;
   } catch {
-    return false;
+    return undefined;
   }
 }
 
-function remember(marker: string): void {
+function remember(marker: string, scripts: ScriptsPlan): void {
   try {
     mkdirSync(join(marker, ".."), { recursive: true, mode: 0o700 });
-    writeFileSync(marker, "", { mode: 0o600 });
+    writeFileSync(marker, JSON.stringify(scripts), { mode: 0o600 });
   } catch {
     // Sem a marca, a próxima instalação só verifica de novo.
   }
@@ -234,9 +256,10 @@ function gatherNpm(install: InstallRequest, ctx: DecideContext): Gathered {
         before: cutoff(ctx),
         runner: ctx.runner,
         timeoutMs: ctx.engine.limits.treeTimeoutMs,
+        upgrade: install.upgrade,
       });
   }
-  if (project && packages.length + local.length === 0) {
+  if (project && packages.length + local.length === 0 && !install.upgrade) {
     gathered.fingerprint = fingerprintOf("npm", [
       project.dir,
       project.declared,
@@ -273,7 +296,12 @@ function gatherPython(install: InstallRequest, ctx: DecideContext): Gathered {
   const pending = (project?.declared ?? []).filter((p) => {
     const version = locked.get(canonicalName("pypi", p.name));
     const exact = exactVersion("pypi", p.range);
-    return version === undefined || p.source !== "registry" || (exact && exact !== version);
+    return (
+      install.upgrade ||
+      version === undefined ||
+      p.source !== "registry" ||
+      (exact && exact !== version)
+    );
   });
   // Pasta do próprio projeto não é pacote; git e URL seguem e o core nega.
   const isOwn = (p: PackageRequest) => project?.own.has(canonicalName("pypi", p.name));
@@ -290,12 +318,13 @@ function gatherPython(install: InstallRequest, ctx: DecideContext): Gathered {
         specs,
         tool: isUv ? "uv" : "pip",
         ...(project ? { projectDir: project.dir } : {}),
-        before: cutoff(ctx),
+        // No uv o corte iria parar no uv.lock da pessoa (ADR-0020).
+        ...(isUv ? {} : { before: cutoff(ctx) }),
         runner: ctx.runner,
         timeoutMs: ctx.engine.limits.treeTimeoutMs,
       });
   }
-  if (project && deps.packages.length === 0) {
+  if (project && deps.packages.length === 0 && !install.upgrade) {
     gathered.fingerprint = fingerprintOf("uv", [
       project.dir,
       project.declared,

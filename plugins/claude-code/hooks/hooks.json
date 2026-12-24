@@ -1,6 +1,18 @@
 {
-  "description": "Verifica instalações de pacotes antes de rodar",
+  "description": "Verifica instalações de pacotes antes de rodar e protege a sessão",
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/launcher.mjs", "session-start"],
+            "timeout": 20
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash|Monitor",
@@ -41,6 +53,54 @@
             "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/launcher.mjs", "pre-tool-use"],
             "timeout": 30,
             "onFailure": "continue"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Monitor",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/after.sh\"",
+            "timeout": 330
+          }
+        ]
+      },
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/launcher.mjs", "post-tool-use"],
+            "timeout": 330
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash|Monitor",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/after.sh\"",
+            "timeout": 330
+          }
+        ]
+      },
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/launcher.mjs", "post-tool-use"],
+            "timeout": 330
           }
         ]
       }

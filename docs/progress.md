@@ -8,14 +8,11 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 
 **Última atualização:** 2026-12-24
 
-**Onde paramos:** etapa 2 em andamento. Prontos o leitor de comandos e o hook `PreToolUse` com o plugin montável (`pnpm build:plugin`), testado ao vivo no Claude Code.
+**Onde paramos:** etapa 2 em andamento. Prontos o leitor, o hook `PreToolUse`, o `SessionStart` e os scripts da allowlist depois da instalação (`PostToolUse`), testados ao vivo no Claude Code.
 
-**Próximo passo:** `SessionStart`, que fecha a diferença entre o que o hook confere e o que o gerenciador instala:
-1. `CLAUDE_ENV_FILE` com scripts desligados, só wheels e corte de 3 dias. Hoje o hook resolve a árvore com o corte, mas a instalação real não o aplica. O arquivo não chega aos hooks em PowerShell e, no Windows, valores com `/` ou `\` não são passados à ferramenta PowerShell.
-2. `npm rebuild` dos pacotes da allowlist depois da instalação (ADR-0013; `Decision.scripts.run` já traz a lista).
-3. Conferência do Node e teste do canary na primeira sessão.
+**Próximo passo:** CLI `allow` (só em terminal interativo; o hook passa a ler `~/.vibe-dome/exceptions.json`), `doctor` (Node, versão do Claude Code para o `onFailure`, hooks ativos, proteções da sessão), `remove` e `init` opcional. Isso fecha a etapa 2.
 
-Depois: `allow`, `doctor`, `remove` e `init` opcional. Na etapa 3, decidir se `plugins/claude-code/runtime` entra no git ou só no pacote do marketplace.
+Na etapa 3, decidir se `plugins/claude-code/runtime` entra no git ou só no pacote do marketplace.
 
 **Critério de uso:** o humano reforçou em 24/12/2026 que tem de ser fácil para vibecoders. Bloqueio que o agente resolve sozinho não chega à pessoa, e o dia a dia passa em silêncio.
 
@@ -38,10 +35,24 @@ Depois: `allow`, `doctor`, `remove` e `init` opcional. Na etapa 3, decidir se `p
 | Fundação da documentação | Concluída | #1 |
 | 0 — Fundação (código, fixtures e casos) | Concluída (falta a reserva dos nomes) | #2 |
 | 1 — Núcleo e CLI | Concluída | #4, #5, #6, #7 |
-| 2 — Hook do Claude Code | Em andamento | #8, #9 |
+| 2 — Hook do Claude Code | Em andamento | #8, #9, #10 |
 | 3 — Plugin e versão 0.1 | Pendente | — |
 
 ## Registro
+
+### 2026-12-24 — Etapa 2, parte 3: proteções da sessão e scripts (PR #10)
+
+Entregue: `SessionStart`, `PostToolUse`, plano de scripts por versão do npm, uv sem corte no `uv.lock`, atualização de projeto conferida e ADR-0020.
+
+Evidência (macOS, Node 22.23.2, Claude Code 2.1.326):
+
+- `pnpm lint` e `pnpm typecheck` sem erros; `pnpm test` com 770 testes passando; `pnpm benchmark` com 40 de 40; `pnpm smoke:plugin` sem falhas.
+- Ao vivo (`claude -p --plugin-dir`, npm 12.2): a primeira sessão mostra a linha de confirmação e a segunda não mostra nada; `npm install esbuild` termina com o binário nativo no lugar; `npm run build` continua rodando o `prebuild`; as variáveis da sessão chegam ao Bash.
+- Efeitos colaterais medidos antes de decidir (ADR-0020): `npm_config_ignore_scripts` pula `prebuild` no npm 10, 11 e 12; `UV_EXCLUDE_NEWER` é gravado no `uv.lock`.
+- Hook com npm 10.9.11 e 11.21.3: projetos Vite e Next.js passam direto; `core-js`, com script fora da lista, pede `--ignore-scripts` e passa na segunda vez.
+- uv: `boto3`, `fastapi` e `openai` tinham versão com menos de 3 dias; o hook indicou a anterior.
+
+Não verificado: ferramenta PowerShell no Windows com as variáveis da sessão.
 
 ### 2026-12-24 — Etapa 2, parte 2: hook do Claude Code (PR #9)
 

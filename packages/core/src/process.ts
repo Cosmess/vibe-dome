@@ -41,7 +41,11 @@ export const defaultRunner: Runner = (command, args, options) =>
         cwd: options.cwd,
         timeout: options.timeoutMs,
         maxBuffer: MAX_BUFFER,
-        env: options.env ?? process.env,
+        // No Windows, o cmd procuraria `npm.cmd` primeiro na pasta do projeto.
+        env: {
+          ...(options.env ?? process.env),
+          ...(shim ? { NoDefaultCurrentDirectoryInExePath: "1" } : {}),
+        },
         shell: shim,
         windowsHide: true,
       },
