@@ -7,6 +7,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { DiskCache, defaultRunner, Engine, type Runner, type TreeResolver } from "@vibe-dome/core";
 import { decide } from "../decide.ts";
+import { exceptionsFrom } from "../exceptions.ts";
 import { protectEdit } from "../files.ts";
 import { denialMessage } from "../messages.ts";
 import { readText } from "../project/files.ts";
@@ -88,7 +89,8 @@ async function respond(input: string, deps: HookDeps): Promise<string> {
   const stateDir = deps.stateDir ?? join(home, ".vibe-dome");
   const decision = await withDeadline(
     decide(reading, {
-      engine: deps.engine ?? new Engine({ cache: new DiskCache() }),
+      engine:
+        deps.engine ?? new Engine({ cache: new DiskCache(), exceptions: exceptionsFrom(stateDir) }),
       runner: deps.runner ?? defaultRunner,
       ...(deps.resolver ? { resolver: deps.resolver } : {}),
       env,

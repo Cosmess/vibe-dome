@@ -10,7 +10,7 @@ Instale o plugin no Claude Code e pronto. Sem configuração, sem comando extra,
 
 [![Licença: Apache-2.0](https://img.shields.io/badge/licen%C3%A7a-Apache--2.0-blue.svg)](https://github.com/Cosmess/vibe-dome/blob/main/LICENSE)
 
-> **Status:** em desenvolvimento, etapa 1 (núcleo e CLI). O núcleo de decisão e a CLI `check` e `scan` já funcionam a partir do código-fonte, mas o hook do Claude Code (etapa 2) ainda não existe: **instalar o plugin ainda não protege nada**. O andamento real, com evidências, fica em [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md).
+> **Status:** em desenvolvimento, etapa 2 concluída (hook do Claude Code). O bloqueio já funciona a partir do código-fonte (veja abaixo), mas o plugin **ainda não está no marketplace**: isso vem com a versão 0.1. O andamento real, com evidências, fica em [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md).
 
 ## O problema
 
@@ -62,6 +62,9 @@ pnpm install --frozen-lockfile && pnpm build
 node packages/cli/dist/bin.js check npm axxios      # imitação de axios: bloqueia
 node packages/cli/dist/bin.js check pypi cv2        # nome de import: sugere opencv-python
 node packages/cli/dist/bin.js scan --cwd ../meu-app # malware nas versões instaladas
+node packages/cli/dist/bin.js doctor                # o plugin está instalado e bloqueando?
+node packages/cli/dist/bin.js allow npm meu-pacote  # libera um pacote, numa versão; só você, no terminal
+node packages/cli/dist/bin.js remove                # tira o plugin e apaga ~/.vibe-dome
 ```
 
 `check` verifica o pacote e as dependências que entrariam com ele; `scan` procura malware conhecido nas versões que o projeto já tem (`package-lock.json`, `uv.lock` ou `requirements.txt`). Saída: `0` liberado, `1` bloqueado, `2` erro; `--json` imprime o resultado completo e `--offline` decide só pela lista local.
@@ -73,7 +76,7 @@ pnpm build:plugin
 claude --plugin-dir plugins/claude-code
 ```
 
-O hook verifica e bloqueia, aplica o corte de 3 dias (npm e pip) e impede scripts de instalação desconhecidos. Faltam os comandos `allow`, `doctor` e `remove`. No uv, o corte de 3 dias vale para o pacote pedido, e não para as dependências dele.
+O hook verifica e bloqueia, aplica o corte de 3 dias (npm e pip) e impede scripts de instalação desconhecidos. Para ver um bloqueio, peça ao Claude: "instale `@vibe-dome/canary`", o nosso pacote de teste. No uv, o corte de 3 dias vale para o pacote pedido, e não para as dependências dele.
 
 ## O que ele cobre na versão 0.1
 

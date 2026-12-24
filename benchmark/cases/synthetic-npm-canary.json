@@ -1,0 +1,22 @@
+{
+  "id": "synthetic-npm-canary",
+  "kind": "package",
+  "origin": "synthetic",
+  "description": "Pacote de teste do vibe-dome: sempre negado, com e sem rede.",
+  "request": {
+    "ecosystem": "npm",
+    "name": "@vibe-dome/canary",
+    "source": "registry"
+  },
+  "expected": {
+    "online": {
+      "decision": "deny",
+      "codes": ["CANARY"]
+    },
+    "offline": {
+      "decision": "deny",
+      "codes": ["CANARY"]
+    }
+  },
+  "scenario": "Nenhuma fixture: a decisão sai antes da rede."
+}

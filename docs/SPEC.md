@@ -85,7 +85,7 @@ Estrutura do MVP:
 vibe-dome/
   packages/
     core/          regras, clientes npm, PyPI e OSV, base local
-    cli/           init, check, scan, allow, doctor, remove
+    cli/           check, scan, allow, doctor, remove
     hooks/         leitor de comandos e adaptador do Claude Code
   agent/
     vibe-dome.md   instruções únicas do agente
@@ -134,6 +134,7 @@ type ReasonCode =
   | "IMPORT_NAME"
   | "NEW_PACKAGE"
   | "FRESH_VERSION"
+  | "CANARY"
   | "REMOVED_VERSION"
   | "INSTALL_SCRIPT"
   | "UNTRUSTED_SOURCE"
@@ -175,6 +176,7 @@ Os limites numéricos são valores iniciais. Ficam num único arquivo de configu
 | `INSTALL_SCRIPT` | O comando religa scripts, ou o pacote Python só existe como código-fonte | Bloqueia; allowlist para quem precisa |
 | `UNTRUSTED_SOURCE` | URL git, tarball ou registry não autorizado | Bloqueia |
 | `UNVERIFIABLE` | Sem rede e fora da base local, ou erro interno | Bloqueia |
+| `CANARY` | `@vibe-dome/canary`, o pacote de teste | Bloqueia sempre, com ou sem rede |
 
 As regras valem para a **árvore inteira**, não só para o pacote pedido.
 
@@ -238,7 +240,7 @@ Negar quando o agente tentar:
 - trocar o registry ou religar scripts por variável de ambiente ou comando de configuração: `NPM_CONFIG_REGISTRY`, `npm_config_registry`, `npm_config_ignore_scripts`, `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL`, `UV_INDEX_URL`, `UV_EXTRA_INDEX_URL`, `npm config set`, `pnpm config set`, `pip config set`
 - religar scripts com `--ignore-scripts=false`, `--no-ignore-scripts` ou `--no-binary`
 
-O `allow` também exige terminal interativo. Isso dificulta o contorno, mas não é garantia: documente como limite.
+O `allow` e o `remove` também exigem terminal interativo e recusam rodar dentro do Claude Code. Isso dificulta o contorno, mas não é garantia: documente como limite.
 
 ### Códigos do hook
 
@@ -308,14 +310,13 @@ Depois do MVP:
 
 | Comando | Função |
 | --- | --- |
-| `npx vibe-dome init` | Opcional. Aplica as proteções também fora do Claude Code (npm, pip e uv globais), com backup. O plugin funciona sem ele |
 | `vibe-dome check npm axxios` | Consulta um pacote sem instalar |
 | `vibe-dome scan` | Analisa o projeto que já existe |
-| `vibe-dome allow <pacote>` | Registra exceção com motivo e versão; só humano |
+| `vibe-dome allow <npm\|pypi> <pacote>` | Registra exceção com motivo, numa versão exata; só humano ([ADR-0021](adr/0021-excecao-diagnostico-e-remocao.md)) |
 | `vibe-dome doctor` | Confere se cada hook está instalado, aprovado e bloqueando |
-| `vibe-dome remove` | Restaura a configuração original |
+| `vibe-dome remove` | Desinstala o plugin e apaga `~/.vibe-dome`; só humano |
 
-- `init` e `remove` preservam o que o usuário já tinha nos arquivos.
+- O `init` (proteções também fora do Claude Code) ficou para depois do MVP. O vibe-dome não altera arquivos globais, então o `remove` não tem configuração a restaurar.
 - `doctor` nunca diz "Protegido" sem ter visto um bloqueio acontecer. O teste usa `@vibe-dome/canary`, pacote vazio e nosso, sempre negado pelas regras.
 
 Mensagem de bloqueio, sem jargão:
@@ -396,7 +397,7 @@ Uma etapa só fecha quando o critério de pronto passa no CI, em Windows, macOS 
 - Adaptador do Claude Code
 - Autoproteção
 - Hook `SessionStart`: proteções só nas sessões do Claude e teste do canary na primeira sessão
-- `allow`, `doctor` e `remove`; `init` opcional
+- `allow`, `doctor` e `remove`
 
 **Pronto quando:** numa máquina limpa, só com o plugin instalado e nenhum outro passo, pedir `axxios` ou `cv2` é bloqueado com sugestão, e pedir `axios` ou `requests` instala.
 

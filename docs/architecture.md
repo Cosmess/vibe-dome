@@ -33,7 +33,7 @@ Visão de alto nível do vibe-dome no MVP. Os detalhes de cada regra e do contra
 | Pacote | Responsabilidade | Depende de |
 |---|---|---|
 | `packages/core` | Contrato (`PackageRequest`, `Finding`, `Verdict`), regras, clientes de registry e OSV, cache, base local, resolução da árvore | Nada interno |
-| `packages/cli` | `check` e `scan` (etapa 1); `allow`, `doctor`, `remove` e `init` opcional (etapa 2); textos em português e inglês | `core`, `hooks` (textos dos achados) |
+| `packages/cli` | `check`, `scan`, `allow`, `doctor` e `remove`; textos em português | `core`, `hooks` (textos dos achados e exceções) |
 | `packages/hooks` | Leitor de comandos, autoproteção e adaptador do Claude Code (`PreToolUse` e `SessionStart`) | `core` |
 | `plugins/claude-code` | Plugin distribuído: `hooks/hooks.json`, lançadores, agente e skill. `pnpm build:plugin` copia o `core` e o `hooks` compilados para `runtime/` (fora do git) | `hooks` (copiado) |
 | `agent/` | Fonte única das instruções do agente e o build do formato do Claude Code | — |
@@ -70,7 +70,7 @@ Script de instalação do npm fora da allowlist não roda. Os da allowlist que o
 
 ## Estado local
 
-`~/.vibe-dome/`: cache dos registries e do OSV, exceções registradas por `allow` (com motivo, versão e data) planos de scripts à espera, projetos aprovados nas últimas 24 horas e a marca de que o teste da primeira sessão passou. Nada disso sai da máquina; não há telemetria.
+`~/.vibe-dome/`: cache dos registries e do OSV, exceções registradas por `allow` (com motivo, versão e data), planos de scripts à espera, projetos aprovados nas últimas 24 horas e a marca de que o teste da primeira sessão passou, com a data da última sessão (usada pelo `doctor`). Nada disso sai da máquina; não há telemetria.
 
 ## Depois do MVP
 

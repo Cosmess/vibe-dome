@@ -10,7 +10,7 @@ Install the plugin in Claude Code and you're done. No configuration, no extra co
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/Cosmess/vibe-dome/blob/main/LICENSE)
 
-> **Status:** under development, stage 1 (core and CLI). The decision core and the `check` and `scan` CLI already work from source, but the Claude Code hook (stage 2) does not exist yet: **installing the plugin does not protect anything yet**. Real progress, with evidence, is tracked in [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md) (in Portuguese).
+> **Status:** under development, stage 2 done (Claude Code hook). Blocking already works from source (see below), but the plugin is **not on the marketplace yet**: that comes with version 0.1. Real progress, with evidence, is tracked in [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md) (in Portuguese).
 
 ## The problem
 
@@ -62,6 +62,9 @@ pnpm install --frozen-lockfile && pnpm build
 node packages/cli/dist/bin.js check npm axxios      # axios lookalike: blocked
 node packages/cli/dist/bin.js check pypi cv2        # import name: suggests opencv-python
 node packages/cli/dist/bin.js scan --cwd ../meu-app # malware in installed versions
+node packages/cli/dist/bin.js doctor                # is the plugin installed and blocking?
+node packages/cli/dist/bin.js allow npm my-package  # allow one package version; only you, in a terminal
+node packages/cli/dist/bin.js remove                # remove the plugin and delete ~/.vibe-dome
 ```
 
 `check` verifies the package and the dependencies that would come with it; `scan` looks for known malware in the versions your project already has (`package-lock.json`, `uv.lock` or `requirements.txt`). Exit codes: `0` allowed, `1` blocked, `2` error; `--json` prints the full result and `--offline` decides from the local list only. Messages are in Portuguese for now; English comes with version 0.1.
@@ -73,7 +76,7 @@ pnpm build:plugin
 claude --plugin-dir plugins/claude-code
 ```
 
-The hook checks and blocks, applies the 3-day cutoff (npm and pip) and stops unknown install scripts. The `allow`, `doctor` and `remove` commands are still missing. With uv, the 3-day cutoff applies to the requested package, not to its dependencies.
+The hook checks and blocks, applies the 3-day cutoff (npm and pip) and stops unknown install scripts. To see a block, ask Claude to "install `@vibe-dome/canary`", our test package. With uv, the 3-day cutoff applies to the requested package, not to its dependencies.
 
 ## What version 0.1 covers
 

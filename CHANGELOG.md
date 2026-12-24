@@ -20,6 +20,8 @@ Todas as mudanças relevantes deste projeto ficam aqui. O formato segue o [Keep 
 - Hook `SessionStart`: só wheels e corte de 3 dias (npm e pip) nas sessões do Claude, e uma linha na primeira sessão confirmando que o bloqueio funciona (ADR-0020).
 - Scripts de instalação do npm: fora da allowlist não rodam; os da lista rodam depois da instalação. A lista ganhou `bcrypt`, `sqlite3`, `better-sqlite3`, `puppeteer` e `cypress`.
 - `npm update`, `npm audit fix` e `uv sync --upgrade` conferem as versões novas, e não as do lockfile.
+- `vibe-dome allow` libera um pacote bloqueado numa versão exata, `vibe-dome doctor` confere a proteção vendo um bloqueio acontecer e `vibe-dome remove` desinstala tudo (ADR-0021).
+- `@vibe-dome/canary`, o pacote de teste, é sempre negado: pedir ao Claude para instalá-lo mostra se a proteção está ativa.
 
 ### Alterado
 
@@ -30,3 +32,4 @@ Todas as mudanças relevantes deste projeto ficam aqui. O formato segue o [Keep 
 ### Segurança
 
 - Pacote do `package-lock.json` cujo endereço não é o do próprio nome e versão deixa de contar como vindo do registry.
+- O agente não roda `vibe-dome allow` nem `remove` por dentro de `expect`, `script`, `tmux`, `osascript` ou código em linha, nem com `--cwd` antes do comando.
