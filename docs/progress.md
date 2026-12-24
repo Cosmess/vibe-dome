@@ -10,7 +10,7 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 
 **Onde paramos:** etapa 2 concluída no macOS: leitor, hooks, proteções da sessão e os comandos `allow`, `doctor` e `remove`.
 
-**Próximo passo:** corrigir o falso positivo de pacote sequestrado (ver o registro da parte 4). Depois, etapa 3: instruções do agente, marketplace, mensagens em inglês e benchmark dos quatro projetos.
+**Próximo passo:** etapa 3: instruções do agente, marketplace, mensagens em inglês e benchmark dos quatro projetos.
 
 O pacote `vibe-dome` no npm nasce como `NEW_PACKAGE`: o próprio hook vai negar `npx vibe-dome` pelo agente por 30 dias. Decidir na etapa 3, depois de os nomes serem nossos.
 
@@ -37,10 +37,16 @@ Na etapa 3, decidir se `plugins/claude-code/runtime` entra no git ou só no paco
 | Fundação da documentação | Concluída | #1 |
 | 0 — Fundação (código, fixtures e casos) | Concluída (falta a reserva dos nomes) | #2 |
 | 1 — Núcleo e CLI | Concluída | #4, #5, #6, #7 |
-| 2 — Hook do Claude Code | Concluída (falta testar o PowerShell ao vivo) | #8, #9, #10, #11 |
+| 2 — Hook do Claude Code | Concluída (falta testar o PowerShell ao vivo) | #8, #9, #10, #11, #12 |
 | 3 — Plugin e versão 0.1 | Pendente | — |
 
 ## Registro
+
+### 2026-12-24 — Correção: pacote sequestrado condenado por versão (PR #12)
+
+Entregue: ADR-0022, com a mesma regra no `check`, no `scan` e no lockfile.
+
+Evidência (macOS, Node 22.23.2): `pnpm lint` e `pnpm typecheck` sem erros; `pnpm test` com 825 testes passando; `pnpm benchmark` com 42 de 42; `pnpm smoke:plugin` sem falhas. Com os registries reais, só metadados: `coa@2.0.2`, `ngx-toastr`, `ngx-bootstrap`, `angulartics2`, `kill-port`, `@asyncapi/cli` e `koa2-swagger-ui` passam; `coa@2.0.3`, `event-stream@3.3.6`, `axois`, `axiosqqq` e `axios@1.14.1` continuam negados. Amostra de 1.500 nomes de cada base: 10 liberados no npm e 2 no PyPI.
 
 ### 2026-12-24 — Etapa 2, parte 4: `allow`, `doctor` e `remove` (PR #11)
 
@@ -54,7 +60,7 @@ Evidência (macOS, Node 22.23.2, Claude Code 2.1.326):
 - `allow` num terminal simulado, com os registries reais (só metadados): grava a exceção, cancela com Ctrl+C e recusa `sklearn`, que só tem código-fonte. Com `axxios` liberado, a instalação continuou negada por causa de uma dependência dele.
 - Os testes novos acharam contornos no leitor (`expect`, `script`, `tmux`, `osascript` e `--cwd x allow`), já fechados.
 
-**Falso positivo encontrado:** `coa@2.0.2` é negado como malware, mas o OSV só lista versões posteriores (2.0.3, 2.0.4, 2.1.1, 2.1.3, 3.0.1 e 3.1.3). Pacote fora da lista de populares é condenado inteiro, e a base local faz o mesmo com `ngx-toastr` e `ngx-bootstrap`. Correção na próxima PR.
+**Falso positivo encontrado:** `coa@2.0.2` é negado como malware, mas o OSV só lista versões posteriores (2.0.3, 2.0.4, 2.1.1, 2.1.3, 3.0.1 e 3.1.3). Pacote fora da lista de populares é condenado inteiro, e a base local faz o mesmo com `ngx-toastr` e `ngx-bootstrap`. Corrigido na PR #12.
 
 ### 2026-12-24 — Etapa 2, parte 3: proteções da sessão e scripts (PR #10)
 

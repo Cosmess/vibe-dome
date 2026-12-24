@@ -193,7 +193,7 @@ Cada falso positivo empurra a pessoa a desinstalar o vibe-dome. Por isso:
 
 - **OSV mistura malware com vulnerabilidade comum.** É malware quando o ID ou um alias começa com `MAL-`, ou quando o registro traz `CWE-506`. O `axois` aparece com os dois tipos de registro; não conte com ter sempre o `MAL-`.
 - **Vulnerabilidade comum não bloqueia.** O `scan` informa ([ADR-0015](adr/0015-scan-procura-malware-nas-versoes-instaladas.md)). Se bloqueasse, quase todo projeto real travaria.
-- **Consulte o OSV com a versão resolvida.** Malware em uma versão antiga do `axios` não condena o pacote inteiro.
+- **Consulte o OSV com a versão resolvida.** Malware em uma versão antiga do `axios` não condena o pacote inteiro. O mesmo vale para todo pacote estabelecido, ainda que fora da lista de populares ([ADR-0022](adr/0022-pacote-sequestrado-e-condenado-por-versao.md)).
 - **Semelhança:** compare edição de caracteres (com transposição), troca de `-`, `_` e `.`, prefixo ou sufixo extra e caracteres parecidos. Seja mais rigoroso com nomes curtos.
 - **Pacotes com escopo:** compare escopo e nome separadamente. Escopo do npm tem dono: dentro de um escopo popular (`@types`, `@aws-sdk`) só a organização publica, então não há imitação; um erro de digitação ali (`@types/nod`) não existe e vira `NOT_FOUND` com sugestão. Imitação com escopo é escopo desconhecido parecido com um popular (`@typess/node`) ou o projeto popular usado como organização (`@axios/axios`).
 - **Pacote estabelecido não é imitação:** mais de 365 dias e pelo menos 5 versões. No PyPI, que não tem downloads confiáveis, é o sinal que substitui os downloads.

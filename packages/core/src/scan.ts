@@ -4,11 +4,14 @@
 // cobre a árvore inteira.
 
 import { isMaliciousVersion } from "./base/local-base.ts";
+import { mapLimit } from "./clients/osv.ts";
 import type { Engine } from "./engine.ts";
 import { MalformedResponseError, NetworkError } from "./http.ts";
 import { isMalware } from "./metadata.ts";
 import type { TreeNode } from "./tree/types.ts";
 import type { Finding } from "./types.ts";
+
+const CONCURRENCY = 8;
 
 export interface ScanVulnerability {
   package: string;
@@ -38,6 +41,8 @@ export async function scan(engine: Engine, nodes: TreeNode[]): Promise<ScanRepor
     offline: engine.offline,
   };
   const registry: TreeNode[] = [];
+  /** Condenados inteiros pela base, que não sabe as versões. */
+  const whole = new Map<Finding, TreeNode>();
   for (const node of nodes) {
     if (node.source === "registry") registry.push(node);
     else if (node.source !== "file") {
@@ -45,7 +50,9 @@ export async function scan(engine: Engine, nodes: TreeNode[]): Promise<ScanRepor
     }
     const local = engine.base.malicious(node.ecosystem, node.name);
     if (local && isMaliciousVersion(local, node.version)) {
-      report.findings.push(malware(node, "ossf/malicious-packages", "base"));
+      const found = malware(node, "ossf/malicious-packages", "base");
+      report.findings.push(found);
+      if (local.whole && node.source === "registry") whole.set(found, node);
     }
   }
   if (engine.offline || registry.length === 0) return report;
@@ -62,6 +69,14 @@ export async function scan(engine: Engine, nodes: TreeNode[]): Promise<ScanRepor
     }
     throw error;
   }
+  // Pacote legítimo que já foi sequestrado: se o OSV respondeu e não acusa a versão
+  // instalada, ela não é a do ataque (ADR-0022).
+  const cleared = new Set<Finding>();
+  await mapLimit([...whole], CONCURRENCY, async ([found, node]) => {
+    const vulns = results[registry.indexOf(node)] ?? [];
+    if (!vulns.some(isMalware) && (await engine.isEstablished(node))) cleared.add(found);
+  });
+  report.findings = report.findings.filter((f) => !cleared.has(f));
   const flagged = new Set(report.findings.map((f) => `${f.package}@${f.version}`));
   for (const [index, node] of registry.entries()) {
     const vulns = (results[index] ?? []).filter((v) => !v.withdrawn);

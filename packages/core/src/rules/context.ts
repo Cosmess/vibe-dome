@@ -25,6 +25,8 @@ export interface RuleContext {
   /** Vulnerabilidades do pacote inteiro; só consultadas para pacote não popular. */
   packageVulns: Vulnerability[];
   popular: boolean;
+  /** Antigo e com várias versões, pelos dados do registry. */
+  established: boolean;
   /** O comando religa scripts de instalação (o hook informa). */
   scriptsEnabled: boolean;
   /** A versão recente corrige uma falha listada no OSV para a anterior. */
