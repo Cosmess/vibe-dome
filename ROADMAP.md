@@ -14,7 +14,7 @@ Uma etapa só fecha quando o critério de pronto passa no CI em Windows, macOS e
 - [x] Casos de teste em `benchmark/cases`, com resultado esperado online e offline, e teste do formato
 - [x] `README.md` (quatro idiomas), `SECURITY.md` e licença
 - [x] Reservar `vibe-dome` no PyPI (feito pelo humano)
-- [ ] Reservar `vibe-dome`, a organização `@vibe-dome` e `@vibe-dome/canary` no npm (feito pelo humano)
+- [x] Reservar `vibe-dome`, a organização `@vibe-dome` e `@vibe-dome/canary` no npm (feito pelo humano)
 
 **Pronto quando:** cada caso tem resultado esperado escrito, antes de existir código do core.
 
