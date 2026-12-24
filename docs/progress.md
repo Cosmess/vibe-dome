@@ -10,7 +10,7 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 
 **Onde paramos:** etapa 3 em andamento. Prontos o agente, a skill, a CLI dentro do plugin e o `marketplace.json`.
 
-**Próximo passo:** mensagens em inglês e benchmark dos quatro projetos (Next.js, Vite, FastAPI e Django). Depois, publicar a 0.1, com pedido explícito do humano: `pnpm build:plugin`, `pnpm plugin:branch` e `git push origin plugin`.
+**Próximo passo:** mensagens em inglês. Depois, publicar a 0.1, com pedido explícito do humano: `pnpm build:plugin`, `pnpm plugin:branch` e `git push origin plugin`.
 
 O pacote `vibe-dome` no npm nasce como `NEW_PACKAGE`: o hook negaria `npx vibe-dome` pelo agente por 30 dias. Não atrapalha, porque o agente usa a CLI que vem no plugin.
 
@@ -36,9 +36,15 @@ O pacote `vibe-dome` no npm nasce como `NEW_PACKAGE`: o hook negaria `npx vibe-d
 | 0 — Fundação (código, fixtures e casos) | Concluída (falta a reserva dos nomes) | #2 |
 | 1 — Núcleo e CLI | Concluída | #4, #5, #6, #7 |
 | 2 — Hook do Claude Code | Concluída (falta testar o PowerShell ao vivo) | #8, #9, #10, #11, #12 |
-| 3 — Plugin e versão 0.1 | Em andamento | #13 |
+| 3 — Plugin e versão 0.1 | Em andamento | #13, #14 |
 
 ## Registro
+
+### 2026-12-24 — Etapa 3, parte 2: projetos reais (PR #14)
+
+Entregue: `pnpm benchmark:projects`, que cria os projetos pelos hooks do plugin montado.
+
+Evidência (macOS, Node 22.23.2, npm 12.2.0, uv 0.14.0): os seis projetos (Next.js, Vite, FastAPI e Django com pip e uv) instalam e funcionam, com 0 falso positivo. Um comando foi refeito pelo agente: `uv add "fastapi[standard]"`, porque a versão mais nova tinha menos de 3 dias. Tempos em `benchmark/README.md`.
 
 ### 2026-12-24 — Etapa 3, parte 1: agente, skill e marketplace (PR #13)
 

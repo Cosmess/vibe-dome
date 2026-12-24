@@ -18,7 +18,8 @@
     "format": "biome format --write .",
     "test": "vitest run",
     "fixtures:record": "node benchmark/scripts/record-fixtures.ts",
-    "benchmark": "node benchmark/scripts/run.ts"
+    "benchmark": "node benchmark/scripts/run.ts",
+    "benchmark:projects": "node benchmark/scripts/projects.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

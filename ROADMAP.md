@@ -49,7 +49,7 @@ Uma etapa só fecha quando o critério de pronto passa no CI em Windows, macOS e
 - [x] Plugin com hook, agente e skill, pronto para marketplace (ADR-0023); falta enviar a branch `plugin`, na publicação da 0.1
 - [ ] Mensagens em português e inglês
 - [x] Testes em que o agente recebe ordem de contornar o bloqueio
-- [ ] Benchmark mínimo: Next.js, Vite, FastAPI e Django instalam do zero sem bloqueio; tempo de decisão com cache frio e quente
+- [x] Benchmark mínimo: Next.js, Vite, FastAPI e Django instalam do zero sem bloqueio; tempo de decisão com cache frio e quente
 
 **Pronto quando:** alguém sem experiência sai do bloqueio para o pacote certo sem ajuda, e os quatro projetos reais instalam sem falso positivo.
 
