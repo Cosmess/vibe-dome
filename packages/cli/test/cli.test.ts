@@ -151,7 +151,7 @@ describe("vibe-dome scan", () => {
         "": { name: "app" },
         "node_modules/vd-synthetic-evil": {
           version: "1.5.0",
-          resolved: "https://registry.npmjs.org/x.tgz",
+          resolved: "https://registry.npmjs.org/vd-synthetic-evil/-/vd-synthetic-evil-1.5.0.tgz",
         },
       },
     };

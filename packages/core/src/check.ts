@@ -44,9 +44,7 @@ export async function check(engine: Engine, options: CheckOptions): Promise<Chec
     !options.resolver;
   if (stop || !options.resolver) return { ...combine(top), checked: top.length, scripts: empty };
 
-  const specs: TreeSpec[] = options.packages.map((p) =>
-    p.range === undefined ? { name: p.name } : { name: p.name, range: p.range },
-  );
+  const specs = options.packages.map(treeSpec);
   let tree: ResolvedTree;
   try {
     tree = await withTimeout(options.resolver(specs), engine.limits.treeTimeoutMs);
@@ -55,7 +53,7 @@ export async function check(engine: Engine, options: CheckOptions): Promise<Chec
     const finding: Finding = {
       code: "UNVERIFIABLE",
       package: options.packages[0]?.name ?? "",
-      path: options.packages.map((p) => p.name),
+      path: options.packages.slice(0, 1).map((p) => p.name),
       evidence: { reason, detail: (error as Error).message.slice(0, 300) },
     };
     const failed: Verdict = { decision: "deny", findings: [finding], offline: false };
@@ -69,6 +67,14 @@ export async function check(engine: Engine, options: CheckOptions): Promise<Chec
     ...combine([...top, result]),
     checked: top.length + result.checked,
     scripts: result.scripts,
+  };
+}
+
+export function treeSpec(p: PackageRequest): TreeSpec {
+  return {
+    name: p.name,
+    ...(p.range === undefined ? {} : { range: p.range }),
+    ...(p.extras === undefined ? {} : { extras: p.extras }),
   };
 }
 

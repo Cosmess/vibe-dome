@@ -205,11 +205,13 @@ export class Engine {
   ): Promise<Verdict> {
     const { ecosystem, name } = request;
     const now = this.now();
-    const [metadata, weeklyDownloads] = await Promise.all([
-      ecosystem === "npm" ? this.npm.metadata(name) : this.pypi.metadata(name),
-      ecosystem === "npm" ? this.npm.weeklyDownloads(name) : Promise.resolve(null),
-    ]);
+    const metadata = await (ecosystem === "npm"
+      ? this.npm.metadata(name)
+      : this.pypi.metadata(name));
     const popular = this.isPopular(request);
+    const weeklyDownloads = this.downloadsMatter(request, metadata, now)
+      ? await this.npm.weeklyDownloads(name)
+      : null;
 
     const resolution = metadata?.exists
       ? resolveVersion(metadata, request.range, now, this.limits)
@@ -262,6 +264,31 @@ export class Engine {
       }).map((f) => ({ ...f, path })),
     );
     return this.verdict(request, findings, false);
+  }
+
+  /**
+   * A API de downloads do npm limita requisições (429 numa árvore de centenas de
+   * pacotes), e o número só muda a decisão de pacote novo ou de nome parecido.
+   */
+  private downloadsMatter(
+    request: PackageRequest,
+    metadata: PackageMetadata | null,
+    now: Date,
+  ): boolean {
+    const { ecosystem, name } = request;
+    if (ecosystem !== "npm" || this.isPopular(request)) return false;
+    const created = metadata?.createdAt;
+    const age = created ? (now.getTime() - created.getTime()) / DAY : null;
+    if (age !== null && age < this.limits.newPackageMaxAgeDays) return true;
+    const resembles = lookalike({
+      ecosystem,
+      name,
+      weeklyDownloads: null,
+      established: isEstablished(metadata, now, this.limits),
+      base: this.base,
+      limits: this.limits,
+    });
+    return resembles.length > 0;
   }
 
   /** A versão recente some com uma falha comum que a versão madura tem. */

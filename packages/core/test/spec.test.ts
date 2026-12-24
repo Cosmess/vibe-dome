@@ -31,7 +31,10 @@ describe("parseSpec PyPI", () => {
     ["requests", { name: "requests", source: "registry" }],
     ["requests==2.31.0", { name: "requests", range: "==2.31.0", source: "registry" }],
     ["requests >= 2.31, < 3", { name: "requests", range: ">=2.31,<3", source: "registry" }],
-    ["flask[async]==3.1.3", { name: "flask", range: "==3.1.3", source: "registry" }],
+    [
+      "flask[async]==3.1.3",
+      { name: "flask", range: "==3.1.3", extras: ["async"], source: "registry" },
+    ],
     ['numpy; python_version >= "3.11"', { name: "numpy", source: "registry" }],
     ["x @ https://evil.example/x.whl", { name: "x", source: "url" }],
     ["x @ git+https://github.com/a/b", { name: "x", source: "git" }],

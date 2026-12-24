@@ -94,6 +94,20 @@ export function parseSimple(name: string, body: unknown, summary?: string): Pack
   };
 }
 
+/** Da Simple API, só o que `parseSimple` lê (sem URLs nem hashes). */
+export function trimSimple(body: unknown): unknown {
+  if (!isObj(body) || !Array.isArray(body.files)) return body;
+  const files = body.files.map((file) =>
+    isObj(file)
+      ? { filename: file.filename, "upload-time": file["upload-time"], yanked: file.yanked }
+      : file,
+  );
+  return { files };
+}
+
+const trimProject = (body: unknown): unknown =>
+  isObj(body) && isObj(body.info) ? { info: { summary: body.info.summary } } : body;
+
 export class PypiClient {
   private readonly http: HttpOptions;
 
@@ -107,11 +121,13 @@ export class PypiClient {
       url: `https://pypi.org/simple/${canonical}/`,
       accept: SIMPLE_JSON,
       ttlMs: HOUR,
+      trim: trimSimple,
     });
     if (simple.status === 404) return null;
     const project = await requestJson(this.http, {
       url: `https://pypi.org/pypi/${canonical}/json`,
       ttlMs: HOUR,
+      trim: trimProject,
     });
     let summary: string | undefined;
     if (project.status === 200) {
