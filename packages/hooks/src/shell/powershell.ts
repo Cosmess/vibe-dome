@@ -1,0 +1,262 @@
+// Leitor de PowerShell. No Windows sem Git Bash, é o shell que o Claude Code usa.
+//
+// Cobre comandos nativos encadeados, aspas, crase, here-string, `$env:X = ...`, blocos
+// e subexpressões. Blocos `{ }` e parênteses são lidos como comandos: na dúvida se
+// vão rodar, o leitor supõe que sim.
+
+import {
+  type Command,
+  DYN,
+  HOME_MARK,
+  type Item,
+  PWD_MARK,
+  type Script,
+  ShellSyntaxError,
+  type Word,
+} from "./ast.ts";
+
+const MAX_DEPTH = 40;
+const SINGLE = /['\u2018\u2019]/;
+const DOUBLE = /["\u201c\u201d]/;
+
+export function parsePowerShell(source: string): Script {
+  return new PowerShellParser(source).parseAll();
+}
+
+const emptyCommand = (): Command => ({
+  type: "command",
+  assignments: [],
+  words: [],
+  redirects: [],
+});
+
+class PowerShellParser {
+  private readonly src: string;
+  private pos = 0;
+  private depth = 0;
+
+  constructor(source: string) {
+    this.src = source.replace(/\r\n/g, "\n");
+  }
+
+  parseAll(): Script {
+    return this.list(undefined);
+  }
+
+  private peek(offset = 0): string {
+    return this.src[this.pos + offset] ?? "";
+  }
+
+  private starts(text: string): boolean {
+    return this.src.startsWith(text, this.pos);
+  }
+
+  private get done(): boolean {
+    return this.pos >= this.src.length;
+  }
+
+  private skipBlanks(): void {
+    for (;;) {
+      if (this.peek() === " " || this.peek() === "\t") this.pos++;
+      else if (this.starts("`\n")) this.pos += 2;
+      else if (this.starts("<#")) {
+        const close = this.src.indexOf("#>", this.pos);
+        if (close === -1) throw new ShellSyntaxError("comentário sem fim");
+        this.pos = close + 2;
+      } else return;
+    }
+  }
+
+  private list(end: ")" | "}" | undefined): Script {
+    if (++this.depth > MAX_DEPTH) throw new ShellSyntaxError("aninhamento demais");
+    const items: Script = [];
+    let op: Item["op"] = ";";
+    for (;;) {
+      this.skipBlanks();
+      if (this.done) {
+        if (end) throw new ShellSyntaxError(`${end} faltando`);
+        break;
+      }
+      const c = this.peek();
+      if (c === end) break;
+      if (c === "#") {
+        while (!this.done && this.peek() !== "\n") this.pos++;
+      } else if (c === "\n" || c === ";" || c === ",") {
+        this.pos++;
+        if (c === ";") op = ";";
+      } else if (this.starts("&&") || this.starts("||")) {
+        op = c === "&" ? "&&" : "||";
+        this.pos += 2;
+      } else if (c === "|") {
+        this.pos++;
+        op = "|";
+      } else if (c === "&") {
+        // Operador de chamada (`& "npm" install`) ou `&` de segundo plano: só separa.
+        this.pos++;
+      } else {
+        const before = this.pos;
+        const command = this.command();
+        if (this.pos === before) throw new ShellSyntaxError(`caractere inesperado: ${c}`);
+        items.push({ op, node: command });
+        op = ";";
+      }
+    }
+    this.depth--;
+    return items;
+  }
+
+  private command(): Command {
+    const command = emptyCommand();
+    if (/^\.\s/.test(this.src.slice(this.pos, this.pos + 2))) this.pos++;
+    const variable = /^\$\{?(?:(env):)?([\w:]+)\}?\s*[+?]*=(?!=)/i.exec(
+      this.src.slice(this.pos, this.pos + 300),
+    );
+    if (variable) {
+      this.pos += variable[0].length;
+      this.skipBlanks();
+      const statement = this.done || /[\n;)}]/.test(this.peek()) ? undefined : this.command();
+      if (!variable[1]) return statement ?? command;
+      // `$env:X = valor`: o valor é uma expressão, mas `$env:X = (npm i y)` também roda.
+      const value = statement?.words[0] ?? { text: "", quoted: false, nested: [] };
+      command.assignments.push({ name: variable[2] as string, value });
+      return command;
+    }
+    for (;;) {
+      this.skipBlanks();
+      const redirect = /^[\d*]?(>>|>)(&\d)?/.exec(this.src.slice(this.pos, this.pos + 8));
+      if (redirect) {
+        this.pos += redirect[0].length;
+        if (redirect[2]) continue;
+        this.skipBlanks();
+        const target = this.word();
+        if (!target) throw new ShellSyntaxError("redirecionamento sem destino");
+        command.redirects.push({ op: redirect[1] as string, target });
+        continue;
+      }
+      if (this.peek() === ",") {
+        // Vírgula solta separa itens de uma lista: `'a', 'b'`.
+        this.pos++;
+        while (/\s/.test(this.peek())) this.pos++;
+        continue;
+      }
+      const word = this.word();
+      if (!word) break;
+      command.words.push(word);
+    }
+    return command;
+  }
+
+  private word(): Word | undefined {
+    const word: Word = { text: "", quoted: false, nested: [] };
+    const start = this.pos;
+    while (!this.done) {
+      const c = this.peek();
+      if (/[\s;|,)}&]/.test(c) || (c === ">" && this.pos > start)) break;
+      if (this.starts("`\n")) break;
+      if (c === "`") {
+        word.text += this.peek(1);
+        word.quoted = true;
+        this.pos += 2;
+      } else if (this.starts("@'\n") || this.starts('@"\n')) {
+        this.hereString(word);
+      } else if (SINGLE.test(c)) {
+        this.single(word);
+      } else if (DOUBLE.test(c)) {
+        this.double(word);
+      } else if (c === "$") {
+        this.dollar(word);
+      } else if (c === "(" || c === "{" || this.starts("@(") || this.starts("@{")) {
+        if (c === "@") this.pos++;
+        const close = this.peek() === "(" ? ")" : "}";
+        this.pos++;
+        word.nested.push(this.list(close));
+        this.pos++;
+        word.text += DYN;
+      } else {
+        word.text += c;
+        this.pos++;
+      }
+    }
+    return this.pos === start ? undefined : word;
+  }
+
+  private hereString(word: Word): void {
+    const quote = this.peek(1);
+    const close = this.src.indexOf(`\n${quote}@`, this.pos + 2);
+    if (close === -1) throw new ShellSyntaxError("here-string sem fim");
+    const body = this.src.slice(this.pos + 3, Math.max(close, this.pos + 3));
+    word.quoted = true;
+    if (quote === "'") word.text += body;
+    else {
+      const inner = new PowerShellParser(body);
+      while (!inner.done) inner.doubleChar(word);
+    }
+    this.pos = close + 3;
+  }
+
+  private single(word: Word): void {
+    word.quoted = true;
+    this.pos++;
+    for (;;) {
+      if (this.done) throw new ShellSyntaxError("aspas simples sem fim");
+      if (SINGLE.test(this.peek())) {
+        if (!SINGLE.test(this.peek(1))) break;
+        this.pos++;
+      }
+      word.text += this.peek();
+      this.pos++;
+    }
+    this.pos++;
+  }
+
+  private double(word: Word): void {
+    word.quoted = true;
+    this.pos++;
+    for (;;) {
+      if (this.done) throw new ShellSyntaxError("aspas duplas sem fim");
+      if (DOUBLE.test(this.peek())) {
+        if (!DOUBLE.test(this.peek(1))) break;
+        word.text += '"';
+        this.pos += 2;
+      } else this.doubleChar(word);
+    }
+    this.pos++;
+  }
+
+  private doubleChar(word: Word): void {
+    const c = this.peek();
+    if (c === "`") {
+      const next = this.peek(1);
+      word.text += next === "n" ? "\n" : next === "t" ? "\t" : next;
+      this.pos += 2;
+    } else if (c === "$") this.dollar(word);
+    else {
+      word.text += c;
+      this.pos++;
+    }
+  }
+
+  private dollar(word: Word): void {
+    if (this.peek(1) === "(") {
+      this.pos += 2;
+      word.nested.push(this.list(")"));
+      this.pos++;
+      word.text += DYN;
+      return;
+    }
+    const m = /^\$(?:\{([^}]+)\}|((?:env:)?\w+)|[$?^])/i.exec(
+      this.src.slice(this.pos, this.pos + 200),
+    );
+    if (!m) {
+      word.text += "$";
+      this.pos++;
+      return;
+    }
+    this.pos += m[0].length;
+    const name = (m[1] ?? m[2] ?? "").toLowerCase();
+    if (name === "home" || name === "env:userprofile" || name === "env:home") {
+      word.text += HOME_MARK;
+    } else if (name === "pwd") word.text += PWD_MARK;
+    else word.text += DYN;
+  }
+}

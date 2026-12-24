@@ -6,6 +6,7 @@ export default defineConfig({
     // Os testes usam o código-fonte do core, sem depender do build.
     alias: {
       "@vibe-dome/core": fileURLToPath(new URL("packages/core/src/index.ts", import.meta.url)),
+      "@vibe-dome/hooks": fileURLToPath(new URL("packages/hooks/src/index.ts", import.meta.url)),
     },
   },
   test: {
