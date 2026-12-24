@@ -38,5 +38,8 @@ describe("marketplace", () => {
     const manifest = json("plugins/claude-code/.claude-plugin/plugin.json");
     expect(entry.name).toBe(manifest.name);
     expect(entry.version).toBeUndefined();
+    // Fonte `github` pode clonar por SSH, e quem não tem chave não consegue instalar.
+    expect(entry.source.source).toBe("url");
+    expect(entry.source.url).toMatch(/^https:\/\//);
   });
 });

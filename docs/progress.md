@@ -42,6 +42,12 @@ O pacote `vibe-dome` no npm nasce como `NEW_PACKAGE`: o hook negaria `npx vibe-d
 
 ## Registro
 
+### 2026-12-24 — Correção: instalar pela tela `/plugin` sem chave SSH (PR #20)
+
+Achado pelo humano, no próprio Mac: a tela `/plugin` tentou clonar por SSH e falhou com `Permission denied (publickey)`. O teste do lançamento usou `claude plugin install`, que passou sozinho para HTTPS e escondeu o problema.
+
+Correção: fonte `url` com HTTPS no `marketplace.json`. Evidência: com `GIT_SSH_COMMAND=/usr/bin/false`, numa pasta pessoal vazia, a instalação funciona, e o `GIT_TRACE` só mostra endereço HTTPS. Falta confirmar pela tela `/plugin`.
+
 ### 2026-12-24 — Nomes reservados no npm (PR #19)
 
 O humano criou a organização `vibe-dome` e publicou `vibe-dome` 0.0.1 e `@vibe-dome/canary` 0.0.1. O hash dos dois confere com o local, e nenhum tem script de instalação nem dependência. O `vibe-dome` no npm é só a reserva: a CLI não é distribuída por lá. A versão `0.0.0-stage` é um marcador criado pelo próprio npm durante a publicação.

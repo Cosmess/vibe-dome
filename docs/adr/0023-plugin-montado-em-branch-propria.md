@@ -10,6 +10,7 @@ O Claude Code instala um plugin copiando os arquivos de uma fonte; não roda `pn
 ## Decisão
 
 - O `marketplace.json` fica na `main`, e a entrada aponta para a branch `plugin` do mesmo repositório. A pessoa roda `/plugin marketplace add Cosmess/vibe-dome` e `/plugin install vibe-dome`.
+- A fonte é `url`, com endereço HTTPS. Com a fonte `github`, a tela `/plugin` tentou clonar por SSH e a instalação falhou para quem não tem chave no GitHub.
 - A branch `plugin` só tem o plugin montado. `pnpm plugin:branch` grava o commit localmente, a partir de uma árvore limpa, com o commit de origem na mensagem. Publicar é o `git push`, feito com autorização do humano.
 - A versão fica só no `plugin.json`. O Claude Code atualiza quem já instalou quando ela muda.
 - A CLI vai em `bin/`, que o Claude Code põe no PATH do Bash enquanto o plugin está ligado.
