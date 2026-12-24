@@ -445,6 +445,8 @@ class Reader {
     // Git Bash escreve `C:\x` como `/c/x`.
     if (this.path === win32) target = target.replace(/^\/([a-zA-Z])(?=\/|$)/, "$1:");
     if (/^[A-Za-z]:$/.test(target)) target += "\\";
+    // `/tmp` e `/home` do Git Bash ficam em pastas que só ele sabe.
+    if (this.path === win32 && /^\/(?!\/)/.test(target)) return null;
     if (this.path.isAbsolute(target)) return this.path.normalize(target);
     return base === null ? null : this.path.resolve(base, target);
   }

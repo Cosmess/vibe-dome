@@ -19,7 +19,7 @@ describe("casos de comando do benchmark, de ponta a ponta", () => {
       const powershell = c.shell === "powershell";
       const r = await hook(c.command, cwd, {
         tool: powershell ? "PowerShell" : "Bash",
-        platform: powershell ? "win32" : "linux",
+        platform: powershell ? "win32" : process.platform,
         offline: mode === "offline",
       });
       const expected = c.expected[mode];
@@ -66,6 +66,11 @@ describe("instalar", () => {
     for (const command of ["ls -la", "git status", "npm test", "npm run dev", "python3 app.py"]) {
       expect(await hook(command, project())).toMatchObject({ decision: "allow", resolved: 0 });
     }
+  });
+
+  it("cd para pasta que não existe: npm install rodaria em outro lugar", async () => {
+    const r = await hook("cd nao-existe; npm install", project({ "package.json": {} }));
+    expect(r.reason).toContain("em que pasta");
   });
 
   it("npx de binário já instalado passa; nome desconhecido é verificado", async () => {

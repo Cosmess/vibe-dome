@@ -118,6 +118,7 @@ async function evaluate(
   if (readsDisk && install.after.changes !== undefined) {
     throw unreadable("changes_first", install.after.changes);
   }
+  requireDir(install);
   const gathered =
     install.ecosystem === "npm" ? gatherNpm(install, ctx) : gatherPython(install, ctx);
   const { packages, locked, resolver, fingerprint } = gathered;
@@ -186,6 +187,14 @@ function uniqueByName(packages: readonly PackageRequest[]): PackageRequest[] {
 }
 
 const fromRegistry = (p: PackageRequest): boolean => p.source === "registry";
+
+/** `cd pasta-errada; npm install`: o cd falha e a instalação roda onde já estava. */
+function requireDir({ cwd, packages, implicit, project, after }: InstallRequest): void {
+  if (!project || implicit || packages.length > 0 || cwd === null || existsSync(cwd)) return;
+  throw after.creates === undefined
+    ? unreadable("unknown_cwd", cwd)
+    : unreadable("changes_first", after.creates);
+}
 
 /** Projeto que ainda não existe quando o hook roda: `git clone x && cd x && npm install`. */
 function requireProject(install: InstallRequest): void {

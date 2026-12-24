@@ -331,6 +331,23 @@ describe("pasta em que a instalação roda", () => {
   });
 });
 
+describe("Git Bash no Windows", () => {
+  const cwdOf = (command: string) => {
+    const options = { platform: "win32" as const, cwd: "C:\\proj", home: "C:\\Users\\ana" };
+    const reading = read(command, options);
+    return reading.installs[0]?.cwd ?? reading.denials[0]?.reason;
+  };
+
+  it.each([
+    ["cd app && npm install", "C:\\proj\\app"],
+    ["cd /c/w && npm install", "c:\\w"],
+    ["cd ~/z && npm install", "C:\\Users\\ana\\z"],
+    ["cd /tmp/k && npm install", "unknown_cwd"],
+  ])("%s", (command, expected) => {
+    expect(cwdOf(command)).toBe(expected);
+  });
+});
+
 describe("detalhe da negação", () => {
   it("é curto, de uma linha e sem marca interna", () => {
     const [denial] = read(`eval "$(gerar ${"x".repeat(300)})\n$Y"`).denials;

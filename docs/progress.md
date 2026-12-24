@@ -52,7 +52,7 @@ Entregue:
 
 Evidência (macOS, Node 22.23.2, npm 12.2, pip 26.2, uv 0.14):
 
-- `pnpm lint` e `pnpm typecheck` sem erros; `pnpm test` com 751 testes passando; `pnpm benchmark` com 40 de 40; `pnpm smoke:plugin` com 6 de 6. Os 12 casos de comando passam de ponta a ponta, com e sem rede.
+- `pnpm lint` e `pnpm typecheck` sem erros; `pnpm test` com 756 testes passando; `pnpm benchmark` com 40 de 40; `pnpm smoke:plugin` com 6 de 6. Os 12 casos de comando passam de ponta a ponta, com e sem rede.
 - Plugin aberto no Claude Code (`claude -p --plugin-dir`): `npm install vd-pacote-inexistente-123` bloqueado e explicado em uma frase; `npm install is-odd` instalou sem nenhuma mensagem; `Write` de `.npmrc` com `registry=` bloqueado.
 - Hook contra os registries reais, com cache vazio: Next.js sem lockfile (cerca de 450 pacotes) liberado em 11 a 15 s, 4 de 4 vezes; Vite + React em 7 s; FastAPI e Django por pip em 4 s. Repetir `npm install` sem mudança: 0,07 s. `ls`: 0,05 s.
 - Medição local com 7.034 comandos reais de agentes desta máquina: 28 negados (0,4%), 190 com instalação, 6.816 em silêncio, 2 ms no pior caso.
