@@ -15,3 +15,15 @@ Todas as mudanças relevantes deste projeto ficam aqui. O formato segue o [Keep 
 - Resolução da árvore com npm, pip e uv sem executar código, análise incremental, OSV em lote, `check` e `scan` no core e allowlist de scripts do npm.
 - CLI `vibe-dome check` e `vibe-dome scan`, com mensagens em português, `--json` e `--offline`; leitura de pedidos como `axios@^1`, `requests>=2` e `x @ url`; `pnpm benchmark`.
 - Leitor de comandos de bash, PowerShell e `cmd /c` em `packages/hooks`: reconhece instalações de npm, pip e uv, nega gerenciadores não cobertos, troca de registry e comandos que não dá para ler com certeza (ADR-0016 a 0018).
+- Hook `PreToolUse` do Claude Code: verifica o pacote, a árvore, o projeto, os arquivos de requisitos e os scripts PEP 723 antes de instalar, com mensagem que diz ao agente o que fazer; autoproteção também nas edições de arquivo; negação de registry privado (ADR-0019).
+- Plugin em `plugins/claude-code`, montado por `pnpm build:plugin` e testado por `pnpm smoke:plugin`.
+
+### Alterado
+
+- Downloads do npm só são consultados quando mudam a decisão, e cada requisição tem uma segunda tentativa: projetos com centenas de pacotes não esbarram mais no limite da API.
+- O cache em disco guarda só os campos usados e apaga o que passou de um dia.
+- A árvore do npm repete a resolução quando o npm 12 recusa um tarball do próprio registry.
+
+### Segurança
+
+- Pacote do `package-lock.json` cujo endereço não é o do próprio nome e versão deixa de contar como vindo do registry.

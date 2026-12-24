@@ -33,13 +33,19 @@ Visão de alto nível do vibe-dome no MVP. Os detalhes de cada regra e do contra
 | Pacote | Responsabilidade | Depende de |
 |---|---|---|
 | `packages/core` | Contrato (`PackageRequest`, `Finding`, `Verdict`), regras, clientes de registry e OSV, cache, base local, resolução da árvore | Nada interno |
-| `packages/cli` | `check` e `scan` (etapa 1); `allow`, `doctor`, `remove` e `init` opcional (etapa 2); textos em português e inglês | `core` |
+| `packages/cli` | `check` e `scan` (etapa 1); `allow`, `doctor`, `remove` e `init` opcional (etapa 2); textos em português e inglês | `core`, `hooks` (textos dos achados) |
 | `packages/hooks` | Leitor de comandos, autoproteção e adaptador do Claude Code (`PreToolUse` e `SessionStart`) | `core` |
-| `plugins/claude-code` | Plugin distribuído: `hooks/hooks.json`, agente e skill | `hooks` (empacotado) |
+| `plugins/claude-code` | Plugin distribuído: `hooks/hooks.json`, lançadores, agente e skill. `pnpm build:plugin` copia o `core` e o `hooks` compilados para `runtime/` (fora do git) | `hooks` (copiado) |
 | `agent/` | Fonte única das instruções do agente e o build do formato do Claude Code | — |
 | `benchmark/` | Casos, fixtures gravadas e, depois, o script de medição | `core` (a partir da etapa 1) |
 
 Regra de dependência: `core` não importa nada de `cli`, `hooks` ou do terminal, e não sabe qual agente o chamou. O teste `packages/core/test/architecture.test.ts` garante isso: o core só importa `node:` e arquivos do próprio `src`. O `hooks` só importa `node:`, o `core` e arquivos do próprio `src` (`packages/hooks/test/architecture.test.ts`).
+
+## Entrada do hook
+
+O `hooks.json` chama um lançador pequeno: `guard.sh` no Bash (inclusive no Git Bash), `guard.ps1` no PowerShell. Com Node, ele passa o evento ao `launcher.mjs`, que confere a versão e carrega o hook. Sem Node, ou com Node antigo, só o que parece instalação é negado, com a orientação de instalar o Node; um `ls` passa ([ADR-0016](adr/0016-hook-roda-com-o-node-da-maquina.md)). Nas ferramentas de edição, sem Node a autoproteção não roda e a edição passa.
+
+`pnpm smoke:plugin` lê o `hooks.json` e roda cada entrada como o Claude Code faz, nos três sistemas do CI.
 
 ## Decisão
 
@@ -52,7 +58,7 @@ Regra de dependência: `core` não importa nada de `cli`, `hooks` ou do terminal
 
 ## Prazos e falhas
 
-- Prazo interno de 8 segundos por decisão; ao estourar, `deny`. O timeout do hook no Claude Code é maior que esse prazo.
+- Prazo interno de 100 segundos por comando, com limites menores por pacote, requisição e árvore ([ADR-0019](adr/0019-prazos-do-hook.md)); ao estourar, `deny`. O timeout do hook no Claude Code é maior que esse prazo.
 - Erro de rede: o core usa o cache e a base local; se não conseguir decidir, `UNVERIFIABLE` e `deny`.
 - Exceção não tratada no hook: o processo captura tudo no ponto de entrada e responde `deny`, porque um erro de hook no Claude Code deixa passar.
 

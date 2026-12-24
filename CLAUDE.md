@@ -62,6 +62,8 @@ pnpm test                        # Vitest, sem rede
 pnpm build                       # compila os pacotes
 pnpm fixtures:record             # regrava as fixtures (rede; só metadados; exige Node 22.18+)
 pnpm benchmark                   # roda os casos de pacote pelo check, com e sem rede (sem rede de verdade)
+pnpm build:plugin                # compila e monta plugins/claude-code/runtime
+pnpm smoke:plugin                # roda os hooks do plugin montado, sem rede
 node packages/cli/dist/bin.js    # a CLI depois do build: check <npm|pypi> <pacote...> e scan
 ```
 

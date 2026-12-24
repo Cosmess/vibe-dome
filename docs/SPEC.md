@@ -185,7 +185,7 @@ Cada falso positivo empurra a pessoa a desinstalar o vibe-dome. Por isso:
 - **Corte de data no lugar de bloqueio.** O `init` configura o gerenciador para nunca resolver versões com menos de 3 dias: no npm, `--before`; no uv, `exclude-newer`; no pip, a opção equivalente se a versão instalada tiver uma. Assim uma dependência indireta recém-publicada não trava o `install`. Confirme nome, formato e versão mínima de cada opção na documentação do gerenciador antes de implementar. Onde o gerenciador não aceitar idade relativa, o core calcula a data e o bloqueio sugere o comando com a data explícita. Depois do MVP: pnpm `minimumReleaseAge` e yarn `npmMinimalAgeGate`.
 - **Análise incremental.** Compare com o lockfile que já existe e analise só os nós novos ou alterados. O projeto inteiro só é analisado no `scan`.
 - **Lote e cache.** Consulte o OSV com `POST /v1/querybatch`. Cache em disco por pacote e versão, com validade curta para dados mutáveis (malware, versões retiradas) e longa para dados imutáveis (data de publicação).
-- **O prazo de 8 segundos é para o caso comum.** Meta: `npm install <pacote>` num projeto de 800 dependências decide em menos de 2 segundos com cache quente. Meça no benchmark.
+- **Prazo.** Um pacote decide em poucos segundos; um projeto sem lockfile pode levar mais ([ADR-0019](adr/0019-prazos-do-hook.md)). Meta: `npm install <pacote>` num projeto de 800 dependências decide em menos de 2 segundos com cache quente. Meça no benchmark.
 
 ### Detalhes que evitam erro
 
@@ -248,15 +248,16 @@ Negações que o hook decide sem passar pelo core, ao lado dos `ReasonCode` do c
 | --- | --- |
 | `SELF_PROTECTION` | Autoproteção: `vibe-dome allow` ou `remove`, troca de registry, edição da configuração do vibe-dome |
 | `UNSUPPORTED_MANAGER` | `pnpm`, `yarn`, `bun`, `bunx` ou `poetry` no MVP |
-| `UNPARSEABLE` | Comando de instalação que o leitor não interpreta com certeza (`eval`, conteúdo dinâmico) |
+| `PRIVATE_REGISTRY` | A configuração do projeto ou do usuário busca pacotes fora do npm e do PyPI públicos ([ADR-0018](adr/0018-registry-privado-e-negado.md)) |
+| `UNPARSEABLE` | Comando de instalação que o leitor não interpreta com certeza (`eval`, conteúdo dinâmico), ou que muda o projeto antes de instalar (`git pull && npm install`) |
 
-Religar scripts no comando gera o `INSTALL_SCRIPT` do core.
+Religar scripts no comando gera `INSTALL_SCRIPT`, sem consultar o core. Pacote do lockfile que vem de git, de outra URL ou do endereço de outro pacote gera `UNTRUSTED_SOURCE`.
 
 ### Comportamento
 
 - Liberado: não imprima decisão. Responder `allow` pularia a confirmação normal da ferramenta.
 - Bloqueado: responda `deny` com motivo curto, sugestão e a instrução de não tentar outro caminho.
-- Prazo interno de 8 segundos. Ao estourar, negue. O timeout configurado na ferramenta deve ser maior que esse prazo.
+- Prazo interno de 100 segundos por comando ([ADR-0019](adr/0019-prazos-do-hook.md)). Ao estourar, negue. O timeout configurado na ferramenta deve ser maior que esse prazo.
 
 ### Claude Code (MVP)
 

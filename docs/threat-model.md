@@ -29,15 +29,17 @@ O atacante não controla a máquina do usuário nem o Claude Code. Quem já tem 
 | A3 | Dependência maliciosa no terceiro nível | As regras valem para a árvore inteira, resolvida sem executar código | Árvore que só se resolve com build de código-fonte é negada (falso positivo possível) |
 | A4 | Script de instalação (`postinstall`, `setup.py`) | Scripts desligados e só wheels nas sessões do Claude; religar é negado (`INSTALL_SCRIPT`) | Pacote da allowlist de scripts comprometido |
 | A5 | Código malicioso que só roda no `import` | `KNOWN_MALWARE`, idade e reputação | Não há análise do código; depende de o malware ser conhecido ou do pacote ser novo |
-| A6 | Agente troca o registry (`--registry`, `--index-url`, `.npmrc`, `pip.conf`, variáveis `NPM_CONFIG_REGISTRY`, `PIP_INDEX_URL`, `UV_INDEX_URL`) | Autoproteção nega; `UNTRUSTED_SOURCE` para URL git, tarball e registry não autorizado | Registry privado legítimo do usuário (decisão em aberto na SPEC) |
+| A6 | Agente troca o registry (`--registry`, `--index-url`, `.npmrc`, `pip.conf`, variáveis `NPM_CONFIG_REGISTRY`, `PIP_INDEX_URL`, `UV_INDEX_URL`) | Autoproteção nega; `UNTRUSTED_SOURCE` para URL git, tarball e registry não autorizado | Registry privado legítimo é negado com explicação (ADR-0018) |
 | A7 | Agente tenta `vibe-dome allow`, `remove` ou editar a configuração do vibe-dome e dos hooks | Autoproteção nega, inclusive pelas ferramentas de edição de arquivo; `allow` exige terminal interativo | Agente que convence o humano a rodar `allow`; o humano decide |
 | A8 | Agente troca de gerenciador (`pnpm`, `yarn`, `bun`, `poetry`) | Gerenciador não coberto é negado no MVP | Gerenciador que o leitor não reconhece |
 | A9 | Instalação escondida num script (`bash setup.sh`, `make`) | Fora do alcance do hook no MVP; documentado no README | Passa. O proxy local (depois do MVP) cobre |
 | A10 | Comando ofuscado (variáveis, `eval`, base64, subshell) | Leitor reconhece encadeamento, subshell, `bash -c` e variáveis antes do comando; instalação ambígua é negada | Ofuscação que não parece instalação para o leitor |
 | A11 | Injeção no README ou nos metadados do pacote | O hook não lê texto de pacote para decidir; o agente trata esse texto como dado; regra 2: se o agente for enganado, o bloqueio continua | Agente que repassa ao humano um pedido de exceção convincente |
-| A12 | Falha do próprio hook (erro, timeout, rede fora) | Falha fechada: o ponto de entrada captura tudo e responde `deny`; prazo interno de 8 s; cache e base local | Versões do Claude Code em que o hook não roda ou não tem `onFailure: "block"` |
+| A12 | Falha do próprio hook (erro, timeout, rede fora) | Falha fechada: o ponto de entrada captura tudo e responde `deny`; prazo interno de 100 s por comando (ADR-0019); cache e base local | Versões do Claude Code em que o hook não roda ou não tem `onFailure: "block"` |
 | A13 | Resposta de registry ou OSV adulterada ou malformada | HTTPS, validação de cada resposta; resposta inválida resulta em `UNVERIFIABLE` | Registry oficial comprometido |
 | A14 | Cadeia de suprimentos do próprio vibe-dome | Poucas dependências de runtime, versões exatas, lockfile, nenhum script de instalação, actions fixadas por SHA, Dependabot | Comprometimento de uma dependência de desenvolvimento |
+| A15 | Lockfile adulterado: nome conhecido apontando para outro arquivo | O endereço de cada pacote do `package-lock.json` tem de ser o do próprio nome e versão no registry; o resto é negado (`UNTRUSTED_SOURCE`) | No `uv.lock`, só a origem do pacote é conferida |
+| A16 | O comando muda o projeto e instala em seguida (`git pull && npm install`) | Negado: o hook lê o disco antes de o comando rodar; a mensagem pede dois comandos | Mudança feita por programa que o leitor não reconhece |
 
 ## Fora do escopo do MVP
 
