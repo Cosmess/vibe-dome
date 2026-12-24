@@ -25,7 +25,7 @@ O atacante não controla a máquina do usuário nem o Claude Code. Quem já tem 
 | ID | Caminho | Controle | Risco residual |
 |---|---|---|---|
 | A1 | Agente roda `npm install <nome falso>` | Regras `NOT_FOUND`, `LOOKALIKE`, `NEW_PACKAGE`, `KNOWN_MALWARE` no hook | Pacote falso, antigo e de nome original pode passar |
-| A2 | Agente instala versão recém-sequestrada de pacote popular | Corte de data de 3 dias na resolução e na instalação (npm e pip); `FRESH_VERSION`; `KNOWN_MALWARE` com a versão resolvida | Malware que fica mais de 3 dias sem ser reportado ao OSV. No uv, dependência indireta recente não tem corte (ADR-0020) |
+| A2 | Agente instala versão recém-sequestrada de pacote popular | Corte de data de 3 dias na resolução e na instalação (npm e pip); `FRESH_VERSION`; `KNOWN_MALWARE` com a versão resolvida | Malware que fica mais de 3 dias sem ser reportado ao OSV, ou versão infectada que falta no registro de um pacote estabelecido (ADR-0022). No uv, dependência indireta recente não tem corte (ADR-0020) |
 | A3 | Dependência maliciosa no terceiro nível | As regras valem para a árvore inteira, resolvida sem executar código | Árvore que só se resolve com build de código-fonte é negada (falso positivo possível) |
 | A4 | Script de instalação (`postinstall`, `setup.py`) | Script fora da allowlist não roda (bloqueio do npm 12, ou `--ignore-scripts` exigido no 10 e no 11); só wheels no Python; religar é negado (`INSTALL_SCRIPT`) | Pacote da allowlist comprometido; `allowScripts` que já veio no projeto; script em instalação feita por dentro de outro programa no npm 10 e 11 |
 | A5 | Código malicioso que só roda no `import` | `KNOWN_MALWARE`, idade e reputação | Não há análise do código; depende de o malware ser conhecido ou do pacote ser novo |

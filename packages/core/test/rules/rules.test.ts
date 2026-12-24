@@ -54,6 +54,7 @@ function context(overrides: Partial<RuleContext> = {}): RuleContext {
     versionVulns: [],
     packageVulns: [],
     popular: false,
+    established: false,
     scriptsEnabled: false,
     fixesKnownVulnerability: false,
     base: testBase(),
@@ -90,6 +91,19 @@ describe("KNOWN_MALWARE", () => {
 
   it("não popular com malware no histórico é condenado inteiro", () => {
     expect(codes(knownMalware(context({ packageVulns: [mal] })))).toEqual(["KNOWN_MALWARE"]);
+  });
+
+  it("estabelecido só é condenado na versão afetada", () => {
+    const base = testBase({ maliciousNpm: "pkg\n" });
+    const hijacked = { established: true, packageVulns: [mal], base };
+    expect(knownMalware(context(hijacked))).toEqual([]);
+    expect(codes(knownMalware(context({ ...hijacked, versionVulns: [mal] })))).toEqual([
+      "KNOWN_MALWARE",
+    ]);
+    // Sem saber a versão, o pacote inteiro continua condenado.
+    expect(codes(knownMalware(context({ ...hijacked, resolved: null })))).toEqual([
+      "KNOWN_MALWARE",
+    ]);
   });
 
   it("vulnerabilidade comum não bloqueia", () => {

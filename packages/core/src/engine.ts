@@ -172,7 +172,13 @@ export class Engine {
     const untrusted = untrustedSource(request);
     if (untrusted.length > 0) return early(this.verdict(request, withPath(untrusted), false));
 
-    const quick = this.quickChecks(request);
+    let quick = this.quickChecks(request);
+    if (!this.offline && quick.some((f) => f.code === "KNOWN_MALWARE")) {
+      // Pacote legítimo que foi sequestrado: a versão decide (ADR-0022).
+      if (await this.isEstablished(request)) {
+        quick = quick.filter((f) => f.code !== "KNOWN_MALWARE");
+      }
+    }
     const held = complete && !this.offline && quick.every((f) => f.code === "IMPORT_NAME");
     if (quick.length > 0 && !held) {
       return early(this.verdict(request, withPath(quick), this.offline));
@@ -308,6 +314,7 @@ export class Engine {
       versionVulns,
       packageVulns,
       popular,
+      established: isEstablished(metadata, now, this.limits),
       scriptsEnabled: options.scriptsEnabled ?? false,
       fixesKnownVulnerability: false,
       base: this.base,
@@ -325,7 +332,7 @@ export class Engine {
         ecosystem,
         name,
         weeklyDownloads,
-        established: isEstablished(metadata, now, this.limits),
+        established: context.established,
         base: this.base,
         limits: this.limits,
       }).map((f) => ({ ...f, path })),
@@ -373,6 +380,16 @@ export class Engine {
     if (old.length === 0) return false;
     const still = new Set(fixed(context.versionVulns).map((v) => v.id));
     return old.some((v) => !still.has(v.id));
+  }
+
+  /** Antigo e com várias versões. Sem resposta do registry, não é. */
+  async isEstablished(request: Pick<PackageRequest, "ecosystem" | "name">): Promise<boolean> {
+    const client = request.ecosystem === "npm" ? this.npm : this.pypi;
+    try {
+      return isEstablished(await client.metadata(request.name), this.now(), this.limits);
+    } catch {
+      return false;
+    }
   }
 
   isPopular(request: Pick<PackageRequest, "ecosystem" | "name">): boolean {

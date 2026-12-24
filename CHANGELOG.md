@@ -28,6 +28,7 @@ Todas as mudanças relevantes deste projeto ficam aqui. O formato segue o [Keep 
 - Downloads do npm só são consultados quando mudam a decisão, e cada requisição tem uma segunda tentativa: projetos com centenas de pacotes não esbarram mais no limite da API.
 - O cache em disco guarda só os campos usados e apaga o que passou de um dia.
 - A árvore do npm repete a resolução quando o npm 12 recusa um tarball do próprio registry.
+- Pacote legítimo que já foi sequestrado (`coa`, `ngx-toastr`) só é negado na versão infectada, e não mais inteiro (ADR-0022).
 
 ### Segurança
 

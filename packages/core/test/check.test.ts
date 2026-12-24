@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { fakeFetch, OSV_QUERY, type Reply, replyKey } from "../../../benchmark/src/fake-fetch.ts";
-import { NO_VULNS, NOW, SCENARIOS, syntheticBase } from "../../../benchmark/src/scenarios.ts";
+import {
+  daysAgo,
+  manyVersions,
+  NO_VULNS,
+  NOW,
+  npmReplies,
+  packument,
+  SCENARIOS,
+  syntheticBase,
+} from "../../../benchmark/src/scenarios.ts";
 import { check, checkTree, combine, exactRange } from "../src/check.ts";
 import { OsvClient } from "../src/clients/osv.ts";
 import { Engine } from "../src/engine.ts";
@@ -292,5 +301,53 @@ describe("scan", () => {
     const report = await scan(offline, nodes);
     expect(report.findings.map((f) => f.package)).toEqual(["vd-synthetic-top"]);
     expect(report.offline).toBe(true);
+  });
+});
+
+describe("pacote legítimo que já foi sequestrado (ADR-0022)", () => {
+  const MAL: Reply = { status: 200, body: { vulns: [{ id: "MAL-2026-90010" }] } };
+  const setup = (versions: Record<string, string>, online = true) => {
+    const map = new Map(
+      npmReplies(
+        "vd-hijacked",
+        { status: 200, body: packument("vd-hijacked", versions, daysAgo(900)) },
+        5_000,
+        { "1.4.0": NO_VULNS, "1.5.0": MAL, "*": MAL },
+      ),
+    );
+    return new Engine({
+      fetch: fakeFetch(online ? map : new Map()),
+      cache: new MemoryCache(),
+      base: testBase({ maliciousNpm: "vd-hijacked\n" }),
+      now: () => NOW,
+    });
+  };
+  const request = (range: string) => ({
+    ecosystem: "npm" as const,
+    name: "vd-hijacked",
+    range,
+    source: "registry" as const,
+  });
+  const old = manyVersions(6, 900);
+
+  it("check: versão limpa passa, a do ataque não", async () => {
+    expect((await setup(old).evaluate(request("1.4.0"))).findings).toEqual([]);
+    const bad = await setup(old).evaluate(request("1.5.0"));
+    expect(bad.findings.map((f) => f.code)).toEqual(["KNOWN_MALWARE"]);
+  });
+
+  it("check: pacote sem história, ou registry fora, continua condenado", async () => {
+    for (const engine of [setup({ "1.4.0": daysAgo(900) }), setup(old, false)]) {
+      const { findings } = await engine.evaluate(request("1.4.0"));
+      expect(findings.map((f) => f.code)).toEqual(["KNOWN_MALWARE"]);
+    }
+  });
+
+  it("scan: o mesmo critério para o que já está instalado", async () => {
+    const at = (version: string) => [node("vd-hijacked", ["vd-hijacked"], { version })];
+    expect((await scan(setup(old), at("1.4.0"))).findings).toEqual([]);
+    expect((await scan(setup(old), at("1.5.0"))).findings).toHaveLength(1);
+    expect((await scan(setup({ "1.4.0": daysAgo(900) }), at("1.4.0"))).findings).toHaveLength(1);
+    expect((await scan(setup(old, false), at("1.4.0"))).findings).toHaveLength(1);
   });
 });
