@@ -18,7 +18,7 @@ export interface Limits {
   establishedMinVersions: number;
   /** LOOKALIKE: distância máxima de edição pelo tamanho do nome do alvo. */
   lookalikeMaxDistance: { upTo: number; distance: number }[];
-  /** Prazo interno de uma decisão, em milissegundos (falha fechada ao estourar). */
+  /** Prazo da avaliação de um pacote, com uma nova tentativa de rede (ADR-0019), em milissegundos (falha fechada ao estourar). */
   decisionTimeoutMs: number;
   /** Prazo de cada requisição HTTP, em milissegundos. */
   requestTimeoutMs: number;
@@ -41,8 +41,8 @@ export const DEFAULT_LIMITS: Limits = {
     { upTo: 9, distance: 1 },
     { upTo: Number.POSITIVE_INFINITY, distance: 2 },
   ],
-  decisionTimeoutMs: 8_000,
-  requestTimeoutMs: 4_000,
+  decisionTimeoutMs: 15_000,
+  requestTimeoutMs: 6_000,
   treeTimeoutMs: 60_000,
 };
 

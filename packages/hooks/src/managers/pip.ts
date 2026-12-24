@@ -87,7 +87,12 @@ export function readPip(args: readonly string[], ctx: ManagerContext): ManagerRe
   out.requirements = values(parsed, "requirement");
   out.constraints = values(parsed, "constraint", "build-constraint");
   out.scriptsEnabled = sourceBuilds(parsed);
-  addPythonSpecs(out, [...values(parsed, "editable"), ...parsed.positionals]);
+  // `-e` só aceita pasta ou URL: `-e lib` é a pasta `lib`, não o pacote.
+  for (const spec of values(parsed, "editable")) {
+    if (/^\w+(?:\+\w+)?:\/\/|@/.test(spec)) addPythonSpecs(out, [spec]);
+    else out.localProjects.push(spec);
+  }
+  addPythonSpecs(out, parsed.positionals);
   requireKnownPaths(out);
   const empty = out.packages.length + out.requirements.length + out.localProjects.length === 0;
   return empty ? nothing() : installing(out);

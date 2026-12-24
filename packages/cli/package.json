@@ -19,7 +19,8 @@
     "typecheck": "tsc -p tsconfig.check.json"
   },
   "dependencies": {
-    "@vibe-dome/core": "workspace:*"
+    "@vibe-dome/core": "workspace:*",
+    "@vibe-dome/hooks": "workspace:*"
   },
   "bin": {
     "vibe-dome": "dist/bin.js"

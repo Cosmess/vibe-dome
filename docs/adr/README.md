@@ -22,3 +22,4 @@ Cada decisão relevante fica registrada aqui, no formato do [modelo](0000-modelo
 | [0016](0016-hook-roda-com-o-node-da-maquina.md) | O hook roda com o Node da máquina | Aceito |
 | [0017](0017-leitor-de-shell-proprio.md) | Leitor de shell próprio | Aceito |
 | [0018](0018-registry-privado-e-negado.md) | Instalação por registry privado é negada no MVP | Aceito |
+| [0019](0019-prazos-do-hook.md) | Prazo de 100 segundos por comando, com limite por etapa | Aceito |

@@ -31,11 +31,23 @@ export function validNpmSpec(spec: TreeSpec): boolean {
   return NPM_NAME.test(spec.name) && (spec.range === undefined || NPM_RANGE.test(spec.range));
 }
 
-function sourceOf(entry: Obj, registry: string): PackageSource {
+/** O endereço do registry é o deste nome e versão? Um lockfile adulterado aponta para outro. */
+function ownTarball(resolved: string, base: string, name: string, version: unknown): boolean {
+  const path = resolved
+    .slice(base.length)
+    .replace(/[?#].*$/, "")
+    .replace(/%2f/i, "/");
+  return path.toLowerCase() === `${name}/-/${name.split("/").at(-1)}-${version}.tgz`.toLowerCase();
+}
+
+function sourceOf(entry: Obj, name: string, registry: string): PackageSource {
   if (entry.link === true) return "file";
   const resolved = typeof entry.resolved === "string" ? entry.resolved : null;
   if (resolved === null) return "registry"; // empacotado no pai (inBundle) ou sem rede
-  if (resolved.startsWith(registry) || resolved.startsWith(NPM_REGISTRY)) return "registry";
+  const base = [registry, NPM_REGISTRY].find((r) => resolved.startsWith(r));
+  if (base !== undefined) {
+    return ownTarball(resolved, base, name, entry.version) ? "registry" : "url";
+  }
   if (/^(git\+|git:|github:|gitlab:|bitbucket:)/.test(resolved)) return "git";
   if (resolved.startsWith("file:")) return "file";
   return "url";
@@ -105,7 +117,7 @@ export function parseNpmLock(lock: unknown, registry = NPM_REGISTRY): TreeNode[]
       ecosystem: "npm",
       name,
       version,
-      source: sourceOf(entry, registry),
+      source: sourceOf(entry, name, registry),
       path: paths.get(location) ?? [name],
       hasInstallScript: entry.hasInstallScript === true,
     });
@@ -203,21 +215,27 @@ export async function resolveNpmTree(options: NpmTreeOptions): Promise<ResolvedT
       }
     }
     await writeFile(join(dir, "package.json"), JSON.stringify(manifestFor(project, options.specs)));
-    const result = await options.runner(
-      "npm",
-      [
-        "install",
-        "--package-lock-only",
-        "--ignore-scripts",
-        "--no-audit",
-        "--no-fund",
-        "--no-update-notifier",
-        "--loglevel=error",
-        `--before=${options.before.toISOString()}`,
-        `--registry=${registry}`,
-      ],
-      { cwd: dir, timeoutMs: options.timeoutMs },
-    );
+    const args = [
+      "install",
+      "--package-lock-only",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--no-update-notifier",
+      "--loglevel=error",
+      `--before=${options.before.toISOString()}`,
+      `--registry=${registry}`,
+    ];
+    const run = (extra: string[] = []) =>
+      options.runner("npm", [...args, ...extra], { cwd: dir, timeoutMs: options.timeoutMs });
+    let result = await run();
+    // O npm 12 recusa como "remote" o tarball do próprio registry quando o pacote traz
+    // dependências embutidas (visto no 12.2 com `@tailwindcss/oxide-wasm32-wasi`). Só
+    // nesse caso repete liberando; o que vier de outra URL sai no lockfile como `url`, e
+    // o core nega.
+    if (result.code !== 0 && result.stderr.includes(`Refusing to fetch "${registry}`)) {
+      result = await run(["--allow-remote=all"]);
+    }
     if (result.code !== 0) throw new ResolutionError(`npm: ${errorTail(result)}`);
     const nodes = parseNpmLock(await readJson(join(dir, "package-lock.json")), registry);
     return { nodes, previous };

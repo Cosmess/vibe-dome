@@ -25,4 +25,6 @@ export function newNodes(nodes: TreeNode[], previous: ReadonlySet<string>): Tree
 export interface TreeSpec {
   name: string;
   range?: string;
+  /** Extras do PyPI, que acrescentam dependências. */
+  extras?: string[];
 }

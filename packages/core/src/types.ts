@@ -11,6 +11,8 @@ export interface PackageRequest {
   name: string;
   /** Range ou versão pedida; ausente significa a última versão. */
   range?: string;
+  /** Extras do PyPI: `uvicorn[standard]` traz dependências a mais. */
+  extras?: string[];
   source: PackageSource;
 }
 

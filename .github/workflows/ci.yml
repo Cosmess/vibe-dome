@@ -19,7 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # O macOS roda em macos.yml: a fila de máquinas dele não pode travar o resto.
+        os: [ubuntu-latest, windows-latest]
         node: ["22.12.0", "24"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,6 +41,9 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
+      - name: Plugin montado e testado como o Claude Code o chama (sem rede)
+        if: matrix.node == '24'
+        run: pnpm build:plugin && pnpm smoke:plugin
 
   audit:
     name: Auditoria de dependências

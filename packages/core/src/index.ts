@@ -19,6 +19,7 @@ export {
   checkTree,
   combine,
   type TreeResolver,
+  treeSpec,
 } from "./check.ts";
 export { mapLimit, type OsvQuery } from "./clients/osv.ts";
 export { Engine, type EngineOptions, type EvaluateOptions } from "./engine.ts";

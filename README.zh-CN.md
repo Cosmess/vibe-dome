@@ -66,6 +66,15 @@ node packages/cli/dist/bin.js scan --cwd ../meu-app # 已安装版本中的恶�
 
 `check` 检查该包以及会随之安装的依赖；`scan` 在项目已有的版本中查找已知恶意软件（`package-lock.json`、`uv.lock` 或 `requirements.txt`）。退出码：`0` 放行，`1` 拦截，`2` 出错；`--json` 输出完整结果，`--offline` 只依据本地列表判断。目前提示信息为葡萄牙语，英语将随 0.1 版本提供。
 
+想试用仍在开发中的 hook，请构建插件并用它打开 Claude Code：
+
+```bash
+pnpm build:plugin
+claude --plugin-dir plugins/claude-code
+```
+
+目前 hook 已能检查并拦截，但还不会在实际安装时关闭安装脚本，也不会应用 3 天的版本时间限制；这些将在下一次交付中加入。
+
 ## 0.1 版本的覆盖范围
 
 | 项目 | 覆盖 |

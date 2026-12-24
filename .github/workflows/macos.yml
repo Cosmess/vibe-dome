@@ -1,0 +1,43 @@
+name: macOS
+
+# Separado do CI porque o GitHub tem ficado sem máquinas macOS: o job é cancelado após
+# 15 min na fila, sem rodar. Cancelado sem nenhum passo executado não é falha de teste.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Testes (macOS, Node 24)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: pnpm
+      - name: Instalar dependências (lockfile, sem scripts)
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Lint e formatação
+        run: pnpm lint
+      - name: Tipos
+        run: pnpm typecheck
+      - name: Testes (sem rede)
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+      - name: Plugin montado e testado como o Claude Code o chama (sem rede)
+        run: pnpm build:plugin && pnpm smoke:plugin

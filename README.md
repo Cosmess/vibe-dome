@@ -66,6 +66,15 @@ node packages/cli/dist/bin.js scan --cwd ../meu-app # malware nas versões insta
 
 `check` verifica o pacote e as dependências que entrariam com ele; `scan` procura malware conhecido nas versões que o projeto já tem (`package-lock.json`, `uv.lock` ou `requirements.txt`). Saída: `0` liberado, `1` bloqueado, `2` erro; `--json` imprime o resultado completo e `--offline` decide só pela lista local.
 
+Para experimentar o hook, ainda em desenvolvimento, monte o plugin e abra o Claude Code com ele:
+
+```bash
+pnpm build:plugin
+claude --plugin-dir plugins/claude-code
+```
+
+Nesta fase, o hook já verifica e bloqueia, mas ainda não desliga os scripts de instalação nem aplica o corte de 3 dias na instalação em si; isso entra na próxima entrega.
+
 ## O que ele cobre na versão 0.1
 
 | Item | Cobertura |

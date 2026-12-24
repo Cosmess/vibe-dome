@@ -8,14 +8,14 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 
 **Última atualização:** 2026-12-24
 
-**Onde paramos:** etapa 2 em andamento. Prontos os ADRs 0016 (Node da máquina), 0017 (leitor próprio) e 0018 (registry privado negado), decididos pelo humano, e o leitor de comandos em `packages/hooks` (`readCommand`).
+**Onde paramos:** etapa 2 em andamento. Prontos o leitor de comandos e o hook `PreToolUse` com o plugin montável (`pnpm build:plugin`), testado ao vivo no Claude Code.
 
-**Próximo passo:** adaptador do Claude Code (`PreToolUse`), em três pontos:
-1. Filtro barato antes do Node. Sem ele, com `onFailure: "block"`, uma máquina sem Node teria todo comando de shell negado, e não só as instalações (ADR-0016).
-2. Ligar `InstallRequest` ao `check` do core: projeto, `requirements`, pastas locais, scripts PEP 723, `npx` com binário já instalado no projeto e `uv run` implícito. Decidir o prazo: a SPEC pede 8 s por decisão, e a resolução da árvore pode levar até 60 s (`treeTimeoutMs`).
-3. Mensagem por `DenialReason`, que ensina o agente a reescrever o comando, e detecção de registry privado (ADR-0018).
+**Próximo passo:** `SessionStart`, que fecha a diferença entre o que o hook confere e o que o gerenciador instala:
+1. `CLAUDE_ENV_FILE` com scripts desligados, só wheels e corte de 3 dias. Hoje o hook resolve a árvore com o corte, mas a instalação real não o aplica. O arquivo não chega aos hooks em PowerShell e, no Windows, valores com `/` ou `\` não são passados à ferramenta PowerShell.
+2. `npm rebuild` dos pacotes da allowlist depois da instalação (ADR-0013; `Decision.scripts.run` já traz a lista).
+3. Conferência do Node e teste do canary na primeira sessão.
 
-Depois: autoproteção nas ferramentas de edição e na escrita de arquivos pelo shell, `SessionStart` (`CLAUDE_ENV_FILE`, que não vale para a ferramenta PowerShell), `allow`, `doctor`, `remove`.
+Depois: `allow`, `doctor`, `remove` e `init` opcional. Na etapa 3, decidir se `plugins/claude-code/runtime` entra no git ou só no pacote do marketplace.
 
 **Critério de uso:** o humano reforçou em 24/12/2026 que tem de ser fácil para vibecoders. Bloqueio que o agente resolve sozinho não chega à pessoa, e o dia a dia passa em silêncio.
 
@@ -26,6 +26,7 @@ Depois: autoproteção nas ferramentas de edição e na escrita de arquivos pelo
 - O `minimumReleaseAge` do `pnpm-workspace.yaml` recusa versões com menos de 3 dias: ao atualizar uma dependência, escolha uma versão mais antiga que isso.
 - O Biome 2.6 formata Markdown; por isso o `biome.json` exclui `**/*.md`.
 - Hooks instalados no Claude Code de outros projetos (o `finops-guard`) bloqueiam comandos Bash cujo texto mencione `.env`; escreva esses arquivos pela ferramenta de edição. O mesmo vale para testes do leitor com `base64 -d | sh`, `env` e `set`.
+- O macOS tem workflow próprio (`macos.yml`): o GitHub avisa de falta de capacidade, e o job é cancelado após 15 min na fila, com 0 passos. Rode de novo com `gh workflow run macos.yml`; enquanto isso, vale a verificação local neste Mac.
 - `gh` autenticado como `Cosmess` (HTTPS).
 - Mergear PRs empilhadas: com `gh pr merge --delete-branch` na PR de baixo, o GitHub fecha a de cima. Mude a base da de cima para `main` antes (`gh pr edit N --base main`).
 - Não encadear `gh pr merge` depois de `gh pr checks --watch` sem conferir o resultado.
@@ -37,10 +38,29 @@ Depois: autoproteção nas ferramentas de edição e na escrita de arquivos pelo
 | Fundação da documentação | Concluída | #1 |
 | 0 — Fundação (código, fixtures e casos) | Concluída (falta a reserva dos nomes) | #2 |
 | 1 — Núcleo e CLI | Concluída | #4, #5, #6, #7 |
-| 2 — Hook do Claude Code | Em andamento | #8 |
+| 2 — Hook do Claude Code | Em andamento | #8, #9 |
 | 3 — Plugin e versão 0.1 | Pendente | — |
 
 ## Registro
+
+### 2026-12-24 — Etapa 2, parte 2: hook do Claude Code (PR #9)
+
+Entregue:
+
+- `packages/hooks`: `preToolUse` (entrada e saída do Claude Code, falha fechada, prazo de 100 s), leitura do projeto (package.json, workspaces, lockfiles, requirements, pyproject, uv.lock, PEP 723), registry privado, autoproteção no shell e nas edições, mensagens por motivo.
+- `plugins/claude-code`: `hooks.json`, lançadores com filtro para máquina sem Node, `pnpm build:plugin` e `pnpm smoke:plugin`.
+- ADR-0019 (prazos).
+
+Evidência (macOS, Node 22.23.2, npm 12.2, pip 26.2, uv 0.14):
+
+- `pnpm lint` e `pnpm typecheck` sem erros; `pnpm test` com 757 testes passando; `pnpm benchmark` com 40 de 40; `pnpm smoke:plugin` com 6 de 6. Os 12 casos de comando passam de ponta a ponta, com e sem rede.
+- Plugin aberto no Claude Code (`claude -p --plugin-dir`): `npm install vd-pacote-inexistente-123` bloqueado e explicado em uma frase; `npm install is-odd` instalou sem nenhuma mensagem; `Write` de `.npmrc` com `registry=` bloqueado.
+- Hook contra os registries reais, com cache vazio: Next.js sem lockfile (cerca de 450 pacotes) liberado em 11 a 15 s, 4 de 4 vezes; Vite + React em 7 s; FastAPI e Django por pip em 4 s. Repetir `npm install` sem mudança: 0,07 s. `ls`: 0,05 s.
+- Medição local com 7.034 comandos reais de agentes desta máquina: 28 negados (0,4%), 190 com instalação, 6.816 em silêncio, 2 ms no pior caso.
+
+Problemas que só o teste com projeto real mostrou, corrigidos: a API de downloads do npm respondia 429 a 400 de 877 pedidos e bloqueava o projeto inteiro; o cache chegou a 537 MB (agora 18 MB para os mesmos projetos); o npm 12.2 recusa, com `--package-lock-only`, o tarball de `@tailwindcss/oxide-wasm32-wasi`, do próprio registry; uma única resposta lenta negava a árvore toda. Na releitura do código apareceu também o lockfile adulterado, que passava.
+
+O `smoke:plugin` no Windows do CI mostrou que o Windows PowerShell 5.1 acrescenta um BOM ao JSON e todo comando de PowerShell seria negado; corrigido e coberto por teste. PowerShell e Git Bash só foram verificados assim, no CI, e não numa sessão do Claude Code no Windows.
 
 ### 2026-12-24 — Etapa 2, parte 1: leitor de comandos (PR #8)
 

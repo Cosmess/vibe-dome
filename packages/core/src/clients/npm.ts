@@ -17,6 +17,29 @@ function date(value: unknown): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+/** Do packument, só o que `parsePackument` lê. */
+export function trimPackument(body: unknown): unknown {
+  if (!isObj(body) || !isObj(body.versions)) return body;
+  const versions: Obj = {};
+  for (const [version, manifest] of Object.entries(body.versions)) {
+    versions[version] = isObj(manifest)
+      ? {
+          ...(manifest.deprecated ? { deprecated: String(manifest.deprecated).slice(0, 200) } : {}),
+          ...(installScript(manifest) ? { hasInstallScript: true } : {}),
+        }
+      : manifest;
+  }
+  return { "dist-tags": body["dist-tags"], time: body.time, versions };
+}
+
+function installScript(manifest: Obj): boolean {
+  const scripts = isObj(manifest.scripts) ? manifest.scripts : {};
+  return (
+    manifest.hasInstallScript === true ||
+    ["preinstall", "install", "postinstall"].some((s) => scripts[s] !== undefined)
+  );
+}
+
 export function parsePackument(name: string, body: unknown): PackageMetadata {
   if (!isObj(body)) throw new MalformedResponseError(`packument de ${name} não é um objeto`);
   if (body.versions !== undefined && !isObj(body.versions)) {
@@ -26,14 +49,11 @@ export function parsePackument(name: string, body: unknown): PackageMetadata {
   const versions = new Map<string, VersionInfo>();
   for (const [version, manifest] of Object.entries(isObj(body.versions) ? body.versions : {})) {
     if (!isObj(manifest)) continue;
-    const scripts = isObj(manifest.scripts) ? manifest.scripts : {};
     versions.set(version, {
       publishedAt: date(time[version]),
       deprecated: typeof manifest.deprecated === "string" && manifest.deprecated !== "",
       yanked: false,
-      hasInstallScript:
-        manifest.hasInstallScript === true ||
-        ["preinstall", "install", "postinstall"].some((s) => scripts[s] !== undefined),
+      hasInstallScript: installScript(manifest),
       hasWheel: false,
     });
   }
@@ -66,7 +86,7 @@ export class NpmClient {
 
   async metadata(name: string): Promise<PackageMetadata | null> {
     const url = `${REGISTRY}/${name.replace("/", "%2F")}`;
-    const response = await requestJson(this.http, { url, ttlMs: HOUR });
+    const response = await requestJson(this.http, { url, ttlMs: HOUR, trim: trimPackument });
     if (response.status === 404) return null;
     return parsePackument(name, response.body);
   }

@@ -66,6 +66,15 @@ node packages/cli/dist/bin.js scan --cwd ../meu-app # malware in installed versi
 
 `check` verifies the package and the dependencies that would come with it; `scan` looks for known malware in the versions your project already has (`package-lock.json`, `uv.lock` or `requirements.txt`). Exit codes: `0` allowed, `1` blocked, `2` error; `--json` prints the full result and `--offline` decides from the local list only. Messages are in Portuguese for now; English comes with version 0.1.
 
+To try the hook, still in development, build the plugin and open Claude Code with it:
+
+```bash
+pnpm build:plugin
+claude --plugin-dir plugins/claude-code
+```
+
+At this stage the hook already checks and blocks, but it does not yet turn off install scripts or apply the 3-day cutoff to the installation itself; that comes in the next delivery.
+
 ## What version 0.1 covers
 
 | Item | Coverage |

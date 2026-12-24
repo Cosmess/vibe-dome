@@ -44,6 +44,7 @@ export function emptyInstall(
     scriptsEnabled: false,
     global: false,
     cwd,
+    after: {},
   };
 }
 

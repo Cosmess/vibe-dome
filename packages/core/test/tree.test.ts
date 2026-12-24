@@ -234,6 +234,28 @@ describe("resolução com runner falso", () => {
     ).rejects.toThrow(/ETARGET/);
   });
 
+  it("npm 12: tarball recusado do próprio registry é repetido; de outro endereço, não", async () => {
+    const attempt = async (host: string) => {
+      const extras: boolean[] = [];
+      const runner: Runner = async (_command, args, { cwd }) => {
+        extras.push(args.includes("--allow-remote=all"));
+        if (extras.length === 1) {
+          const stderr = `npm error code EALLOWREMOTE\nnpm error Refusing to fetch "https://${host}/a/-/a-1.0.0.tgz"`;
+          return { code: 1, stdout: "", stderr };
+        }
+        await writeFile(join(cwd, "package-lock.json"), read("npm-package-lock.json"));
+        return { code: 0, stdout: "", stderr: "" };
+      };
+      const specs = [{ name: "axios" }];
+      const tree = resolveNpmTree({ specs, before, runner, timeoutMs: 1000 });
+      return { tree: await tree.catch((e: Error) => e), extras };
+    };
+    expect((await attempt("registry.npmjs.org")).extras).toEqual([false, true]);
+    const other = await attempt("x.dev");
+    expect(other.extras).toEqual([false]);
+    expect(other.tree).toBeInstanceOf(Error);
+  });
+
   it("npm: pedido inválido nem chega ao gerenciador", async () => {
     const runner: Runner = async () => {
       throw new Error("não devia rodar");

@@ -1,7 +1,7 @@
 // Árvore Python sem executar código de pacote (SPEC, "Árvore Python"): só wheels.
 //
 // - pip: `pip install --dry-run --report --only-binary :all:` no ambiente do usuário,
-//   que já devolve só o que mudaria (análise incremental natural). O corte de data usa
+//   com `--ignore-installed` para o relatório vir completo. O corte de data usa
 //   `--uploaded-prior-to` quando o pip instalado tem a opção (conferido no pip 26.2).
 // - uv: `uv pip compile --only-binary :all: --exclude-newer` (conferido no uv 0.14).
 //
@@ -27,11 +27,17 @@ const PY_NAME = /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/;
 const PY_RANGE = /^[\s0-9A-Za-z.*+!=<>~,]*$/;
 
 export function validPythonSpec(spec: TreeSpec): boolean {
-  return PY_NAME.test(spec.name) && (spec.range === undefined || PY_RANGE.test(spec.range));
+  return (
+    PY_NAME.test(spec.name) &&
+    (spec.range === undefined || PY_RANGE.test(spec.range)) &&
+    (spec.extras ?? []).every((e) => PY_NAME.test(e))
+  );
 }
 
 function requirementsFor(specs: TreeSpec[]): string {
-  return `${specs.map((s) => `${s.name}${s.range ?? ""}`).join("\n")}\n`;
+  const line = (s: TreeSpec) =>
+    `${s.name}${s.extras?.length ? `[${s.extras.join(",")}]` : ""}${s.range ?? ""}`;
+  return `${specs.map(line).join("\n")}\n`;
 }
 
 /** Nome do requisito numa linha de Requires-Dist (`idna<4,>=2.5`, `h2<5; extra == "h2"`). */
@@ -266,6 +272,8 @@ export async function resolvePythonTree(options: PythonTreeOptions): Promise<Res
       "--no-input",
       "install",
       "--dry-run",
+      // Sem isto o pip omite o que já está no Python dele, que pode não ser o do projeto.
+      "--ignore-installed",
       "--quiet",
       "--report",
       report,
@@ -287,7 +295,7 @@ export async function resolvePythonTree(options: PythonTreeOptions): Promise<Res
     } catch (error) {
       throw new ResolutionError(`relatório do pip: ${(error as Error).message}`);
     }
-    // O pip já informa só o que mudaria no ambiente: tudo no relatório é novo.
+    // Sem lockfile não há o que comparar: tudo no relatório é avaliado.
     return { nodes: parsePipReport(parsed), previous: new Set() };
   } finally {
     await rm(dir, { recursive: true, force: true });

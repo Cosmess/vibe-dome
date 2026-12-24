@@ -72,14 +72,18 @@ function pypiSpec(text: string): PackageRequest {
   ) {
     return request(text, "file");
   }
-  const m = /^([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*(.*)$/.exec(withoutMarker);
+  const m = /^([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[([^\]]*)\])?\s*(.*)$/.exec(withoutMarker);
   const name = m?.[1];
-  const range = (m?.[2] ?? "").replace(/\s+/g, "");
+  const extras = (m?.[2] ?? "").split(",").flatMap((e) => (e.trim() === "" ? [] : [e.trim()]));
+  const range = (m?.[3] ?? "").replace(/\s+/g, "");
   if (!name || !PY_NAME.test(name)) throw new SpecError(`nome de pacote PyPI inválido: ${text}`);
   if (range !== "" && !/^(?:(?:===|==|!=|~=|<=|>=|<|>)[\w.*+!-]+,?)+$/.test(range)) {
     throw new SpecError(`especificador de versão inválido: ${text}`);
   }
-  return request(name, "registry", range.replace(/,$/, ""));
+  if (extras.some((e) => !PY_NAME.test(e))) throw new SpecError(`extra inválido: ${text}`);
+  const out = request(name, "registry", range.replace(/,$/, ""));
+  if (extras.length > 0) out.extras = extras;
+  return out;
 }
 
 export function parseSpec(ecosystem: Ecosystem, text: string): PackageRequest {
