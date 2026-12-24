@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste projeto ficam aqui. O formato segue o [Keep 
 
 ## [Não lançado]
 
+## [0.1.0] - 2026-12-24
+
+Primeira versão: plugin do Claude Code para npm, pip e uv. Não testada na ferramenta PowerShell do Windows.
+
 ### Adicionado
 
 - Especificação 1.0, roadmap, arquitetura, modelo de ameaças e ADRs 0001 a 0010.

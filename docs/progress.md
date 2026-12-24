@@ -10,7 +10,7 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 
 **Onde paramos:** etapa 3 em andamento. Prontos o agente, a skill, a CLI dentro do plugin, o `marketplace.json`, as mensagens em português e inglês e o benchmark dos projetos reais.
 
-**Próximo passo:** publicar a 0.1, com pedido explícito do humano: `pnpm build:plugin`, `pnpm plugin:branch` e `git push origin plugin`.
+**Próximo passo:** lançar a 0.1.0. Com os nomes reservados e o pedido explícito do humano: mergear a PR #17, e na `main` rodar `pnpm build:plugin`, `pnpm plugin:branch` e `git push origin plugin`. Depois, instalar pelo GitHub numa pasta pessoal vazia e parar para a avaliação do MVP.
 
 O pacote `vibe-dome` no npm nasce como `NEW_PACKAGE`: o hook negaria `npx vibe-dome` pelo agente por 30 dias. Não atrapalha, porque o agente usa a CLI que vem no plugin.
 
@@ -36,7 +36,7 @@ O pacote `vibe-dome` no npm nasce como `NEW_PACKAGE`: o hook negaria `npx vibe-d
 | 0 — Fundação (código, fixtures e casos) | Concluída (falta a reserva dos nomes) | #2 |
 | 1 — Núcleo e CLI | Concluída | #4, #5, #6, #7 |
 | 2 — Hook do Claude Code | Concluída (falta testar o PowerShell ao vivo) | #8, #9, #10, #11, #12 |
-| 3 — Plugin e versão 0.1 | Em andamento | #13, #14, #15, #16 |
+| 3 — Plugin e versão 0.1 | Em andamento | #13, #14, #15, #16, #17 |
 
 ## Registro
 

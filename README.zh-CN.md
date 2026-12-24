@@ -10,7 +10,7 @@
 
 [![许可证: Apache-2.0](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-Apache--2.0-blue.svg)](https://github.com/Cosmess/vibe-dome/blob/main/LICENSE)
 
-> **状态：** 开发中，第 2 阶段（Claude Code 钩子）已完成。从源码运行时拦截已经生效（见下文），但插件**尚未上架 marketplace**，将随 0.1 版本发布。带有证据的真实进度记录在 [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md)（葡萄牙语）。
+> **状态：** 0.1，首个版本。可在 Claude Code 中配合 npm、pip 和 uv 使用；尚未在 Windows 的 PowerShell 工具中测试。带有证据的真实进度记录在 [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md)（葡萄牙语）。
 
 ## 问题
 
@@ -43,18 +43,20 @@ Claude：npm install axios   ✓
 
 规则作用于整棵依赖树，而不仅仅是被请求的那个包。
 
-## 安装（0.1 版本发布后）
+## 安装
+
+需要 [Node](https://nodejs.org) 22.12 或更高版本。在 Claude Code 中运行：
 
 ```
 /plugin marketplace add Cosmess/vibe-dome
 /plugin install vibe-dome
 ```
 
-就这样。在第一次会话中，会有一行提示确认“铁穹”已启用。
+就这样。重新打开 Claude Code，会有一行提示确认“铁穹”已启用。想看到拦截效果，可以让 Claude “安装 `@vibe-dome/canary`”，这是我们的测试包。如需卸载，请使用 `/plugin uninstall vibe-dome`。
 
-## 现在试用 CLI（从源码）
+## 终端中的 CLI（从源码）
 
-需要 Node 22.12 或更高版本以及 pnpm。CLI 只查询 npm、PyPI 和 OSV 的元数据，不会安装任何东西。
+无需它也能受到保护。需要 Node 22.12 或更高版本以及 pnpm。CLI 只查询 npm、PyPI 和 OSV 的元数据，不会安装任何东西。
 
 ```bash
 git clone https://github.com/Cosmess/vibe-dome && cd vibe-dome
@@ -69,14 +71,14 @@ node packages/cli/dist/bin.js remove                # 卸载插件并删除 ~/.v
 
 `check` 检查该包以及会随之安装的依赖；`scan` 在项目已有的版本中查找已知恶意软件（`package-lock.json`、`uv.lock` 或 `requirements.txt`）。退出码：`0` 放行，`1` 拦截，`2` 出错；`--json` 输出完整结果，`--offline` 只依据本地列表判断。提示信息为葡萄牙语或英语，取决于 Claude Code 或电脑的语言。
 
-想试用仍在开发中的 hook，请构建插件并用它打开 Claude Code：
+想试用对 hook 的修改，请构建插件并用它打开 Claude Code：
 
 ```bash
 pnpm build:plugin
 claude --plugin-dir plugins/claude-code
 ```
 
-hook 会检查并拦截，应用 3 天的版本时间限制（npm 和 pip），并阻止未知的安装脚本。想看到拦截效果，可以让 Claude “安装 `@vibe-dome/canary`”，这是我们的测试包。使用 uv 时，3 天限制只适用于所请求的包，不适用于它的依赖。
+hook 会检查并拦截，应用 3 天的版本时间限制（npm 和 pip），并阻止未知的安装脚本。使用 uv 时，3 天限制只适用于所请求的包，不适用于它的依赖。
 
 ## 0.1 版本的覆盖范围
 
