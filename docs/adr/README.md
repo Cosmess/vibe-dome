@@ -27,3 +27,4 @@ Cada decisão relevante fica registrada aqui, no formato do [modelo](0000-modelo
 | [0021](0021-excecao-diagnostico-e-remocao.md) | Exceção por versão, diagnóstico com prova e `init` adiado | Aceito |
 | [0022](0022-pacote-sequestrado-e-condenado-por-versao.md) | Pacote legítimo que foi sequestrado é condenado por versão | Aceito |
 | [0023](0023-plugin-montado-em-branch-propria.md) | Plugin montado numa branch própria, com a CLI dentro | Aceito |
+| [0024](0024-textos-em-portugues-e-ingles.md) | Textos em português e inglês, com o idioma detectado | Aceito |

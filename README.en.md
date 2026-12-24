@@ -67,7 +67,7 @@ node packages/cli/dist/bin.js allow npm my-package  # allow one package version;
 node packages/cli/dist/bin.js remove                # remove the plugin and delete ~/.vibe-dome
 ```
 
-`check` verifies the package and the dependencies that would come with it; `scan` looks for known malware in the versions your project already has (`package-lock.json`, `uv.lock` or `requirements.txt`). Exit codes: `0` allowed, `1` blocked, `2` error; `--json` prints the full result and `--offline` decides from the local list only. Messages are in Portuguese for now; English comes with version 0.1.
+`check` verifies the package and the dependencies that would come with it; `scan` looks for known malware in the versions your project already has (`package-lock.json`, `uv.lock` or `requirements.txt`). Exit codes: `0` allowed, `1` blocked, `2` error; `--json` prints the full result and `--offline` decides from the local list only. Messages are in Portuguese or English, depending on the language of Claude Code or of the computer.
 
 To try the hook, still in development, build the plugin and open Claude Code with it:
 

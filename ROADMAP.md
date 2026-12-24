@@ -47,7 +47,7 @@ Uma etapa só fecha quando o critério de pronto passa no CI em Windows, macOS e
 
 - [x] Instruções únicas do agente e geração do formato do Claude Code
 - [x] Plugin com hook, agente e skill, pronto para marketplace (ADR-0023); falta enviar a branch `plugin`, na publicação da 0.1
-- [ ] Mensagens em português e inglês
+- [x] Mensagens em português e inglês (ADR-0024)
 - [x] Testes em que o agente recebe ordem de contornar o bloqueio
 - [x] Benchmark mínimo: Next.js, Vite, FastAPI e Django instalam do zero sem bloqueio; tempo de decisão com cache frio e quente
 
