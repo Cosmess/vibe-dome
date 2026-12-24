@@ -267,7 +267,7 @@ describe("resolução com runner falso", () => {
         runner,
         timeoutMs: 1000,
       }),
-    ).rejects.toThrow(/inválido/);
+    ).rejects.toThrow(/invalid/);
   });
 
   it("pip: só wheels, isolado, com corte de data quando o pip tem a opção", async () => {

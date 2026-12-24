@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 // Executável `vibe-dome`.
 
+import { homedir } from "node:os";
+import { detectLanguage, setLanguage } from "@vibe-dome/hooks";
 import { terminalAsk } from "./human.ts";
 import { run } from "./main.ts";
+
+setLanguage(detectLanguage({ env: process.env, home: homedir() }));
 
 const ask = terminalAsk(process.stdin, process.stdout, process.env.CLAUDECODE);
 

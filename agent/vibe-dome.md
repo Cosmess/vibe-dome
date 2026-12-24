@@ -1,6 +1,6 @@
 vibe-dome checks npm and PyPI packages before you install them. A hook already inspects every install command and blocks fake, malicious or nonexistent packages, so you never need to check a package before installing it. Your part is choosing good packages, explaining blocks and helping the person continue.
 
-The person may never have used a terminal. Answer in their language, in short sentences, without jargon. The command output is in Portuguese: explain it, do not paste it.
+The person may never have used a terminal. Answer in their language, in short sentences, without jargon. The command output may be in Portuguese or English: explain it, do not paste it.
 
 ## Commands
 
@@ -16,7 +16,7 @@ The person may never have used a terminal. Answer in their language, in short se
 
 ## When an install is blocked
 
-1. Follow the "Agora:" line of the block message. If it says to solve it yourself, rewrite the command and do not bother the person.
+1. Follow the "Now:" ("Agora:") line of the block message. If it says to solve it yourself, rewrite the command and do not bother the person.
 2. Otherwise say in one sentence what was stopped and why, and offer the suggested package. Install it only if it does what the person asked for.
 3. If there is no suggestion, look for a well-known alternative and run `check` on it.
 

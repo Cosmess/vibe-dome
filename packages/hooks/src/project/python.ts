@@ -2,6 +2,7 @@
 
 import { dirname, join, resolve } from "node:path";
 import { canonicalName, type PackageRequest, parseUvLock, type TreeNode } from "@vibe-dome/core";
+import { t } from "../language.ts";
 import { isLocalDir, readSpec } from "../managers/common.ts";
 import { Denied, unreadable } from "../types.ts";
 import { expandMembers, findUp, readText } from "./files.ts";
@@ -40,7 +41,8 @@ export function readRequirements(
     return;
   }
   const text = readText(path);
-  if (text === undefined) throw unreadable("spec", `${path} não existe`);
+  if (text === undefined)
+    throw unreadable("spec", t(`${path} não existe`, `${path} does not exist`));
   const lines = text
     .replace(/^\uFEFF/, "")
     .replace(/\\\r?\n/g, " ")
@@ -84,7 +86,7 @@ export function readLocalProject(base: string, spec: string, out: PythonDeps): v
   const extras = (m?.[2] ?? "").split(",").map((e) => e.trim());
   const dir = resolve(base, m?.[1] ?? spec);
   if (readText(join(dir, "pyproject.toml")) === undefined) {
-    throw unreadable("spec", `${dir} não tem pyproject.toml`);
+    throw unreadable("spec", t(`${dir} não tem pyproject.toml`, `${dir} has no pyproject.toml`));
   }
   readPythonProject(dir, extras, out);
 }
@@ -119,7 +121,7 @@ export function readPythonProject(
   if (dynamic.includes("dependencies")) {
     const file = get(doc, "tool", "setuptools", "dynamic", "dependencies", "file");
     const files = typeof file === "string" ? [file] : strings(file);
-    if (files.length === 0) throw unreadable("spec", `${dir}: dependências dinâmicas`);
+    if (files.length === 0) throw unreadable("spec", `${dir}: dynamic dependencies`);
     for (const f of files) readRequirements(join(dir, f), out);
   }
   const self = get(doc, "project", "name");
@@ -198,7 +200,7 @@ export function readScriptDeps(path: string): PackageRequest[] | undefined {
   if (text === undefined) return undefined;
   const block = /^# \/\/\/ script[ \t]*\r?\n((?:#(?: .*)?\r?\n)*?)# \/\/\/[ \t]*\r?$/m.exec(text);
   if (!block) {
-    if (/^#\s*\/\/\/\s*script/m.test(text)) throw unreadable("spec", `${path}: bloco script`);
+    if (/^#\s*\/\/\/\s*script/m.test(text)) throw unreadable("spec", `${path}: script block`);
     return undefined;
   }
   let doc: TomlTable;

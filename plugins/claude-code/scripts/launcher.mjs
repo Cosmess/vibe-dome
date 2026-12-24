@@ -24,7 +24,7 @@ if (major > 22 || (major === 22 && minor >= 12)) {
 } else if (process.argv[2] === "session-start") {
   process.stdout.write(
     JSON.stringify({
-      systemMessage: `vibe-dome precisa do Node 22.12 ou superior, e esta máquina usa o ${process.versions.node}. Atualize em https://nodejs.org e abra o Claude Code de novo.`,
+      systemMessage: `vibe-dome precisa do Node 22.12 ou superior, e esta máquina usa o ${process.versions.node}. Atualize em https://nodejs.org e abra o Claude Code de novo. / vibe-dome needs Node 22.12 or later, and this machine has ${process.versions.node}. Update it at https://nodejs.org and open Claude Code again.`,
     }),
   );
 } else if (process.argv[2] === "pre-tool-use") {
@@ -33,9 +33,9 @@ if (major > 22 || (major === 22 && minor >= 12)) {
   const command = input.slice(Math.max(0, input.indexOf('"tool_input"')));
   if (INSTALLS.test(command)) {
     deny(
-      `vibe-dome precisa do Node 22.12 ou superior, e esta máquina usa o ${process.versions.node}. ` +
-        "Diga à pessoa em uma frase: atualize o Node em https://nodejs.org e abra o Claude Code de novo. " +
-        "Não tente instalar por outro caminho.",
+      `vibe-dome needs Node 22.12 or later, and this machine has ${process.versions.node}. ` +
+        "Tell the person in one sentence, in their language: update Node at https://nodejs.org and open Claude Code again. " +
+        "Do not try to install another way.",
     );
   }
 }

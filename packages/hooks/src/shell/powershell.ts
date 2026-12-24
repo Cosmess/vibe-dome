@@ -61,20 +61,20 @@ class PowerShellParser {
       else if (this.starts("`\n")) this.pos += 2;
       else if (this.starts("<#")) {
         const close = this.src.indexOf("#>", this.pos);
-        if (close === -1) throw new ShellSyntaxError("comentário sem fim");
+        if (close === -1) throw new ShellSyntaxError("unterminated comment");
         this.pos = close + 2;
       } else return;
     }
   }
 
   private list(end: ")" | "}" | undefined): Script {
-    if (++this.depth > MAX_DEPTH) throw new ShellSyntaxError("aninhamento demais");
+    if (++this.depth > MAX_DEPTH) throw new ShellSyntaxError("nested too deeply");
     const items: Script = [];
     let op: Item["op"] = ";";
     for (;;) {
       this.skipBlanks();
       if (this.done) {
-        if (end) throw new ShellSyntaxError(`${end} faltando`);
+        if (end) throw new ShellSyntaxError(`${end} missing`);
         break;
       }
       const c = this.peek();
@@ -96,7 +96,7 @@ class PowerShellParser {
       } else {
         const before = this.pos;
         const command = this.command();
-        if (this.pos === before) throw new ShellSyntaxError(`caractere inesperado: ${c}`);
+        if (this.pos === before) throw new ShellSyntaxError(`unexpected character: ${c}`);
         items.push({ op, node: command });
         op = ";";
       }
@@ -129,7 +129,7 @@ class PowerShellParser {
         if (redirect[2]) continue;
         this.skipBlanks();
         const target = this.word();
-        if (!target) throw new ShellSyntaxError("redirecionamento sem destino");
+        if (!target) throw new ShellSyntaxError("redirection without target");
         command.redirects.push({ op: redirect[1] as string, target });
         continue;
       }
@@ -183,7 +183,7 @@ class PowerShellParser {
   private hereString(word: Word): void {
     const quote = this.peek(1);
     const close = this.src.indexOf(`\n${quote}@`, this.pos + 2);
-    if (close === -1) throw new ShellSyntaxError("here-string sem fim");
+    if (close === -1) throw new ShellSyntaxError("unterminated here-string");
     const body = this.src.slice(this.pos + 3, Math.max(close, this.pos + 3));
     word.quoted = true;
     if (quote === "'") word.text += body;
@@ -198,7 +198,7 @@ class PowerShellParser {
     word.quoted = true;
     this.pos++;
     for (;;) {
-      if (this.done) throw new ShellSyntaxError("aspas simples sem fim");
+      if (this.done) throw new ShellSyntaxError("unterminated single quote");
       if (SINGLE.test(this.peek())) {
         if (!SINGLE.test(this.peek(1))) break;
         this.pos++;
@@ -213,7 +213,7 @@ class PowerShellParser {
     word.quoted = true;
     this.pos++;
     for (;;) {
-      if (this.done) throw new ShellSyntaxError("aspas duplas sem fim");
+      if (this.done) throw new ShellSyntaxError("unterminated double quote");
       if (DOUBLE.test(this.peek())) {
         if (!DOUBLE.test(this.peek(1))) break;
         word.text += '"';

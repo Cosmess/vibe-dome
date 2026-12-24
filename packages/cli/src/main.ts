@@ -26,7 +26,7 @@ import {
   scan,
   type TreeResolver,
 } from "@vibe-dome/core";
-import { exceptionsFrom } from "@vibe-dome/hooks";
+import { exceptionsFrom, t } from "@vibe-dome/hooks";
 import { allow } from "./allow.ts";
 import { type Args, parseArgs, UsageError } from "./args.ts";
 import { doctor, formatDoctor } from "./doctor.ts";
@@ -57,7 +57,7 @@ export interface Deps {
 
 export const EXIT = { allow: 0, deny: 1, error: 2 } as const;
 
-const USAGE = `Uso:
+const USAGE_PT = `Uso:
   vibe-dome check <npm|pypi> <pacote...> [--json] [--offline] [--no-tree] [--cwd <pasta>]
                   [--tool pip|uv]
   vibe-dome scan [--json] [--offline] [--cwd <pasta>]
@@ -73,6 +73,24 @@ remove  Tira o plugin e apaga os dados do vibe-dome. Só para você, no terminal
 
 Saída: 0 liberado ou protegido, 1 bloqueado ou não protegido, 2 erro.`;
 
+const USAGE_EN = `Usage:
+  vibe-dome check <npm|pypi> <package...> [--json] [--offline] [--no-tree] [--cwd <folder>]
+                  [--tool pip|uv]
+  vibe-dome scan [--json] [--offline] [--cwd <folder>]
+  vibe-dome doctor [--json]
+  vibe-dome allow <npm|pypi> <package>
+  vibe-dome remove
+
+check   Checks packages before installing, with the dependencies they would bring.
+scan    Looks for known malware in the versions the project already has.
+doctor  Says whether the plugin is installed and blocking.
+allow   Allows one version of a blocked package. Only for you, in the terminal.
+remove  Removes the plugin and deletes vibe-dome's data. Only for you, in the terminal.
+
+Exit code: 0 allowed or protected, 1 blocked or not protected, 2 error.`;
+
+const usage = () => t(USAGE_PT, USAGE_EN);
+
 function version(): string {
   try {
     const dir = dirname(fileURLToPath(import.meta.url));
@@ -80,7 +98,7 @@ function version(): string {
       JSON.parse(readFileSync(join(dir, "..", "package.json"), "utf8")) as { version: string }
     ).version;
   } catch {
-    return "desconhecida";
+    return t("desconhecida", "unknown");
   }
 }
 
@@ -100,7 +118,7 @@ function engineFor(args: Args, deps: Deps, exceptions = true): Engine {
 function ecosystemOf(text: string | undefined): Ecosystem {
   if (text === "npm") return "npm";
   if (text === "pypi" || text === "pip" || text === "python") return "pypi";
-  throw new UsageError("informe o ecossistema: npm ou pypi");
+  throw new UsageError(t("informe o ecossistema: npm ou pypi", "give the ecosystem: npm or pypi"));
 }
 
 function resolverFor(ecosystem: Ecosystem, args: Args, cwd: string, deps: Deps): TreeResolver {
@@ -125,7 +143,8 @@ function resolverFor(ecosystem: Ecosystem, args: Args, cwd: string, deps: Deps):
 async function runCheck(args: Args, io: Io, deps: Deps): Promise<number> {
   const [eco, ...specs] = args.positionals;
   const ecosystem = ecosystemOf(eco);
-  if (specs.length === 0) throw new UsageError("informe pelo menos um pacote");
+  if (specs.length === 0)
+    throw new UsageError(t("informe pelo menos um pacote", "give at least one package"));
   const packages: PackageRequest[] = specs.map((s) => parseSpec(ecosystem, s));
   const cwd = resolve(io.cwd, args.cwd ?? ".");
   const engine = engineFor(args, deps);
@@ -138,11 +157,17 @@ async function runCheck(args: Args, io: Io, deps: Deps): Promise<number> {
 }
 
 async function runScan(args: Args, io: Io, deps: Deps): Promise<number> {
-  if (args.positionals.length > 0) throw new UsageError("scan não recebe pacotes");
+  if (args.positionals.length > 0)
+    throw new UsageError(t("scan não recebe pacotes", "scan does not take packages"));
   const cwd = resolve(io.cwd, args.cwd ?? ".");
   const trees = await readProject(cwd);
   if (trees.length === 0) {
-    throw new UsageError("nenhum package-lock.json, uv.lock ou requirements.txt nesta pasta");
+    throw new UsageError(
+      t(
+        "nenhum package-lock.json, uv.lock ou requirements.txt nesta pasta",
+        "no package-lock.json, uv.lock or requirements.txt in this folder",
+      ),
+    );
   }
   const engine = engineFor(args, deps);
   const reports = [];
@@ -161,7 +186,8 @@ async function runAllow(args: Args, io: Io, deps: Deps): Promise<number> {
   const ask = requireHuman(io.ask, "allow");
   const [eco, spec, ...rest] = args.positionals;
   const ecosystem = ecosystemOf(eco);
-  if (spec === undefined || rest.length > 0) throw new UsageError("informe um pacote");
+  if (spec === undefined || rest.length > 0)
+    throw new UsageError(t("informe um pacote", "give one package"));
   const allowed = await allow({
     request: parseSpec(ecosystem, spec),
     engine: engineFor(args, deps, false),
@@ -174,7 +200,8 @@ async function runAllow(args: Args, io: Io, deps: Deps): Promise<number> {
 }
 
 async function runDoctor(args: Args, io: Io, deps: Deps): Promise<number> {
-  if (args.positionals.length > 0) throw new UsageError("doctor não recebe argumentos");
+  if (args.positionals.length > 0)
+    throw new UsageError(t("doctor não recebe argumentos", "doctor takes no arguments"));
   const report = await doctor({
     ...claudeOptions(io, deps),
     home: deps.home ?? homedir(),
@@ -187,7 +214,8 @@ async function runDoctor(args: Args, io: Io, deps: Deps): Promise<number> {
 
 async function runRemove(args: Args, io: Io, deps: Deps): Promise<number> {
   const ask = requireHuman(io.ask, "remove");
-  if (args.positionals.length > 0) throw new UsageError("remove não recebe argumentos");
+  if (args.positionals.length > 0)
+    throw new UsageError(t("remove não recebe argumentos", "remove takes no arguments"));
   const removed = await remove({
     ...claudeOptions(io, deps),
     ask,
@@ -211,7 +239,7 @@ export async function run(argv: string[], io: Io, deps: Deps = {}): Promise<numb
       return EXIT.allow;
     }
     if (args.help || args.command === undefined) {
-      io.stdout(USAGE);
+      io.stdout(usage());
       return args.help ? EXIT.allow : EXIT.error;
     }
     if (args.command === "check") return await runCheck(args, io, deps);
@@ -219,14 +247,19 @@ export async function run(argv: string[], io: Io, deps: Deps = {}): Promise<numb
     if (args.command === "allow") return await runAllow(args, io, deps);
     if (args.command === "doctor") return await runDoctor(args, io, deps);
     if (args.command === "remove") return await runRemove(args, io, deps);
-    throw new UsageError(`comando desconhecido: ${args.command}`);
+    throw new UsageError(
+      t(`comando desconhecido: ${args.command}`, `unknown command: ${args.command}`),
+    );
   } catch (error) {
-    if (error instanceof UsageError || error instanceof SpecError) {
-      io.stderr(`vibe-dome: ${error.message}\n\n${USAGE}`);
+    if (error instanceof UsageError) {
+      io.stderr(`vibe-dome: ${error.message}\n\n${usage()}`);
+    } else if (error instanceof SpecError) {
+      const text = t("não entendi o pacote pedido", "could not understand the requested package");
+      io.stderr(`vibe-dome: ${text} (${error.message})\n\n${usage()}`);
     } else if (error instanceof ResolutionError || error instanceof NotHumanError) {
       io.stderr(`vibe-dome: ${error.message}`);
     } else {
-      io.stderr(`vibe-dome: erro interno: ${(error as Error).message}`);
+      io.stderr(`vibe-dome: ${t("erro interno", "internal error")}: ${(error as Error).message}`);
     }
     return EXIT.error;
   }

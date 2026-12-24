@@ -25,6 +25,7 @@ import {
   treeSpec,
   type Verdict,
 } from "@vibe-dome/core";
+import { t } from "./language.ts";
 import { hasLocalBin, manifestDeps, readJson, readNpmProject } from "./project/npm.ts";
 import {
   type PythonDeps,
@@ -113,7 +114,11 @@ async function evaluate(
   ctx: DecideContext,
 ): Promise<{ verdict: Verdict; scripts: ScriptsPlan }> {
   if (install.scriptsEnabled) {
-    throw new Denied("INSTALL_SCRIPT", "protection", "liga scripts de instalação");
+    throw new Denied(
+      "INSTALL_SCRIPT",
+      "protection",
+      t("liga scripts de instalação", "turns install scripts on"),
+    );
   }
   const readsDisk =
     install.project ||

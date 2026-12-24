@@ -67,7 +67,7 @@ node packages/cli/dist/bin.js allow npm meu-pacote  # libera um pacote, numa ver
 node packages/cli/dist/bin.js remove                # tira o plugin e apaga ~/.vibe-dome
 ```
 
-`check` verifica o pacote e as dependências que entrariam com ele; `scan` procura malware conhecido nas versões que o projeto já tem (`package-lock.json`, `uv.lock` ou `requirements.txt`). Saída: `0` liberado, `1` bloqueado, `2` erro; `--json` imprime o resultado completo e `--offline` decide só pela lista local.
+`check` verifica o pacote e as dependências que entrariam com ele; `scan` procura malware conhecido nas versões que o projeto já tem (`package-lock.json`, `uv.lock` ou `requirements.txt`). Saída: `0` liberado, `1` bloqueado, `2` erro; `--json` imprime o resultado completo e `--offline` decide só pela lista local. As mensagens saem em português ou inglês, conforme o idioma do Claude Code ou do computador.
 
 Para experimentar o hook, ainda em desenvolvimento, monte o plugin e abra o Claude Code com ele:
 

@@ -9,6 +9,7 @@ import { DiskCache, defaultRunner, Engine, type Runner, type TreeResolver } from
 import { decide } from "../decide.ts";
 import { exceptionsFrom } from "../exceptions.ts";
 import { protectEdit } from "../files.ts";
+import { t } from "../language.ts";
 import { denialMessage } from "../messages.ts";
 import { readText } from "../project/files.ts";
 import { readCommand } from "../reader.ts";
@@ -50,8 +51,10 @@ export async function preToolUse(input: string, deps: HookDeps = {}): Promise<st
     return await respond(input, deps);
   } catch (error) {
     return denyOutput(
-      `vibe-dome não conseguiu verificar este comando (${(error as Error).message}). ` +
-        "Por segurança ele foi parado. Tente uma vez mais; se repetir, avise a pessoa.",
+      t(
+        `vibe-dome não conseguiu verificar este comando (${(error as Error).message}). Por segurança ele foi parado. Tente uma vez mais; se repetir, avise a pessoa.`,
+        `vibe-dome could not check this command (${(error as Error).message}). It was stopped to be safe. Try once more; if it happens again, tell the person, in their language.`,
+      ),
     );
   }
 }
@@ -59,7 +62,7 @@ export async function preToolUse(input: string, deps: HookDeps = {}): Promise<st
 async function respond(input: string, deps: HookDeps): Promise<string> {
   // O Windows PowerShell 5.1 põe um BOM na frente do que repassa ao Node.
   const event: unknown = JSON.parse(input.replace(/^\uFEFF/, ""));
-  if (!isObj(event) || !isObj(event.tool_input)) throw new Error("entrada inesperada do hook");
+  if (!isObj(event) || !isObj(event.tool_input)) throw new Error("unexpected hook input");
   const tool = event.tool_input;
   const env = deps.env ?? process.env;
   const pluginRoot = env.CLAUDE_PLUGIN_ROOT;
@@ -73,7 +76,7 @@ async function respond(input: string, deps: HookDeps): Promise<string> {
     if (typeof tool.command !== "string") {
       // O Monitor também vigia sem comando de shell.
       if (event.tool_name === "Monitor") return "";
-      throw new Error("comando ausente");
+      throw new Error("missing command");
     }
     reading = readCommand(tool.command, {
       shell: event.tool_name === "PowerShell" ? "powershell" : "bash",
@@ -130,7 +133,15 @@ async function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
   let timer: NodeJS.Timeout | undefined;
   const deadline = new Promise<never>((_, reject) => {
     timer = setTimeout(
-      () => reject(new Error(`a verificação passou de ${Math.round(ms / 1000)} s`)),
+      () =>
+        reject(
+          new Error(
+            t(
+              `a verificação passou de ${Math.round(ms / 1000)} s`,
+              `the check took more than ${Math.round(ms / 1000)} s`,
+            ),
+          ),
+        ),
       ms,
     );
   });

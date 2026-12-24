@@ -1,5 +1,7 @@
 // Leitura dos argumentos da CLI, sem dependência externa.
 
+import { t } from "@vibe-dome/hooks";
+
 export class UsageError extends Error {}
 
 export interface Args {
@@ -13,6 +15,9 @@ export interface Args {
   cwd: string | undefined;
   tool: "pip" | "uv" | undefined;
 }
+
+const unknown = (flag: string) =>
+  new UsageError(t(`opção desconhecida: ${flag}`, `unknown option: ${flag}`));
 
 const VALUE_FLAGS = new Set(["--cwd", "--tool"]);
 
@@ -41,23 +46,24 @@ export function parseArgs(argv: string[]): Args {
       if (VALUE_FLAGS.has(flag as string)) {
         const value = inline ?? argv[++i];
         if (value === undefined || value === "")
-          throw new UsageError(`${flag} precisa de um valor`);
+          throw new UsageError(t(`${flag} precisa de um valor`, `${flag} needs a value`));
         if (flag === "--cwd") args.cwd = value;
         else if (value === "pip" || value === "uv") args.tool = value;
-        else throw new UsageError("--tool aceita pip ou uv");
+        else throw new UsageError(t("--tool aceita pip ou uv", "--tool accepts pip or uv"));
         continue;
       }
-      if (inline !== undefined) throw new UsageError(`${flag} não aceita valor`);
+      if (inline !== undefined)
+        throw new UsageError(t(`${flag} não aceita valor`, `${flag} does not take a value`));
       if (flag === "--json") args.json = true;
       else if (flag === "--offline") args.offline = true;
       else if (flag === "--no-tree") args.tree = false;
       else if (flag === "--help") args.help = true;
       else if (flag === "--version") args.version = true;
-      else throw new UsageError(`opção desconhecida: ${flag}`);
+      else throw unknown(flag as string);
       continue;
     }
     if (arg === "-h") args.help = true;
-    else if (arg.startsWith("-") && arg !== "-") throw new UsageError(`opção desconhecida: ${arg}`);
+    else if (arg.startsWith("-") && arg !== "-") throw unknown(arg);
     else if (args.command === undefined) args.command = arg;
     else args.positionals.push(arg);
   }

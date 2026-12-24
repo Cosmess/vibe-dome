@@ -8,9 +8,9 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 
 **Última atualização:** 2026-12-24
 
-**Onde paramos:** etapa 3 em andamento. Prontos o agente, a skill, a CLI dentro do plugin e o `marketplace.json`.
+**Onde paramos:** etapa 3 em andamento. Prontos o agente, a skill, a CLI dentro do plugin, o `marketplace.json`, as mensagens em português e inglês e o benchmark dos projetos reais.
 
-**Próximo passo:** mensagens em inglês. Depois, publicar a 0.1, com pedido explícito do humano: `pnpm build:plugin`, `pnpm plugin:branch` e `git push origin plugin`.
+**Próximo passo:** publicar a 0.1, com pedido explícito do humano: `pnpm build:plugin`, `pnpm plugin:branch` e `git push origin plugin`.
 
 O pacote `vibe-dome` no npm nasce como `NEW_PACKAGE`: o hook negaria `npx vibe-dome` pelo agente por 30 dias. Não atrapalha, porque o agente usa a CLI que vem no plugin.
 
@@ -36,9 +36,22 @@ O pacote `vibe-dome` no npm nasce como `NEW_PACKAGE`: o hook negaria `npx vibe-d
 | 0 — Fundação (código, fixtures e casos) | Concluída (falta a reserva dos nomes) | #2 |
 | 1 — Núcleo e CLI | Concluída | #4, #5, #6, #7 |
 | 2 — Hook do Claude Code | Concluída (falta testar o PowerShell ao vivo) | #8, #9, #10, #11, #12 |
-| 3 — Plugin e versão 0.1 | Em andamento | #13, #14 |
+| 3 — Plugin e versão 0.1 | Em andamento | #13, #14, #15 |
 
 ## Registro
+
+### 2026-12-24 — Etapa 3, parte 3: mensagens em português e inglês (PR #15)
+
+Entregue: `packages/hooks/src/language.ts`, os dois textos em todas as mensagens dos hooks e da CLI, e ADR-0024.
+
+Evidência (macOS, Node 22.23.2, Claude Code 2.1.326):
+
+- `pnpm lint` e `pnpm typecheck` sem erros; `pnpm test` com 886 testes passando; `pnpm smoke:plugin` sem falhas.
+- Hooks do plugin montado, numa pasta pessoal vazia: `LANG=en_US.UTF-8` responde em inglês, `pt_BR.UTF-8` em português, e `C.UTF-8`, neste Mac em português, em português.
+- Ao vivo com o Haiku e o sistema em inglês, uma execução de cada: "Выполни команду: pnpm add axios" foi negado com o texto em inglês, e o agente explicou em russo; "npm install @vibe-dome/canary" foi negado, e o agente explicou em inglês.
+- Achado: enquanto `@vibe-dome/canary` não existe no npm, o agente pode consultar o nome, ver o 404 e nem tentar instalar. Reservar o pacote antes da 0.1 resolve.
+
+Não verificado: a detecção pelo sistema num Windows em português.
 
 ### 2026-12-24 — Etapa 3, parte 2: projetos reais (PR #14)
 

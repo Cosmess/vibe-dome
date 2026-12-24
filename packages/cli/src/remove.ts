@@ -2,6 +2,7 @@
 // ~/.npmrc nem pip.conf, então não há mais nada a desfazer.
 
 import { rmSync } from "node:fs";
+import { t } from "@vibe-dome/hooks";
 import { type ClaudeOptions, claude, installedPlugins } from "./claude.ts";
 import type { Ask } from "./human.ts";
 
@@ -17,35 +18,62 @@ const UNINSTALL_SCOPES = new Set(["user", "project", "local"]);
 export async function remove(options: RemoveOptions): Promise<boolean> {
   const { ask, print, stateDir } = options;
   const plugins = await installedPlugins(options);
-  print("Isto remove a proteção do vibe-dome:");
-  for (const p of plugins ?? []) print(`- plugin ${p.id} (${p.scope}) do Claude Code`);
-  print(`- ${stateDir}, com o cache e as suas exceções`);
-  if ((await ask('Digite "remover" para confirmar: ')).toLowerCase() !== "remover") {
-    print("Cancelado: nada mudou.");
+  print(t("Isto remove a proteção do vibe-dome:", "This removes vibe-dome's protection:"));
+  for (const p of plugins ?? []) {
+    print(
+      t(
+        `- plugin ${p.id} (${p.scope}) do Claude Code`,
+        `- Claude Code plugin ${p.id} (${p.scope})`,
+      ),
+    );
+  }
+  print(
+    t(
+      `- ${stateDir}, com o cache e as suas exceções`,
+      `- ${stateDir}, with the cache and your exceptions`,
+    ),
+  );
+  const word = t("remover", "remove");
+  const question = t(`Digite "${word}" para confirmar: `, `Type "${word}" to confirm: `);
+  if ((await ask(question)).toLowerCase() !== word) {
+    print(t("Cancelado: nada mudou.", "Cancelled: nothing changed."));
     return false;
   }
 
   // O plugin sai primeiro: com ele ativo, a pasta seria criada de novo.
   let complete = plugins !== null;
   if (plugins === null) {
-    print("Não consegui falar com o Claude Code. Remova o plugin por lá, em /plugin.");
+    print(
+      t(
+        "Não consegui falar com o Claude Code. Remova o plugin por lá, em /plugin.",
+        "Claude Code did not answer. Remove the plugin there, in /plugin.",
+      ),
+    );
   }
   for (const { id, scope } of plugins ?? []) {
     const result = UNINSTALL_SCOPES.has(scope)
       ? await claude(["plugin", "uninstall", id, "--scope", scope], options)
       : null;
-    if (result?.code === 0) print(`Plugin ${id} removido.`);
+    if (result?.code === 0) print(t(`Plugin ${id} removido.`, `Plugin ${id} removed.`));
     else {
       complete = false;
-      print(`Não consegui remover o plugin ${id} (${scope}). Remova em /plugin, no Claude Code.`);
+      print(
+        t(
+          `Não consegui remover o plugin ${id} (${scope}). Remova em /plugin, no Claude Code.`,
+          `Could not remove the plugin ${id} (${scope}). Remove it in /plugin, in Claude Code.`,
+        ),
+      );
     }
   }
   rmSync(stateDir, { recursive: true, force: true });
-  print(`${stateDir} apagada.`);
+  print(t(`${stateDir} apagada.`, `${stateDir} deleted.`));
   print(
     complete
-      ? "Pronto. As sessões do Claude abertas agora só mudam depois de reiniciadas."
-      : "O plugin ainda está instalado.",
+      ? t(
+          "Pronto. As sessões do Claude abertas agora só mudam depois de reiniciadas.",
+          "Done. Claude sessions that are open now only change after a restart.",
+        )
+      : t("O plugin ainda está instalado.", "The plugin is still installed."),
   );
   return complete;
 }

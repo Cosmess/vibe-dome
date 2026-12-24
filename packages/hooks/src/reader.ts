@@ -14,6 +14,7 @@ import {
   isReadOnly,
   writesFile,
 } from "./files.ts";
+import { t } from "./language.ts";
 import type { ManagerContext, ManagerReading } from "./managers/common.ts";
 import { readNpm, readNpx } from "./managers/npm.ts";
 import { readPip } from "./managers/pip.ts";
@@ -177,7 +178,7 @@ class Reader {
   /** Lê um texto de shell inteiro. Erro de leitura só importa se o texto fala de instalar. */
   text(source: string, shell: ShellKind, scope: Scope): void {
     if (++this.nesting > MAX_NESTING) {
-      this.deny(unreadable("syntax", "comandos aninhados demais"));
+      this.deny(unreadable("syntax", t("comandos aninhados demais", "commands nested too deeply")));
       return;
     }
     const previous = this.shell;
@@ -557,7 +558,11 @@ class Reader {
   }
 
   private fromStdin(scope: Scope, input: CommandInput, shell: ShellKind): void {
-    if (input.decoded) throw unreadable("eval", "conteúdo decodificado para um shell");
+    if (input.decoded)
+      throw unreadable(
+        "eval",
+        t("conteúdo decodificado para um shell", "decoded content sent to a shell"),
+      );
     if (input.stdin !== undefined) this.dynamicText(input.stdin, shell, scope);
   }
 

@@ -31,7 +31,7 @@ export const defaultRunner: Runner = (command, args, options) =>
   new Promise((resolve, reject) => {
     const shim = process.platform === "win32" && command === "npm";
     if (shim && !args.every((arg) => SAFE_ARG.test(arg))) {
-      reject(new ResolutionError("argumento inseguro para o shell do Windows"));
+      reject(new ResolutionError("unsafe argument for the Windows shell"));
       return;
     }
     execFile(
