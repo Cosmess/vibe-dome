@@ -37,7 +37,7 @@ export function parseCmd(source: string): Script {
       word ??= { text: "", quoted: false, nested: [] };
       if (c === '"') {
         const close = source.indexOf('"', i + 1);
-        if (close === -1) throw new ShellSyntaxError("aspas sem fim");
+        if (close === -1) throw new ShellSyntaxError("unterminated quote");
         word.text += source.slice(i + 1, close).replace(/%[^%\s]+%/g, DYN);
         word.quoted = true;
         i = close;

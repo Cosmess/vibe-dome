@@ -6,6 +6,7 @@ import { appendFileSync, existsSync, mkdirSync, utimesSync, writeFileSync } from
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { DEFAULT_LIMITS, Engine, MemoryCache } from "@vibe-dome/core";
+import { t } from "../language.ts";
 import { readText } from "../project/files.ts";
 import { preToolUse } from "./pre-tool-use.ts";
 
@@ -54,15 +55,19 @@ export async function sessionStart(deps: SessionDeps = {}): Promise<string> {
   }
   if (!(await selfTest())) {
     return JSON.stringify({
-      systemMessage:
+      systemMessage: t(
         "vibe-dome: o teste de proteção falhou, e instalações podem não estar sendo verificadas. Reinstale o plugin.",
+        "vibe-dome: the protection test failed, and installs may not be checked. Reinstall the plugin.",
+      ),
     });
   }
   mkdirSync(stateDir, { recursive: true, mode: 0o700 });
   writeFileSync(welcomed, "", { mode: 0o600 });
   return JSON.stringify({
-    systemMessage:
+    systemMessage: t(
       "🛡️ vibe-dome ativo: pacotes falsos ou maliciosos serão parados antes de instalar.",
+      "🛡️ vibe-dome is on: fake or malicious packages will be stopped before they are installed.",
+    ),
   });
 }
 
@@ -81,5 +86,5 @@ async function selfTest(): Promise<boolean> {
       stateDir: tmpdir(),
     },
   );
-  return output.includes('"deny"') && output.includes("imitação de `axios`");
+  return output.includes('"deny"') && output.includes("`axios`");
 }

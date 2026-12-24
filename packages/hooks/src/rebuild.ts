@@ -15,6 +15,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { errorTail, npmLockKeys, type Runner, type ScriptsPlan } from "@vibe-dome/core";
+import { t } from "./language.ts";
 import { readText } from "./project/files.ts";
 import { readNpmProject } from "./project/npm.ts";
 import { Denied, type InstallRequest } from "./types.ts";
@@ -66,7 +67,10 @@ export async function planRebuild(
   if (!install.scriptsOff && !(await npmBlocksScripts(ctx.runner))) {
     // Os da allowlist podem rodar durante a instalação; os outros, não.
     if (skipped.length === 0) return undefined;
-    const more = skipped.length > 3 ? ` e mais ${skipped.length - 3}` : "";
+    const more =
+      skipped.length > 3
+        ? t(` e mais ${skipped.length - 3}`, ` and ${skipped.length - 3} more`)
+        : "";
     const names = `${skipped.slice(0, 3).join(", ")}${more}`;
     throw new Denied("INSTALL_SCRIPT", "needs_ignore_scripts", names);
   }
@@ -176,18 +180,31 @@ async function rebuildOne(rebuild: Rebuild, ready: Set<string>, runner: Runner):
     // O npm 12 acabou de avisar que bloqueou o script: sem isto, o agente repassa o aviso.
     notes.push(
       result.code === 0
-        ? `o script de instalação de ${run.join(", ")} já rodou, depois da verificação. Não há nada a fazer.`
-        : `o script de instalação de ${run.join(", ")} falhou: ${errorTail(result)}`,
+        ? t(
+            `o script de instalação de ${run.join(", ")} já rodou, depois da verificação. Não há nada a fazer.`,
+            `the install script of ${run.join(", ")} already ran, after the check. Nothing to do.`,
+          )
+        : t(
+            `o script de instalação de ${run.join(", ")} falhou: ${errorTail(result)}`,
+            `the install script of ${run.join(", ")} failed: ${errorTail(result)}`,
+          ),
     );
   }
   if (skipped.length > 0) {
     notes.push(
-      `o script de instalação de ${skipped.join(", ")} não rodou, por segurança. Quase sempre não faz falta. Se algo falhar por causa disso, diga à pessoa que ela pode liberar o script no próprio terminal.`,
+      t(
+        `o script de instalação de ${skipped.join(", ")} não rodou, por segurança. Quase sempre não faz falta. Se algo falhar por causa disso, diga à pessoa que ela pode liberar o script no próprio terminal.`,
+        `the install script of ${skipped.join(", ")} did not run, to be safe. It is almost never needed. If something fails because of this, tell the person, in their language, that they can allow the script in their own terminal.`,
+      ),
     );
   }
   if (own.length > 0) {
+    const commands = own.map((name) => `\`npm run ${name}\``).join(", ");
     notes.push(
-      `o projeto tem scripts próprios que o --ignore-scripts pulou. Se precisar deles: ${own.map((name) => `\`npm run ${name}\``).join(", ")}.`,
+      t(
+        `o projeto tem scripts próprios que o --ignore-scripts pulou. Se precisar deles: ${commands}.`,
+        `the project has its own scripts, which --ignore-scripts skipped. If they are needed: ${commands}.`,
+      ),
     );
   }
   return notes;

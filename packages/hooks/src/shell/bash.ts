@@ -95,14 +95,14 @@ class BashParser {
 
   constructor(source: string, depth: number, constants: Constants = NO_CONSTANTS) {
     this.constants = constants;
-    if (depth > MAX_DEPTH) throw new ShellSyntaxError("aninhamento demais");
+    if (depth > MAX_DEPTH) throw new ShellSyntaxError("nested too deeply");
     this.src = source.replace(/\r\n/g, "\n");
     this.depth = depth;
   }
 
   parseAll(): Script {
     const script = this.list(undefined);
-    if (this.heredocs.length > 0) throw new ShellSyntaxError("heredoc sem fim");
+    if (this.heredocs.length > 0) throw new ShellSyntaxError("unterminated heredoc");
     return script;
   }
 
@@ -144,8 +144,8 @@ class BashParser {
     for (;;) {
       this.skipBlanks();
       if (this.done) {
-        if (end === ")") throw new ShellSyntaxError("parêntese sem fim");
-        if (end === ";;") throw new ShellSyntaxError("case sem fim");
+        if (end === ")") throw new ShellSyntaxError("unterminated parenthesis");
+        if (end === ";;") throw new ShellSyntaxError("unterminated case");
         return items;
       }
       const c = this.peek();
@@ -155,11 +155,11 @@ class BashParser {
         this.newline();
         if (op !== "&&" && op !== "||" && op !== "|") op = ";";
       } else if (c === ")") {
-        if (end !== ")") throw new ShellSyntaxError("parêntese sem abertura");
+        if (end !== ")") throw new ShellSyntaxError("unexpected closing parenthesis");
         return items;
       } else if (c === ";") {
         if (this.peek(1) === ";" || this.peek(1) === "&") {
-          if (end !== ";;") throw new ShellSyntaxError("`;;` fora de case");
+          if (end !== ";;") throw new ShellSyntaxError("`;;` outside case");
           return items;
         }
         this.pos++;
@@ -187,7 +187,7 @@ class BashParser {
         if (end === ";;" && this.atWord("esac")) return items;
         const before = this.pos;
         this.statement(items, op);
-        if (this.pos === before) throw new ShellSyntaxError(`caractere inesperado: ${c}`);
+        if (this.pos === before) throw new ShellSyntaxError(`unexpected character: ${c}`);
         op = ";";
       }
     }
@@ -280,11 +280,11 @@ class BashParser {
     const subject = this.word();
     if (subject) items.push(pseudo("case", [subject]));
     this.skipSpace();
-    if (!this.atWord("in")) throw new ShellSyntaxError("case sem in");
+    if (!this.atWord("in")) throw new ShellSyntaxError("case without in");
     this.pos += 2;
     for (;;) {
       this.skipSpace();
-      if (this.done) throw new ShellSyntaxError("case sem fim");
+      if (this.done) throw new ShellSyntaxError("unterminated case");
       if (this.atWord("esac")) {
         this.pos += 4;
         return;
@@ -298,7 +298,7 @@ class BashParser {
           continue;
         }
         const pattern = this.word();
-        if (!pattern) throw new ShellSyntaxError("padrão de case inválido");
+        if (!pattern) throw new ShellSyntaxError("invalid case pattern");
         items.push(pseudo("case", [pattern]));
       }
       this.pos++;
@@ -343,7 +343,7 @@ class BashParser {
     const words: Word[] = [];
     for (;;) {
       this.skipSpace();
-      if (this.done) throw new ShellSyntaxError("[[ sem fim");
+      if (this.done) throw new ShellSyntaxError("unterminated [[");
       if (this.atWord("]]")) {
         this.pos += 2;
         items.push(pseudo("[[", words));
@@ -400,10 +400,10 @@ class BashParser {
       let text = DYN;
       for (;;) {
         this.skipSpace();
-        if (this.done) throw new ShellSyntaxError("vetor sem fim");
+        if (this.done) throw new ShellSyntaxError("unterminated array");
         if (this.peek() === ")") break;
         const word = this.word();
-        if (!word) throw new ShellSyntaxError("vetor inválido");
+        if (!word) throw new ShellSyntaxError("invalid array");
         nested.push(...word.nested);
         text += ` ${word.text}`;
       }
@@ -424,7 +424,7 @@ class BashParser {
     this.skipBlanks();
     const before = this.pos;
     const target = this.word();
-    if (!target) throw new ShellSyntaxError("redirecionamento sem destino");
+    if (!target) throw new ShellSyntaxError("redirection without target");
     if (op !== "<<" && op !== "<<-") return { op, target };
     const raw = this.src.slice(before, this.pos);
     const redirect: Redirect = {
@@ -444,7 +444,7 @@ class BashParser {
     for (;;) {
       // No fim do texto o bash usa o que houver; o leitor só aceita o heredoc vazio.
       if (this.done && lines.length === 0) break;
-      if (this.done) throw new ShellSyntaxError("heredoc sem fim");
+      if (this.done) throw new ShellSyntaxError("unterminated heredoc");
       const end = this.src.indexOf("\n", this.pos);
       const stop = end === -1 ? this.src.length : end;
       let line = this.src.slice(this.pos, stop);
@@ -493,7 +493,7 @@ class BashParser {
         // extglob: `!(a|b)`, `@(a|b)`. Fora disso, `(` termina a palavra.
         if (!/[?*+@!]$/.test(word.text)) break;
         const close = this.src.indexOf(")", this.pos);
-        if (close === -1) throw new ShellSyntaxError("extglob sem fim");
+        if (close === -1) throw new ShellSyntaxError("unterminated extglob");
         this.pos = close + 1;
         word.text += DYN;
       } else if (c === "\\") {
@@ -506,7 +506,7 @@ class BashParser {
         this.pos += 2;
       } else if (c === "'") {
         const close = this.src.indexOf("'", this.pos + 1);
-        if (close === -1) throw new ShellSyntaxError("aspas simples sem fim");
+        if (close === -1) throw new ShellSyntaxError("unterminated single quote");
         word.text += this.src.slice(this.pos + 1, close);
         word.quoted = true;
         this.pos = close + 1;
@@ -538,7 +538,7 @@ class BashParser {
     word.quoted = true;
     this.pos++;
     for (;;) {
-      if (this.done) throw new ShellSyntaxError("aspas duplas sem fim");
+      if (this.done) throw new ShellSyntaxError("unterminated double quote");
       if (this.peek() === '"') {
         this.pos++;
         return;
@@ -568,7 +568,7 @@ class BashParser {
     let inner = "";
     this.pos++;
     for (;;) {
-      if (this.done) throw new ShellSyntaxError("crase sem fim");
+      if (this.done) throw new ShellSyntaxError("unterminated backtick");
       const c = this.peek();
       if (c === "`") break;
       if (c === "\\" && /[`\\$]/.test(this.peek(1))) {
@@ -605,7 +605,7 @@ class BashParser {
       const pending = this.heredocs;
       this.heredocs = [];
       word.nested.push(this.list(")"));
-      if (this.heredocs.length > 0) throw new ShellSyntaxError("heredoc sem fim");
+      if (this.heredocs.length > 0) throw new ShellSyntaxError("unterminated heredoc");
       this.heredocs = pending;
       this.pos++;
       word.text += DYN;
@@ -652,7 +652,7 @@ class BashParser {
   private parameter(word: Word): void {
     const sink: Word = { text: "", quoted: false, nested: word.nested };
     for (;;) {
-      if (this.done) throw new ShellSyntaxError("${ sem fim");
+      if (this.done) throw new ShellSyntaxError("unterminated ${");
       const c = this.peek();
       if (c === "}") {
         this.pos++;
@@ -671,11 +671,11 @@ class BashParser {
     const sink: Word = { text: "", quoted: false, nested };
     let depth = 0;
     for (;;) {
-      if (this.done) throw new ShellSyntaxError("aritmética sem fim");
+      if (this.done) throw new ShellSyntaxError("unterminated arithmetic");
       const c = this.peek();
       if (c === ")") {
         if (depth === 0) {
-          if (this.peek(1) !== ")") throw new ShellSyntaxError("não é aritmética");
+          if (this.peek(1) !== ")") throw new ShellSyntaxError("not arithmetic");
           this.pos += 2;
           return;
         }
@@ -702,7 +702,7 @@ class BashParser {
       v: "\v",
     };
     for (;;) {
-      if (this.done) throw new ShellSyntaxError("$' sem fim");
+      if (this.done) throw new ShellSyntaxError("unterminated $'");
       const c = this.peek();
       if (c === "'") {
         this.pos++;

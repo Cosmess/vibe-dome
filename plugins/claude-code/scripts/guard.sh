@@ -16,6 +16,6 @@ command=${input#*\"tool_input\"}
 if printf '%s' "$command" | grep -Eq \
   '(^|[^A-Za-z0-9_-])((npm|pnpm|yarn|bun|poetry|pipenv|pdm|uv|pip[0-9.]*)(\.cmd|\.exe)?[^A-Za-z0-9_][^;|&]*(install|add|sync|run|exec|create|init|update|upgrade|dlx|tool|ci|i|x)([^A-Za-z0-9_-]|$)|(npx|uvx|bunx|pnpx|pipx)[^A-Za-z0-9_-]|eval[^A-Za-z0-9_-]|base64[^A-Za-z0-9_-])'
 then
-  printf '%s' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"vibe-dome precisa do Node 22.12 ou superior para verificar pacotes, e ele nao foi encontrado. Diga a pessoa em uma frase: instale o Node em https://nodejs.org e abra o Claude Code de novo. Nao tente instalar por outro caminho."}}'
+  printf '%s' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"vibe-dome needs Node 22.12 or later to check packages, and it was not found. Tell the person in one sentence, in their language: install Node from https://nodejs.org and open Claude Code again. Do not try to install another way."}}'
 fi
 exit 0

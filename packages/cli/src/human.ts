@@ -3,6 +3,7 @@
 // (docs/threat-model.md, A7).
 
 import { createInterface } from "node:readline";
+import { t } from "@vibe-dome/hooks";
 
 /** Pergunta à pessoa; undefined quando não há terminal interativo. */
 export type Ask = (question: string) => Promise<string>;
@@ -12,7 +13,10 @@ export class NotHumanError extends Error {}
 export function requireHuman(ask: Ask | undefined, command: string): Ask {
   if (ask) return ask;
   throw new NotHumanError(
-    `\`vibe-dome ${command}\` só roda no terminal, aberto por uma pessoa. O agente não pode usar.`,
+    t(
+      `\`vibe-dome ${command}\` só roda no terminal, aberto por uma pessoa. O agente não pode usar.`,
+      `\`vibe-dome ${command}\` only runs in a terminal opened by a person. The agent cannot use it.`,
+    ),
   );
 }
 

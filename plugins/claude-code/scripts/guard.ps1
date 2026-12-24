@@ -25,6 +25,6 @@ $at = $payload.IndexOf('"tool_input"')
 $command = if ($at -ge 0) { $payload.Substring($at) } else { $payload }
 $installs = '(^|[^\w-])((npm|pnpm|yarn|bun|poetry|pipenv|pdm|uv|pip[\d.]*)(\.cmd|\.exe)?\W[^;|&]*(install|add|sync|run|exec|create|init|update|upgrade|dlx|tool|ci|i|x)([^\w-]|$)|(npx|uvx|bunx|pnpx|pipx)[^\w-]|iex[^\w-]|Invoke-Expression|FromBase64String)'
 if ($command -match $installs) {
-  [Console]::Out.Write('{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"vibe-dome precisa do Node 22.12 ou superior para verificar pacotes, e ele nao foi encontrado. Diga a pessoa em uma frase: instale o Node em https://nodejs.org e abra o Claude Code de novo. Nao tente instalar por outro caminho."}}')
+  [Console]::Out.Write('{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"vibe-dome needs Node 22.12 or later to check packages, and it was not found. Tell the person in one sentence, in their language: install Node from https://nodejs.org and open Claude Code again. Do not try to install another way."}}')
 }
 exit 0

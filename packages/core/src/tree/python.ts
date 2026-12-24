@@ -84,7 +84,7 @@ function sourceOfDownload(info: Obj): PackageSource {
 /** Lê o relatório de instalação do pip (formato 1). */
 export function parsePipReport(report: unknown): TreeNode[] {
   if (!isObj(report) || !Array.isArray(report.install)) {
-    throw new ResolutionError("relatório do pip sem `install`");
+    throw new ResolutionError("pip report without `install`");
   }
   const items: {
     key: string;
@@ -225,7 +225,7 @@ async function pipHasUploadedPriorTo(pip: string[], runner: Runner, cwd: string)
 
 export async function resolvePythonTree(options: PythonTreeOptions): Promise<ResolvedTree> {
   for (const spec of options.specs) {
-    if (!validPythonSpec(spec)) throw new ResolutionError(`pedido inválido: ${spec.name}`);
+    if (!validPythonSpec(spec)) throw new ResolutionError(`invalid request: ${spec.name}`);
   }
   const dir = await mkdtemp(join(tmpdir(), "vibe-dome-py-"));
   try {
@@ -293,7 +293,7 @@ export async function resolvePythonTree(options: PythonTreeOptions): Promise<Res
     try {
       parsed = JSON.parse(await readFile(report, "utf8"));
     } catch (error) {
-      throw new ResolutionError(`relatório do pip: ${(error as Error).message}`);
+      throw new ResolutionError(`pip report: ${(error as Error).message}`);
     }
     // Sem lockfile não há o que comparar: tudo no relatório é avaliado.
     return { nodes: parsePipReport(parsed), previous: new Set() };

@@ -10,6 +10,7 @@ export {
   exceptionsFrom,
   readExceptions,
 } from "./exceptions.ts";
+export { detectLanguage, formatDate, type Language, setLanguage, t } from "./language.ts";
 export { denialMessage, describeFinding, via } from "./messages.ts";
 export { programName, type ReadOptions, readCommand } from "./reader.ts";
 export {

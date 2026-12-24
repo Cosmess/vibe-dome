@@ -77,7 +77,7 @@ function locate(packages: Obj, location: string, dep: string): string | null {
  */
 export function parseNpmLock(lock: unknown, registry = NPM_REGISTRY): TreeNode[] {
   if (!isObj(lock) || !isObj(lock.packages)) {
-    throw new ResolutionError("package-lock sem `packages` (versão 1 não é aceita aqui)");
+    throw new ResolutionError("package-lock without `packages` (version 1 is not supported)");
   }
   const packages = lock.packages;
   const paths = new Map<string, string[]>([["", []]]);
@@ -199,7 +199,7 @@ function manifestFor(project: unknown, specs: TreeSpec[]): Obj {
 
 export async function resolveNpmTree(options: NpmTreeOptions): Promise<ResolvedTree> {
   for (const spec of options.specs) {
-    if (!validNpmSpec(spec)) throw new ResolutionError(`pedido inválido: ${spec.name}`);
+    if (!validNpmSpec(spec)) throw new ResolutionError(`invalid request: ${spec.name}`);
   }
   const registry = options.registry ?? NPM_REGISTRY;
   const dir = await mkdtemp(join(tmpdir(), "vibe-dome-npm-"));

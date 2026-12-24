@@ -30,11 +30,11 @@ function npmSpec(text: string): PackageRequest {
   const at = text.indexOf("@", 1);
   const name = at === -1 ? text : text.slice(0, at);
   const range = at === -1 ? undefined : text.slice(at + 1);
-  if (!NPM_NAME.test(name)) throw new SpecError(`nome de pacote npm inválido: ${text}`);
+  if (!NPM_NAME.test(name)) throw new SpecError(`invalid npm package name: ${text}`);
   if (range?.startsWith("npm:")) {
     // Alias: `x@npm:y@1` instala `y`.
     const target = npmSpec(range.slice(4));
-    if (target.source !== "registry") throw new SpecError(`alias inválido: ${text}`);
+    if (target.source !== "registry") throw new SpecError(`invalid alias: ${text}`);
     return target;
   }
   if (range !== undefined && /^(git\+|git:|github:|https?:|file:)/.test(range)) {
@@ -43,7 +43,7 @@ function npmSpec(text: string): PackageRequest {
       range.startsWith("file:") ? "file" : range.startsWith("http") ? "url" : "git",
     );
   }
-  if (range !== undefined && /[/\\:]/.test(range)) throw new SpecError(`versão inválida: ${text}`);
+  if (range !== undefined && /[/\\:]/.test(range)) throw new SpecError(`invalid version: ${text}`);
   return request(name, "registry", range);
 }
 
@@ -76,11 +76,11 @@ function pypiSpec(text: string): PackageRequest {
   const name = m?.[1];
   const extras = (m?.[2] ?? "").split(",").flatMap((e) => (e.trim() === "" ? [] : [e.trim()]));
   const range = (m?.[3] ?? "").replace(/\s+/g, "");
-  if (!name || !PY_NAME.test(name)) throw new SpecError(`nome de pacote PyPI inválido: ${text}`);
+  if (!name || !PY_NAME.test(name)) throw new SpecError(`invalid PyPI package name: ${text}`);
   if (range !== "" && !/^(?:(?:===|==|!=|~=|<=|>=|<|>)[\w.*+!-]+,?)+$/.test(range)) {
-    throw new SpecError(`especificador de versão inválido: ${text}`);
+    throw new SpecError(`invalid version specifier: ${text}`);
   }
-  if (extras.some((e) => !PY_NAME.test(e))) throw new SpecError(`extra inválido: ${text}`);
+  if (extras.some((e) => !PY_NAME.test(e))) throw new SpecError(`invalid extra: ${text}`);
   const out = request(name, "registry", range.replace(/,$/, ""));
   if (extras.length > 0) out.extras = extras;
   return out;
@@ -88,7 +88,7 @@ function pypiSpec(text: string): PackageRequest {
 
 export function parseSpec(ecosystem: Ecosystem, text: string): PackageRequest {
   const trimmed = text.trim();
-  if (trimmed === "") throw new SpecError("pedido vazio");
-  if (/[\r\n]/.test(trimmed)) throw new SpecError("pedido com quebra de linha");
+  if (trimmed === "") throw new SpecError("empty request");
+  if (/[\r\n]/.test(trimmed)) throw new SpecError("request with a line break");
   return ecosystem === "npm" ? npmSpec(trimmed) : pypiSpec(trimmed);
 }

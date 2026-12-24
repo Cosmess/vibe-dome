@@ -38,6 +38,7 @@ function run(tool: string, input: object, path?: string, event = "PreToolUse"): 
     CLAUDE_ENV_FILE: join(home, "env"),
     HOME: home,
     USERPROFILE: home,
+    LC_ALL: "pt_BR.UTF-8",
     ...(path === undefined ? {} : { PATH: path, Path: path }),
   };
   const [command, args] = hook.args
@@ -71,6 +72,7 @@ for (const tool of shells) {
     "ainda não verifica instalações",
   );
 }
+// O idioma vem do ambiente: fixado aqui para os textos esperados valerem em qualquer máquina.
 const session = JSON.parse(run("", {}, undefined, "SessionStart"));
 const vars = readFileSync(join(home, "env"), "utf8");
 const started = session.systemMessage.includes("ativo") && vars.includes("PIP_ONLY_BINARY");
@@ -96,14 +98,14 @@ if (withoutNode !== "") {
     for (const tool of shells) {
       const command = "npm install axios";
       expect(`${tool} sem Node: ls passa`, run(tool, { command: "ls" }, path), null);
-      expect(`${tool} sem Node: instalação`, run(tool, { command }, path), "instale o Node");
+      expect(`${tool} sem Node: instalação`, run(tool, { command }, path), "install Node");
     }
   }
 }
 
 /** A CLI pelo atalho que o Claude Code põe no PATH do agente. */
 function cli(args: string[]) {
-  const env = { ...process.env, HOME: home, USERPROFILE: home };
+  const env = { ...process.env, HOME: home, USERPROFILE: home, LC_ALL: "pt_BR.UTF-8" };
   return spawnSync("sh", [join(root, "bin", "vibe-dome"), ...args], { encoding: "utf8", env });
 }
 const check = cli(["check", "npm", "@vibe-dome/canary"]);

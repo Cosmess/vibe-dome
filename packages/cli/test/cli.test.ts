@@ -121,7 +121,7 @@ describe("vibe-dome check", () => {
     [["check"], "informe o ecossistema"],
     [["check", "npm"], "pelo menos um pacote"],
     [["check", "cargo", "x"], "informe o ecossistema"],
-    [["check", "npm", "Nome Inválido"], "inválido"],
+    [["check", "npm", "Nome Inválido"], "não entendi o pacote"],
     [["voar"], "comando desconhecido"],
     [["check", "npm", "x", "--nada"], "opção desconhecida"],
   ])("erro de uso %j sai com 2", async (argv, message) => {

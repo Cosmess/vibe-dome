@@ -84,7 +84,10 @@ export function treeSpec(p: PackageRequest): TreeSpec {
 async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   let timer: NodeJS.Timeout | undefined;
   const deadline = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new ResolutionError(`resolução passou de ${ms} ms`)), ms);
+    timer = setTimeout(
+      () => reject(new ResolutionError(`resolution timed out after ${ms} ms`)),
+      ms,
+    );
   });
   try {
     return await Promise.race([promise, deadline]);

@@ -3,6 +3,7 @@
 
 import { join } from "node:path";
 import { NPM_REGISTRY } from "@vibe-dome/core";
+import { t } from "../language.ts";
 import { Denied } from "../types.ts";
 import { readText } from "./files.ts";
 import { readToml, uvIndexes } from "./python.ts";
@@ -14,6 +15,8 @@ export interface RegistryContext {
 }
 
 const denied = (detail: string) => new Denied("PRIVATE_REGISTRY", "private_registry", detail);
+const deniedIn = (name: string, file: string) =>
+  denied(t(`${name} em ${file}`, `${name} in ${file}`));
 const slash = (url: string) =>
   `${url
     .trim()
@@ -39,7 +42,7 @@ export function checkNpmRegistry(
     if (isNpm(url)) return;
     const scope = /^(@[^:]+):registry$/.exec(name)?.[1];
     if (name === "registry" || (scope !== undefined && scopes.has(scope.toLowerCase()))) {
-      throw denied(`${name} em ${from}`);
+      throw deniedIn(name, from);
     }
   };
   for (const [key, value] of Object.entries(env)) {
@@ -84,7 +87,7 @@ export function checkPipIndex(cwd: string | null, ctx: RegistryContext): void {
       const m = PIP_KEYS.exec(line);
       if (!m?.[1]) continue;
       if (/^index/i.test(m[1]) && isPypi(m[2] ?? "")) continue;
-      throw denied(`${m[1]} em ${path}`);
+      throw deniedIn(m[1], path);
     }
   }
 }
@@ -105,7 +108,7 @@ export function checkUvIndex(dir: string | null, ctx: RegistryContext): void {
     dir && join(dir, "uv.toml"),
   ];
   const report = (path: string, keys: string[]) => {
-    if (keys.length > 0) throw denied(`${keys[0]} em ${path}`);
+    if (keys.length > 0) throw deniedIn(String(keys[0]), path);
   };
   for (const path of files) {
     const doc = path ? readToml(path) : undefined;
