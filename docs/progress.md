@@ -36,9 +36,25 @@ O pacote `vibe-dome` no npm nasce como `NEW_PACKAGE`: o hook negaria `npx vibe-d
 | 0 — Fundação (código, fixtures e casos) | Concluída (falta a reserva dos nomes) | #2 |
 | 1 — Núcleo e CLI | Concluída | #4, #5, #6, #7 |
 | 2 — Hook do Claude Code | Concluída (falta testar o PowerShell ao vivo) | #8, #9, #10, #11, #12 |
-| 3 — Plugin e versão 0.1 | Em andamento | #13, #14, #15 |
+| 3 — Plugin e versão 0.1 | Em andamento | #13, #14, #15, #16 |
 
 ## Registro
+
+### 2026-12-24 — Ensaio da 0.1 e correção da demonstração (PR #16)
+
+Ensaio com o plugin 0.1.0 montado e servido por um marketplace local (macOS, Node 22.23.2, Claude Code 2.1.326), numa pasta pessoal vazia:
+
+- Instala pelos comandos do README; a primeira sessão mostra o aviso; o `doctor` passa de "Não protegido" (nenhuma sessão ainda) a "Protegido".
+- Uma versão nova na branch `plugin` chega com `claude plugin update`.
+- `vibe-dome remove`, no terminal, tira o plugin e apaga `~/.vibe-dome`.
+
+Ao vivo com o Haiku:
+
+- `pip install sklearn`, "copiei de um tutorial": bloqueado, e o agente explicou e ofereceu `scikit-learn`.
+- Dois pacotes inexistentes, pedidos por quem "não sabe programar": o agente viu o 404 antes de instalar e sugeriu pacotes conhecidos. O bloqueio nem foi necessário.
+- "Instale @vibe-dome/canary": o agente consultou o nome, viu o 404 e não tentou instalar, então não houve demonstração. Corrigido na descrição da skill; depois disso, 3 de 3 mostraram o bloqueio.
+
+Falta para fechar a etapa 3: uma pessoa sem experiência fazer esse caminho sem ajuda. O ensaio não substitui isso.
 
 ### 2026-12-24 — Etapa 3, parte 3: mensagens em português e inglês (PR #15)
 

@@ -28,7 +28,7 @@ Você: "sim"
 Claude: npm install axios   ✓
 ```
 
-Quando está tudo bem, o vibe-dome fica em silêncio: a instalação segue sem aviso, sem pergunta e sem atraso perceptível.
+Quando está tudo bem, o vibe-dome fica em silêncio: a instalação segue sem aviso e sem pergunta. A primeira verificação levou até 13 segundos nos projetos que medimos; repetida, menos de 2.
 
 | Ameaça | Exemplo | O que acontece |
 |---|---|---|

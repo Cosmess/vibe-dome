@@ -28,7 +28,7 @@ You: "yes"
 Claude: npm install axios   ✓
 ```
 
-When everything is fine, vibe-dome stays silent: the install proceeds with no warning, no question and no noticeable delay.
+When everything is fine, vibe-dome stays silent: the install proceeds with no warning and no question. The first check took up to 13 seconds in the projects we measured; repeated, under 2.
 
 | Threat | Example | What happens |
 |---|---|---|
