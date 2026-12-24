@@ -6,11 +6,18 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 
 > Atualize esta seção ao final de cada entrega. Um agente novo deve começar por ela.
 
-**Última atualização:** 2026-12-23
+**Última atualização:** 2026-12-24
 
-**Onde paramos:** etapa 1 concluída (PRs #4 a #7). O critério "`check` acerta todos os casos, com e sem rede" foi cumprido: `pnpm benchmark` dá 40 de 40 (20 casos de pacote, nos dois modos). A CLI `check` e `scan` funciona a partir do código-fonte, conferida contra os registries reais (registro da PR #7).
+**Onde paramos:** etapa 2 em andamento. Prontos os ADRs 0016 (Node da máquina), 0017 (leitor próprio) e 0018 (registry privado negado), decididos pelo humano, e o leitor de comandos em `packages/hooks` (`readCommand`).
 
-**Próximo passo:** etapa 2, hook do Claude Code (ROADMAP). Começar pelo ADR do runtime do hook (Node exigido ou executável único) e do leitor de shell, ainda em aberto na SPEC ("Questões em aberto"). Os 12 casos de comando do benchmark (`kind: command`) são o critério do leitor. O plano de scripts do `check` (`scripts.run`) já diz em quais pacotes o hook roda `npm rebuild` (ADR-0013).
+**Próximo passo:** adaptador do Claude Code (`PreToolUse`), em três pontos:
+1. Filtro barato antes do Node. Sem ele, com `onFailure: "block"`, uma máquina sem Node teria todo comando de shell negado, e não só as instalações (ADR-0016).
+2. Ligar `InstallRequest` ao `check` do core: projeto, `requirements`, pastas locais, scripts PEP 723, `npx` com binário já instalado no projeto e `uv run` implícito. Decidir o prazo: a SPEC pede 8 s por decisão, e a resolução da árvore pode levar até 60 s (`treeTimeoutMs`).
+3. Mensagem por `DenialReason`, que ensina o agente a reescrever o comando, e detecção de registry privado (ADR-0018).
+
+Depois: autoproteção nas ferramentas de edição e na escrita de arquivos pelo shell, `SessionStart` (`CLAUDE_ENV_FILE`, que não vale para a ferramenta PowerShell), `allow`, `doctor`, `remove`.
+
+**Critério de uso:** o humano reforçou em 24/12/2026 que tem de ser fácil para vibecoders. Bloqueio que o agente resolve sozinho não chega à pessoa, e o dia a dia passa em silêncio.
 
 **Pendências do humano:** reservar `vibe-dome` e a organização `@vibe-dome` no npm (com `@vibe-dome/canary`) e `vibe-dome` no PyPI. Em 23/12/2026 os três nomes estavam livres (`npm view` e `pypi.org/pypi/vibe-dome/json` devolveram 404).
 
@@ -18,7 +25,7 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 - Node 22.23.2 e pnpm 12.30.1 locais; o CI fixa a versão do pnpm pelo campo `packageManager`.
 - O `minimumReleaseAge` do `pnpm-workspace.yaml` recusa versões com menos de 3 dias: ao atualizar uma dependência, escolha uma versão mais antiga que isso.
 - O Biome 2.6 formata Markdown; por isso o `biome.json` exclui `**/*.md`.
-- Hooks instalados no Claude Code de outros projetos (o `finops-guard`) bloqueiam comandos Bash cujo texto mencione `.env`; escreva esses arquivos pela ferramenta de edição.
+- Hooks instalados no Claude Code de outros projetos (o `finops-guard`) bloqueiam comandos Bash cujo texto mencione `.env`; escreva esses arquivos pela ferramenta de edição. O mesmo vale para testes do leitor com `base64 -d | sh`, `env` e `set`.
 - `gh` autenticado como `Cosmess` (HTTPS).
 - Mergear PRs empilhadas: com `gh pr merge --delete-branch` na PR de baixo, o GitHub fecha a de cima. Mude a base da de cima para `main` antes (`gh pr edit N --base main`).
 - Não encadear `gh pr merge` depois de `gh pr checks --watch` sem conferir o resultado.
@@ -30,10 +37,23 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 | Fundação da documentação | Concluída | #1 |
 | 0 — Fundação (código, fixtures e casos) | Concluída (falta a reserva dos nomes) | #2 |
 | 1 — Núcleo e CLI | Concluída | #4, #5, #6, #7 |
-| 2 — Hook do Claude Code | Pendente | — |
+| 2 — Hook do Claude Code | Em andamento | #8 |
 | 3 — Plugin e versão 0.1 | Pendente | — |
 
 ## Registro
+
+### 2026-12-24 — Etapa 2, parte 1: leitor de comandos (PR #8)
+
+Entregue:
+
+- `packages/hooks`: leitores de bash, PowerShell e `cmd /c` que produzem a mesma árvore, e a leitura de npm, npx, pip, uv e uvx. Sem dependência de terceiros.
+- Negações com código e motivo (`DenialReason`), para a mensagem ensinar o agente a reescrever o comando.
+- Os 12 casos de comando do benchmark: 9 conferidos por inteiro no leitor; nos 3 que dependem do core, o teste confere que o pedido certo chega a ele. O veredito de ponta a ponta entra com o adaptador.
+
+Evidência:
+
+- `pnpm lint` sem erros, `pnpm typecheck` sem erros, `pnpm test` com 640 testes passando em 22 arquivos, `pnpm benchmark` com 40 de 40.
+- Medição local com 6.960 comandos Bash reais de agentes desta máquina: 20 negados, 175 com instalação, 6.765 em silêncio, 1,4 ms no pior caso. Os comandos não foram gravados no repositório. A primeira rodada tinha 89 negados: a maioria era Python que só editava texto com "npm install", corrigido e coberto por teste.
 
 ### 2026-12-23 — Etapa 1, parte 4: CLI e benchmark; etapa 1 concluída (PR #7)
 

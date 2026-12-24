@@ -39,12 +39,12 @@ Visão de alto nível do vibe-dome no MVP. Os detalhes de cada regra e do contra
 | `agent/` | Fonte única das instruções do agente e o build do formato do Claude Code | — |
 | `benchmark/` | Casos, fixtures gravadas e, depois, o script de medição | `core` (a partir da etapa 1) |
 
-Regra de dependência: `core` não importa nada de `cli`, `hooks` ou do terminal, e não sabe qual agente o chamou. O teste `packages/core/test/architecture.test.ts` garante isso: o core só importa `node:` e arquivos do próprio `src`.
+Regra de dependência: `core` não importa nada de `cli`, `hooks` ou do terminal, e não sabe qual agente o chamou. O teste `packages/core/test/architecture.test.ts` garante isso: o core só importa `node:` e arquivos do próprio `src`. O `hooks` só importa `node:`, o `core` e arquivos do próprio `src` (`packages/hooks/test/architecture.test.ts`).
 
 ## Decisão
 
 1. O hook recebe o comando que o agente quer rodar.
-2. O leitor transforma o texto em zero ou mais `PackageRequest`. Texto que só menciona instalação (`echo`, `grep`, mensagem de commit) não gera pedido. Comando de instalação ambíguo gera negação (falha fechada). Gerenciador não coberto (`pnpm`, `yarn`, `bun`, `poetry`) gera negação com mensagem própria.
+2. O leitor ([ADR-0017](adr/0017-leitor-de-shell-proprio.md)) transforma o texto numa árvore de comandos e, dela, em zero ou mais instalações (`InstallRequest`): pacotes, arquivos de requisitos, projeto e a pasta em que rodam. Texto que só menciona instalação (`echo`, `grep`, mensagem de commit) não gera pedido. Comando de instalação ambíguo gera negação (falha fechada). Gerenciador não coberto (`pnpm`, `yarn`, `bun`, `poetry`) gera negação com mensagem própria.
 3. A autoproteção roda antes: tentar `vibe-dome allow`, trocar registry, religar scripts ou editar a configuração do vibe-dome é negado sem consultar o core.
 4. O core resolve a árvore (npm: `npm install --package-lock-only --ignore-scripts` em pasta temporária; Python: `pip install --dry-run --report` ou `uv pip compile`, só wheels), compara com o lockfile existente e analisa só o que mudou.
 5. Cada regra devolve zero ou mais `Finding`. Qualquer `Finding` bloqueante resulta em `deny`. O core devolve códigos e evidências; o texto é montado fora dele.
