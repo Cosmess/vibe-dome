@@ -57,7 +57,7 @@ export function readNpm(args: readonly string[], ctx: ManagerContext): ManagerRe
       return install(parseArgs(all, NPM_FLAGS), command, ctx);
     case "audit": {
       const parsed = parseArgs(all, NPM_FLAGS);
-      return parsed.positionals[0] === "fix" ? project(parsed, ctx) : nothing();
+      return parsed.positionals[0] === "fix" ? project(parsed, ctx, true) : nothing();
     }
     case "exec":
       return exec([...before, ...after], NPM_FLAGS, ctx);
@@ -67,6 +67,12 @@ export function readNpm(args: readonly string[], ctx: ManagerContext): ManagerRe
       return config(after);
     case "set":
       return config(["set", ...after]);
+    case "pkg":
+      // `allowScripts` no package.json é a lista de scripts liberados do npm 11 e 12.
+      if (all.some((a) => /^allowScripts\b/.test(a))) {
+        throw new Denied("SELF_PROTECTION", "protection", "allowScripts");
+      }
+      return nothing();
     case "approve-scripts":
       throw new Denied("SELF_PROTECTION", "protection", `npm ${subcommand}`);
     case "install-scripts":
@@ -84,7 +90,9 @@ export function readNpm(args: readonly string[], ctx: ManagerContext): ManagerRe
       return dash === -1 ? nothing() : { ...nothing(), run: after.slice(dash + 1) };
     }
     default:
-      return PROJECT_COMMANDS.has(command) ? project(parseArgs(all, NPM_FLAGS), ctx) : nothing();
+      return PROJECT_COMMANDS.has(command)
+        ? project(parseArgs(all, NPM_FLAGS), ctx, command === "update")
+        : nothing();
   }
 }
 
@@ -127,6 +135,7 @@ function base(parsed: ParsedArgs, ctx: ManagerContext): InstallRequest {
   if (prefix !== undefined && isDynamic(prefix)) throw unreadable("dynamic", prefix);
   const out = emptyInstall("npm", prefix === undefined ? ctx.cwd : ctx.resolveDir(ctx.cwd, prefix));
   out.scriptsEnabled = scriptsOn(parsed);
+  out.scriptsOff = flagOn(parsed, "ignore-scripts") === true;
   out.global = flagOn(parsed, "global") === true || values(parsed, "location").at(-1) === "global";
   return out;
 }
@@ -149,12 +158,13 @@ function install(parsed: ParsedArgs, command: string, ctx: ManagerContext): Mana
   return installing(out);
 }
 
-function project(parsed: ParsedArgs, ctx: ManagerContext): ManagerReading {
+function project(parsed: ParsedArgs, ctx: ManagerContext, upgrade: boolean): ManagerReading {
   if (asksHelp(parsed)) return nothing();
   const out = base(parsed, ctx);
   // Global sem nome de pacote só mexe no que já está instalado.
   if (out.global) return nothing();
   out.project = true;
+  out.upgrade = upgrade;
   requireKnownPaths(out);
   return installing(out);
 }

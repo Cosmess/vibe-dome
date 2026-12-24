@@ -15,7 +15,7 @@ interface Hook {
   args?: string[];
 }
 const config = JSON.parse(readFileSync(join(root, "hooks", "hooks.json"), "utf8")) as {
-  hooks: { PreToolUse: { matcher: string; hooks: Hook[] }[] };
+  hooks: Record<string, { matcher?: string; hooks: Hook[] }[]>;
 };
 
 const home = mkdtempSync(join(tmpdir(), "vibe-dome-smoke-"));
@@ -25,14 +25,17 @@ const withoutNode = (process.env.PATH ?? "")
   .filter((dir) => (windows ? /\\(?:System32|usr\\bin|WindowsPowerShell)/i : /^\/bin$/).test(dir))
   .join(delimiter);
 
-function run(tool: string, input: object, path?: string): string {
-  const entry = config.hooks.PreToolUse.find((h) => new RegExp(`^(?:${h.matcher})$`).test(tool));
+function run(tool: string, input: object, path?: string, event = "PreToolUse"): string {
+  const entry = config.hooks[event]?.find((h) =>
+    new RegExp(`^(?:${h.matcher ?? ".*"})$`).test(tool),
+  );
   const hook = entry?.hooks[0];
   if (!hook) throw new Error(`nenhum hook para ${tool}`);
   const fill = (text: string) => text.replaceAll("$" + "{CLAUDE_PLUGIN_ROOT}", root);
   const env = {
     ...process.env,
     CLAUDE_PLUGIN_ROOT: root,
+    CLAUDE_ENV_FILE: join(home, "env"),
     HOME: home,
     USERPROFILE: home,
     ...(path === undefined ? {} : { PATH: path, Path: path }),
@@ -66,6 +69,18 @@ for (const tool of shells) {
     `${tool}: pnpm é negado, com acentos`,
     run(tool, { command: 'echo "ação"; pnpm add axios' }),
     "ainda não verifica instalações",
+  );
+}
+const session = JSON.parse(run("", {}, undefined, "SessionStart"));
+const vars = readFileSync(join(home, "env"), "utf8");
+const started = session.systemMessage.includes("ativo") && vars.includes("PIP_ONLY_BINARY");
+if (!started) failures++;
+console.log(`${started ? "ok   " : "FALHA"} SessionStart: aviso e variáveis`);
+for (const tool of shells) {
+  expect(
+    `${tool}: depois do comando`,
+    run(tool, { command: "ls" }, undefined, "PostToolUse"),
+    null,
   );
 }
 const own = join(home, ".vibe-dome", "x.json");

@@ -24,6 +24,8 @@ export type DenialReason =
   | "protection" // desliga ou muda uma proteção da sessão
   // UNSUPPORTED_MANAGER
   | "manager"
+  // INSTALL_SCRIPT
+  | "needs_ignore_scripts" // npm 10 e 11 rodariam um script fora da allowlist
   // PRIVATE_REGISTRY
   | "private_registry"
   // UNPARSEABLE
@@ -65,6 +67,10 @@ export interface InstallRequest {
   localProjects: string[];
   /** Scripts Python que podem declarar dependências no próprio arquivo (PEP 723). */
   scriptFiles: string[];
+  /** `npm update`, `uv sync -U`: o lockfile não segura as versões. */
+  upgrade: boolean;
+  /** O comando já desliga os scripts: `npm install --ignore-scripts`. */
+  scriptsOff: boolean;
   /** O comando religa scripts de instalação ou aceita pacote sem wheel. */
   scriptsEnabled: boolean;
   global: boolean;
