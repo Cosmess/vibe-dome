@@ -156,6 +156,8 @@ export interface NpmTreeOptions {
   runner: Runner;
   timeoutMs: number;
   registry?: string;
+  /** `npm update`: as versões do lockfile não seguram a resolução. */
+  upgrade?: boolean;
 }
 
 export interface ResolvedTree {
@@ -211,7 +213,9 @@ export async function resolveNpmTree(options: NpmTreeOptions): Promise<ResolvedT
       if (existsSync(lockPath)) {
         const lock = await readJson(lockPath);
         previous = npmLockKeys(lock);
-        await writeFile(join(dir, "package-lock.json"), JSON.stringify(lock));
+        if (!options.upgrade) {
+          await writeFile(join(dir, "package-lock.json"), JSON.stringify(lock));
+        }
       }
     }
     await writeFile(join(dir, "package.json"), JSON.stringify(manifestFor(project, options.specs)));

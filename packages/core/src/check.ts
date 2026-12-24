@@ -20,6 +20,8 @@ export interface CheckOptions {
   /** O comando religa scripts de instalação. */
   scriptsEnabled?: boolean;
   scriptsAllowlist?: ReadonlySet<string>;
+  /** Dependência indireta recente não nega (uv, sem corte de data: ADR-0020). */
+  allowFreshDependencies?: boolean;
 }
 
 export interface CheckResult extends Verdict {
@@ -61,6 +63,7 @@ export async function check(engine: Engine, options: CheckOptions): Promise<Chec
   }
   const result = await checkTree(engine, tree, {
     scriptsEnabled,
+    allowFreshDependencies: options.allowFreshDependencies ?? false,
     ...(options.scriptsAllowlist ? { scriptsAllowlist: options.scriptsAllowlist } : {}),
   });
   return {
@@ -94,7 +97,10 @@ async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 export async function checkTree(
   engine: Engine,
   tree: ResolvedTree,
-  options: { scriptsEnabled?: boolean; scriptsAllowlist?: ReadonlySet<string> } = {},
+  options: Pick<
+    CheckOptions,
+    "scriptsEnabled" | "scriptsAllowlist" | "allowFreshDependencies"
+  > = {},
 ): Promise<CheckResult> {
   const nodes = newNodes(tree.nodes, tree.previous);
   const registry = nodes.filter((n) => n.source === "registry");
@@ -111,14 +117,23 @@ export async function checkTree(
   }
   const results: Verdict[] = new Array(registry.length);
   await mapLimit(registry, CONCURRENCY, async (node, index) => {
-    results[index] = await engine.evaluate(
+    const verdict = await engine.evaluate(
       { ecosystem: node.ecosystem, name: node.name, range: exactRange(node), source: "registry" },
       { path: node.path, scriptsEnabled: options.scriptsEnabled ?? false },
     );
+    results[index] =
+      options.allowFreshDependencies && node.path.length > 1 ? withoutFresh(verdict) : verdict;
   });
   verdicts.push(...results);
   const plan = scriptsPlan(nodes, options.scriptsAllowlist ?? defaultScriptsAllowlist());
   return { ...combine(verdicts), checked: nodes.length, scripts: plan };
+}
+
+function withoutFresh(verdict: Verdict): Verdict {
+  const findings = verdict.findings.filter((f) => f.code !== "FRESH_VERSION");
+  if (findings.length === verdict.findings.length) return verdict;
+  if (findings.length > 0) return { ...verdict, findings };
+  return { decision: "allow", findings, offline: verdict.offline };
 }
 
 /** Versão exata na sintaxe do ecossistema: `1.2.3` no npm, `==1.2.3` no PyPI. */

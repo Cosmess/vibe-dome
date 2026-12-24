@@ -204,7 +204,8 @@ export interface PythonTreeOptions {
   pip?: string[];
   /** Pasta do projeto: o uv.lock dela entra no incremental do uv. */
   projectDir?: string;
-  before: Date;
+  /** Corte de data; ausente, resolve o que o gerenciador instalaria hoje. */
+  before?: Date;
   runner: Runner;
   timeoutMs: number;
 }
@@ -230,7 +231,7 @@ export async function resolvePythonTree(options: PythonTreeOptions): Promise<Res
   try {
     const requirements = join(dir, "requirements.in");
     await writeFile(requirements, requirementsFor(options.specs));
-    const before = options.before.toISOString().replace(/\.\d{3}Z$/, "Z");
+    const before = options.before?.toISOString().replace(/\.\d{3}Z$/, "Z");
 
     if (options.tool === "uv") {
       let previous = new Set<string>();
@@ -244,8 +245,7 @@ export async function resolvePythonTree(options: PythonTreeOptions): Promise<Res
           requirements,
           "--only-binary",
           ":all:",
-          "--exclude-newer",
-          before,
+          ...(before ? ["--exclude-newer", before] : []),
           "--default-index",
           PYPI_INDEX,
           "--no-config",
@@ -284,7 +284,7 @@ export async function resolvePythonTree(options: PythonTreeOptions): Promise<Res
       "-r",
       requirements,
     ];
-    if (await pipHasUploadedPriorTo(pip, options.runner, dir)) {
+    if (before && (await pipHasUploadedPriorTo(pip, options.runner, dir))) {
       args.push("--uploaded-prior-to", before);
     }
     const result = await options.runner(command, args, { cwd: dir, timeoutMs: options.timeoutMs });
