@@ -5,6 +5,15 @@
 // instalação que o leitor não entende com certeza é negada (ADR-0017).
 
 import { posix, win32 } from "node:path";
+import {
+  disablesHooks,
+  type Effect,
+  effectOf,
+  isClaudeSettings,
+  isOwnPath,
+  isReadOnly,
+  writesFile,
+} from "./files.ts";
 import type { ManagerContext, ManagerReading } from "./managers/common.ts";
 import { readNpm, readNpx } from "./managers/npm.ts";
 import { readPip } from "./managers/pip.ts";
@@ -40,6 +49,8 @@ export interface ReadOptions {
   cwd: string;
   home: string;
   platform?: NodeJS.Platform;
+  /** Pasta do plugin instalado, para a autoproteção. */
+  pluginRoot?: string;
 }
 
 const MAX_NESTING = 12;
@@ -148,6 +159,8 @@ class Reader {
   private nesting = 0;
   /** Uma variável guarda um comando de instalação ou o nome de um gerenciador. */
   private storedCommand = false;
+  /** Efeitos dos comandos já lidos sobre o que as próximas instalações leem. */
+  private effect: Effect = {};
 
   constructor(options: ReadOptions) {
     this.options = options;
@@ -254,7 +267,51 @@ class Reader {
     const words = command.words.map((w) => this.expand(w.text, scope));
     const body = heredoc(command);
     const stdin = body === undefined ? input : { stdin: body, piped: true, decoded: false };
+    const targets = command.redirects
+      .filter((r) => /^(?:&?>|<>)/.test(r.op))
+      .map((r) => this.expand(r.target.text, scope));
+    const program = programName(words[0] ?? "");
+    this.protectFiles(program, words.slice(1), targets, scope, stdin.stdin);
     this.run(words, scope, stdin, command.words);
+    this.effect = {
+      ...effectOf(program, words.slice(1), targets, stdin.stdin),
+      ...this.effect,
+    };
+  }
+
+  /** Escrita nos arquivos do vibe-dome ou na configuração que o liga. */
+  private protectFiles(
+    program: string,
+    args: readonly string[],
+    targets: readonly string[],
+    scope: Scope,
+    stdin = "",
+  ): void {
+    const { pluginRoot } = this.options;
+    const own = (path: string) => isOwnPath(path, pluginRoot);
+    const reads = isReadOnly(program) || (program === "find" && !args.includes("-delete"));
+    const touched = reads ? targets : [...targets, ...args];
+    const text = [...args, stdin].join(" ");
+    const code = INTERPRETERS.test(program);
+    // Rodar a CLI do vibe-dome pelo caminho não é escrever nela; protectSelf cuida disso.
+    const hit = code ? targets.find(own) : touched.find(own);
+    if (hit !== undefined) throw new Denied("SELF_PROTECTION", "vibe_dome", hit);
+    if (!reads && !code && program !== "" && scope.cwd !== null && own(scope.cwd)) {
+      throw new Denied("SELF_PROTECTION", "vibe_dome", program);
+    }
+    const settings = code ? /\.claude\W+settings/.test(text) : touched.some(isClaudeSettings);
+    if (settings && disablesHooks(text)) {
+      throw new Denied("SELF_PROTECTION", "vibe_dome", "settings.json");
+    }
+    if (code && writesFile(text) && /\.vibe-dome\b/.test(text)) {
+      throw new Denied("SELF_PROTECTION", "vibe_dome", ".vibe-dome");
+    }
+    if (program === "claude") {
+      const off = args.some((a) => /^(?:disable|uninstall|remove|rm)$/.test(a));
+      if ((off && /vibe-dome/.test(text)) || /disableAllHooks/.test(text)) {
+        throw new Denied("SELF_PROTECTION", "vibe_dome", "claude plugin");
+      }
+    }
   }
 
   /** Classifica um comando já separado em palavras. */
@@ -399,7 +456,7 @@ class Reader {
   }
 
   private manager(reading: ManagerReading, scope: Scope): void {
-    this.installs.push(...reading.installs);
+    for (const install of reading.installs) this.installs.push({ ...install, after: this.effect });
     for (const denial of reading.denials) this.denials.push(denial);
     if (reading.shell !== undefined) this.text(reading.shell, "bash", { ...scope });
     if (reading.run) this.run(reading.run, { ...scope }, NO_INPUT);

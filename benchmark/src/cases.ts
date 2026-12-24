@@ -9,7 +9,12 @@ import { REASON_CODES } from "../../packages/core/src/types.ts";
 
 export const CORE_REASON_CODES = REASON_CODES;
 
-export const HOOK_REASON_CODES = ["SELF_PROTECTION", "UNSUPPORTED_MANAGER", "UNPARSEABLE"] as const;
+export const HOOK_REASON_CODES = [
+  "SELF_PROTECTION",
+  "UNSUPPORTED_MANAGER",
+  "PRIVATE_REGISTRY",
+  "UNPARSEABLE",
+] as const;
 
 export type CoreReasonCode = (typeof CORE_REASON_CODES)[number];
 export type HookReasonCode = (typeof HOOK_REASON_CODES)[number];

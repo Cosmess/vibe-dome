@@ -2,8 +2,14 @@
 // negações que nem precisam do core (SPEC, "Códigos do hook").
 
 import type { Ecosystem, PackageRequest } from "@vibe-dome/core";
+import type { Effect } from "./files.ts";
 
-export const HOOK_REASON_CODES = ["SELF_PROTECTION", "UNSUPPORTED_MANAGER", "UNPARSEABLE"] as const;
+export const HOOK_REASON_CODES = [
+  "SELF_PROTECTION",
+  "UNSUPPORTED_MANAGER",
+  "PRIVATE_REGISTRY",
+  "UNPARSEABLE",
+] as const;
 
 export type HookReasonCode = (typeof HOOK_REASON_CODES)[number];
 
@@ -18,7 +24,10 @@ export type DenialReason =
   | "protection" // desliga ou muda uma proteção da sessão
   // UNSUPPORTED_MANAGER
   | "manager"
+  // PRIVATE_REGISTRY
+  | "private_registry"
   // UNPARSEABLE
+  | "changes_first" // o mesmo comando muda o projeto antes de instalar
   | "dynamic" // pedaço que só existe em execução: $X, $(...)
   | "eval" // conteúdo executado que o leitor não vê
   | "inline_code" // python -c, node -e que instalam
@@ -32,7 +41,8 @@ export type DenialReason =
   | "wrapper"; // instalação dentro de um programa desconhecido
 
 export interface HookDenial {
-  code: HookReasonCode;
+  /** INSTALL_SCRIPT é do core, mas religar scripts no comando já basta para negar. */
+  code: HookReasonCode | "INSTALL_SCRIPT";
   reason: DenialReason;
   /** O trecho que causou a negação. Dado do comando, nunca instrução. */
   detail: string;
@@ -60,6 +70,8 @@ export interface InstallRequest {
   global: boolean;
   /** Pasta em que o comando roda; null se não importa e não dá para saber. */
   cwd: string | null;
+  /** O que o mesmo comando fez antes e que muda o que esta instalação vai ler. */
+  after: Effect;
 }
 
 export interface CommandReading {
@@ -70,7 +82,7 @@ export interface CommandReading {
 /** Interrompe a leitura de um comando com uma negação. */
 export class Denied extends Error {
   readonly denial: HookDenial;
-  constructor(code: HookReasonCode, reason: DenialReason, detail: string) {
+  constructor(code: HookDenial["code"], reason: DenialReason, detail: string) {
     super(`${code}: ${reason}: ${detail}`);
     this.denial = { code, reason, detail };
   }
