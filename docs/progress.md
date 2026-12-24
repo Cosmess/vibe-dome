@@ -26,6 +26,7 @@ Depois: `allow`, `doctor`, `remove` e `init` opcional. Na etapa 3, decidir se `p
 - O `minimumReleaseAge` do `pnpm-workspace.yaml` recusa versões com menos de 3 dias: ao atualizar uma dependência, escolha uma versão mais antiga que isso.
 - O Biome 2.6 formata Markdown; por isso o `biome.json` exclui `**/*.md`.
 - Hooks instalados no Claude Code de outros projetos (o `finops-guard`) bloqueiam comandos Bash cujo texto mencione `.env`; escreva esses arquivos pela ferramenta de edição. O mesmo vale para testes do leitor com `base64 -d | sh`, `env` e `set`.
+- O macOS tem workflow próprio (`macos.yml`): o GitHub avisa de falta de capacidade, e o job é cancelado após 15 min na fila, com 0 passos. Rode de novo com `gh workflow run macos.yml`; enquanto isso, vale a verificação local neste Mac.
 - `gh` autenticado como `Cosmess` (HTTPS).
 - Mergear PRs empilhadas: com `gh pr merge --delete-branch` na PR de baixo, o GitHub fecha a de cima. Mude a base da de cima para `main` antes (`gh pr edit N --base main`).
 - Não encadear `gh pr merge` depois de `gh pr checks --watch` sem conferir o resultado.
@@ -52,14 +53,14 @@ Entregue:
 
 Evidência (macOS, Node 22.23.2, npm 12.2, pip 26.2, uv 0.14):
 
-- `pnpm lint` e `pnpm typecheck` sem erros; `pnpm test` com 756 testes passando; `pnpm benchmark` com 40 de 40; `pnpm smoke:plugin` com 6 de 6. Os 12 casos de comando passam de ponta a ponta, com e sem rede.
+- `pnpm lint` e `pnpm typecheck` sem erros; `pnpm test` com 757 testes passando; `pnpm benchmark` com 40 de 40; `pnpm smoke:plugin` com 6 de 6. Os 12 casos de comando passam de ponta a ponta, com e sem rede.
 - Plugin aberto no Claude Code (`claude -p --plugin-dir`): `npm install vd-pacote-inexistente-123` bloqueado e explicado em uma frase; `npm install is-odd` instalou sem nenhuma mensagem; `Write` de `.npmrc` com `registry=` bloqueado.
 - Hook contra os registries reais, com cache vazio: Next.js sem lockfile (cerca de 450 pacotes) liberado em 11 a 15 s, 4 de 4 vezes; Vite + React em 7 s; FastAPI e Django por pip em 4 s. Repetir `npm install` sem mudança: 0,07 s. `ls`: 0,05 s.
 - Medição local com 7.034 comandos reais de agentes desta máquina: 28 negados (0,4%), 190 com instalação, 6.816 em silêncio, 2 ms no pior caso.
 
 Problemas que só o teste com projeto real mostrou, corrigidos: a API de downloads do npm respondia 429 a 400 de 877 pedidos e bloqueava o projeto inteiro; o cache chegou a 537 MB (agora 18 MB para os mesmos projetos); o npm 12.2 recusa, com `--package-lock-only`, o tarball de `@tailwindcss/oxide-wasm32-wasi`, do próprio registry; uma única resposta lenta negava a árvore toda. Na releitura do código apareceu também o lockfile adulterado, que passava.
 
-Não verificado nesta máquina: PowerShell e Git Bash (só pelo `smoke:plugin` no CI).
+O `smoke:plugin` no Windows do CI mostrou que o Windows PowerShell 5.1 acrescenta um BOM ao JSON e todo comando de PowerShell seria negado; corrigido e coberto por teste. PowerShell e Git Bash só foram verificados assim, no CI, e não numa sessão do Claude Code no Windows.
 
 ### 2026-12-24 — Etapa 2, parte 1: leitor de comandos (PR #8)
 
