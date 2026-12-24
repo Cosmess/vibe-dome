@@ -40,6 +40,9 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
+      - name: Plugin montado e testado como o Claude Code o chama (sem rede)
+        if: matrix.node == '24'
+        run: pnpm build:plugin && pnpm smoke:plugin
 
   audit:
     name: Auditoria de dependências
