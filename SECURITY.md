@@ -8,7 +8,7 @@ O projeto é mantido por uma pessoa, então os prazos são de melhor esforço: a
 
 ## Versões suportadas
 
-Ainda não há releases. Enquanto o projeto estiver na fase inicial, apenas o branch `main` recebe correções.
+Só a versão mais recente do plugin recebe correções. Para atualizar: `claude plugin update vibe-dome@vibe-dome`.
 
 ## O que é relevante
 

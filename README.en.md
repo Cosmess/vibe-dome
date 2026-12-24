@@ -10,7 +10,7 @@ Install the plugin in Claude Code and you're done. No configuration, no extra co
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/Cosmess/vibe-dome/blob/main/LICENSE)
 
-> **Status:** under development, stage 2 done (Claude Code hook). Blocking already works from source (see below), but the plugin is **not on the marketplace yet**: that comes with version 0.1. Real progress, with evidence, is tracked in [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md) (in Portuguese).
+> **Status:** version 0.1, the first one. It works in Claude Code with npm, pip and uv; it has not been tested with the PowerShell tool on Windows yet. Real progress, with evidence, is tracked in [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md) (in Portuguese).
 
 ## The problem
 
@@ -43,18 +43,20 @@ When everything is fine, vibe-dome stays silent: the install proceeds with no wa
 
 The rules apply to the whole dependency tree, not only to the requested package.
 
-## Installation (once version 0.1 ships)
+## Installation
+
+Requires [Node](https://nodejs.org) 22.12 or later. Inside Claude Code:
 
 ```
 /plugin marketplace add Cosmess/vibe-dome
 /plugin install vibe-dome
 ```
 
-That's it. In your first session, a single line confirms the dome is active.
+That's it. Open Claude Code again, and a single line confirms the dome is active. To see a block, ask Claude to "install `@vibe-dome/canary`", our test package. To remove it, use `/plugin uninstall vibe-dome`.
 
-## Try the CLI now (from source)
+## CLI in the terminal (from source)
 
-Requires Node 22.12 or later and pnpm. The CLI only queries npm, PyPI and OSV metadata; nothing is installed.
+Nobody needs it to be protected. Requires Node 22.12 or later and pnpm. The CLI only queries npm, PyPI and OSV metadata; nothing is installed.
 
 ```bash
 git clone https://github.com/Cosmess/vibe-dome && cd vibe-dome
@@ -69,14 +71,14 @@ node packages/cli/dist/bin.js remove                # remove the plugin and dele
 
 `check` verifies the package and the dependencies that would come with it; `scan` looks for known malware in the versions your project already has (`package-lock.json`, `uv.lock` or `requirements.txt`). Exit codes: `0` allowed, `1` blocked, `2` error; `--json` prints the full result and `--offline` decides from the local list only. Messages are in Portuguese or English, depending on the language of Claude Code or of the computer.
 
-To try the hook, still in development, build the plugin and open Claude Code with it:
+To try a change to the hook, build the plugin and open Claude Code with it:
 
 ```bash
 pnpm build:plugin
 claude --plugin-dir plugins/claude-code
 ```
 
-The hook checks and blocks, applies the 3-day cutoff (npm and pip) and stops unknown install scripts. To see a block, ask Claude to "install `@vibe-dome/canary`", our test package. With uv, the 3-day cutoff applies to the requested package, not to its dependencies.
+The hook checks and blocks, applies the 3-day cutoff (npm and pip) and stops unknown install scripts. With uv, the 3-day cutoff applies to the requested package, not to its dependencies.
 
 ## What version 0.1 covers
 

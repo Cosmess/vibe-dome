@@ -1,6 +1,6 @@
 {
   "name": "vibe-dome",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "O domo de ferro dos vibecoders: para pacotes npm e PyPI falsos, maliciosos ou inventados antes de o Claude instalar.",
   "author": { "name": "Cosme Sousa", "url": "https://github.com/Cosmess" },
   "repository": "https://github.com/Cosmess/vibe-dome",

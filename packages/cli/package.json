@@ -1,6 +1,6 @@
 {
   "name": "@vibe-dome/cli",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "CLI do vibe-dome: check, scan, allow, doctor e remove.",
   "license": "Apache-2.0",

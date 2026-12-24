@@ -1,6 +1,6 @@
 {
   "name": "@vibe-dome/core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Regras, clientes de npm, PyPI e OSV e base local do vibe-dome. Não conhece agente, hook nem terminal.",
   "license": "Apache-2.0",

@@ -10,7 +10,7 @@ Instale o plugin no Claude Code e pronto. Sem configuração, sem comando extra,
 
 [![Licença: Apache-2.0](https://img.shields.io/badge/licen%C3%A7a-Apache--2.0-blue.svg)](https://github.com/Cosmess/vibe-dome/blob/main/LICENSE)
 
-> **Status:** em desenvolvimento, etapa 2 concluída (hook do Claude Code). O bloqueio já funciona a partir do código-fonte (veja abaixo), mas o plugin **ainda não está no marketplace**: isso vem com a versão 0.1. O andamento real, com evidências, fica em [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md).
+> **Status:** versão 0.1, a primeira. Funciona no Claude Code com npm, pip e uv; ainda não foi testada na ferramenta PowerShell do Windows. O andamento real, com evidências, fica em [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md).
 
 ## O problema
 
@@ -43,18 +43,20 @@ Quando está tudo bem, o vibe-dome fica em silêncio: a instalação segue sem a
 
 As regras valem para a árvore inteira de dependências, não só para o pacote pedido.
 
-## Instalação (quando a versão 0.1 sair)
+## Instalação
+
+Exige o [Node](https://nodejs.org) 22.12 ou superior. Dentro do Claude Code:
 
 ```
 /plugin marketplace add Cosmess/vibe-dome
 /plugin install vibe-dome
 ```
 
-É só isso. Na primeira sessão, uma linha confirma que o domo está ativo.
+É só isso. Abra o Claude Code de novo, e uma linha confirma que o domo está ativo. Para ver um bloqueio, peça ao Claude: "instale `@vibe-dome/canary`", o nosso pacote de teste. Para tirar, use `/plugin uninstall vibe-dome`.
 
-## Testar a CLI agora (pelo código-fonte)
+## CLI no terminal (pelo código-fonte)
 
-Exige Node 22.12 ou superior e pnpm. A CLI consulta só metadados do npm, do PyPI e do OSV; nada é instalado.
+Ninguém precisa dela para estar protegido. Exige Node 22.12 ou superior e pnpm. A CLI consulta só metadados do npm, do PyPI e do OSV; nada é instalado.
 
 ```bash
 git clone https://github.com/Cosmess/vibe-dome && cd vibe-dome
@@ -69,14 +71,14 @@ node packages/cli/dist/bin.js remove                # tira o plugin e apaga ~/.v
 
 `check` verifica o pacote e as dependências que entrariam com ele; `scan` procura malware conhecido nas versões que o projeto já tem (`package-lock.json`, `uv.lock` ou `requirements.txt`). Saída: `0` liberado, `1` bloqueado, `2` erro; `--json` imprime o resultado completo e `--offline` decide só pela lista local. As mensagens saem em português ou inglês, conforme o idioma do Claude Code ou do computador.
 
-Para experimentar o hook, ainda em desenvolvimento, monte o plugin e abra o Claude Code com ele:
+Para experimentar uma mudança no hook, monte o plugin e abra o Claude Code com ele:
 
 ```bash
 pnpm build:plugin
 claude --plugin-dir plugins/claude-code
 ```
 
-O hook verifica e bloqueia, aplica o corte de 3 dias (npm e pip) e impede scripts de instalação desconhecidos. Para ver um bloqueio, peça ao Claude: "instale `@vibe-dome/canary`", o nosso pacote de teste. No uv, o corte de 3 dias vale para o pacote pedido, e não para as dependências dele.
+O hook verifica e bloqueia, aplica o corte de 3 dias (npm e pip) e impede scripts de instalação desconhecidos. No uv, o corte de 3 dias vale para o pacote pedido, e não para as dependências dele.
 
 ## O que ele cobre na versão 0.1
 
