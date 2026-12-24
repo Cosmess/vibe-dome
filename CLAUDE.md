@@ -61,6 +61,8 @@ pnpm typecheck                   # tsc --noEmit em todos os pacotes
 pnpm test                        # Vitest, sem rede
 pnpm build                       # compila os pacotes
 pnpm fixtures:record             # regrava as fixtures (rede; só metadados; exige Node 22.18+)
+pnpm benchmark                   # roda os casos de pacote pelo check, com e sem rede (sem rede de verdade)
+node packages/cli/dist/bin.js    # a CLI depois do build: check <npm|pypi> <pacote...> e scan
 ```
 
 Antes de dizer que terminou: `pnpm lint && pnpm typecheck && pnpm test`, com a saída registrada em `docs/progress.md`.

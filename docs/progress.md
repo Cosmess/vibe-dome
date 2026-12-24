@@ -8,9 +8,9 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 
 **Última atualização:** 2026-12-23
 
-**Onde paramos:** etapa 1 em andamento. PRs #4 e #5 mergeadas (contrato, base local, regras e motor). PR #6: resolução da árvore com npm, pip e uv sem executar código, análise incremental, OSV em lote, `check` e `scan` no core, allowlist de scripts (ADR-0013) e o harness do benchmark. Os 19 casos de pacote passam pelo `check`, com e sem rede (`benchmark/test/run.test.ts`).
+**Onde paramos:** etapa 1 concluída (PRs #4 a #7). O critério "`check` acerta todos os casos, com e sem rede" foi cumprido: `pnpm benchmark` dá 40 de 40 (20 casos de pacote, nos dois modos). A CLI `check` e `scan` funciona a partir do código-fonte, conferida contra os registries reais (registro da PR #7).
 
-**Próximo passo:** etapa 1, última PR: a CLI `vibe-dome check` e `vibe-dome scan` (`--json`; saída 0, 1 ou 2) sobre o `check` e o `scan` do core, e `pnpm benchmark`, que imprime a tabela dos casos com o tempo de cada um. Com ela a etapa 1 fecha; depois, a etapa 2 (hook).
+**Próximo passo:** etapa 2, hook do Claude Code (ROADMAP). Começar pelo ADR do runtime do hook (Node exigido ou executável único) e do leitor de shell, ainda em aberto na SPEC ("Questões em aberto"). Os 12 casos de comando do benchmark (`kind: command`) são o critério do leitor. O plano de scripts do `check` (`scripts.run`) já diz em quais pacotes o hook roda `npm rebuild` (ADR-0013).
 
 **Pendências do humano:** reservar `vibe-dome` e a organização `@vibe-dome` no npm (com `@vibe-dome/canary`) e `vibe-dome` no PyPI. Em 23/12/2026 os três nomes estavam livres (`npm view` e `pypi.org/pypi/vibe-dome/json` devolveram 404).
 
@@ -29,11 +29,54 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 |---|---|---|
 | Fundação da documentação | Concluída | #1 |
 | 0 — Fundação (código, fixtures e casos) | Concluída (falta a reserva dos nomes) | #2 |
-| 1 — Núcleo e CLI | Em andamento | #4, #5, #6 |
+| 1 — Núcleo e CLI | Concluída | #4, #5, #6, #7 |
 | 2 — Hook do Claude Code | Pendente | — |
 | 3 — Plugin e versão 0.1 | Pendente | — |
 
 ## Registro
+
+### 2026-12-23 — Etapa 1, parte 4: CLI e benchmark; etapa 1 concluída (PR #7)
+
+Entregue:
+
+- `packages/cli`: `vibe-dome check <npm|pypi> <pacote...>` e `vibe-dome scan`, com `--json`, `--offline`, `--no-tree`, `--cwd`, `--tool pip|uv` e `--python`. Saída 0 (liberado), 1 (bloqueado) ou 2 (erro de uso ou interno). Mensagens em português, sem jargão, montadas dos códigos e evidências do core; o caminho na árvore aparece como "Entrou como dependência de...". Inglês fica para a etapa 3.
+- `core/src/spec.ts`: leitura do pedido como se escreve no comando (`axios@^1`, `@types/node@22`, alias `x@npm:y`, `github:a/b`, `requests>=2.31`, `flask[async]==3.1`, `x @ https://...`). Pedido que não dá para ler é erro; o hook vai usar o mesmo leitor.
+- `pnpm benchmark` (`benchmark/scripts/run.ts`): tabela dos casos de pacote, com e sem rede, com o tempo de cada um.
+- A CLI enxerga o core sem build no typecheck (condição de exportação `source`) e nos testes (alias do Vitest); o build e a execução usam o `dist`.
+
+Bug achado no teste real e corrigido: no PyPI, o nó da árvore virava pedido com a versão crua (`2.34.2`), que a PEP 440 não aceita como versão exata, e todo pacote Python com dependências caía em `UNVERIFIABLE`. Os cenários de árvore do benchmark eram só npm. Agora o pedido é `==2.34.2`, e há teste com nó PyPI.
+
+CLI contra os registries reais (pasta vazia; só metadados; árvore resolvida pelo npm 12.2, pelo pip 26.2 e pelo uv 0.14):
+
+| Comando | Saída | Resultado |
+|---|---|---|
+| `check npm axios` | 0 | Liberado: 27 pacotes verificados |
+| `check npm axxios` | 1 | parece uma imitação de `axios`; sugere `axios` |
+| `check npm axios@1.14.1` | 1 | malware (MAL-2026-2307 e a lista local) e versão retirada |
+| `check npm @types/nod` | 1 | não existe; sugere `@types/node` |
+| `check npm esbuild` | 0 | 28 pacotes; o script do `esbuild@0.28.2` roda pela allowlist |
+| `check pypi cv2` | 1 | nome de import; sugere `opencv-python` |
+| `check pypi requests` (pip) | 0 | 6 pacotes, 1,7 s |
+| `check pypi requests flask --tool uv` | 0 | 14 pacotes, 1,7 s |
+| `check npm axios --offline` | 0 | liberado pela lista local |
+| `check npm axios@1.22.0 --offline` | 1 | versão exata sem rede não é verificável (ADR-0012) |
+| `scan` (lockfile real de 57 pacotes e `urllib3==1.26.4`) | 0 | nenhum malware; 22 vulnerabilidades comuns do urllib3 informadas, sem bloquear; 2,3 s |
+
+Verificação:
+
+```
+$ pnpm lint
+Checked 119 files in 61ms. No fixes applied.
+$ pnpm typecheck
+benchmark typecheck: Done
+packages/core typecheck: Done
+packages/cli typecheck: Done
+$ pnpm test
+ Test Files  18 passed (18)
+      Tests  324 passed (324)
+$ pnpm benchmark
+40 de 40 acertos (20 casos de pacote, com e sem rede).
+```
 
 ### 2026-12-23 — Etapa 1, parte 3: árvore, check e scan no core (PR #6)
 
@@ -46,7 +89,7 @@ Entregue:
 - `check.ts`: pacotes pedidos primeiro; se todos passam e há rede, a árvore, só nos nós novos (incremental), com prazo de 60 s. Devolve também o plano de scripts.
 - `scan.ts` (ADR-0015) e `project.ts` (package-lock, uv.lock, requirements.txt).
 - Allowlist de scripts (ADR-0013): `npm rebuild <nome>@<versão>` só nos pacotes da lista, depois do install. Os scripts foram conferidos no registry: esbuild 0.28.2 e `@prisma/engines` 7.10.1 têm `postinstall`; prisma e `@prisma/client` só na linha 6.x; husky 9.1.7 não tem script e saiu da lista.
-- Benchmark: `src/fake-fetch.ts`, `src/scenarios.ts` e `src/harness.ts`; `test/run.test.ts` roda os 19 casos de pacote pelo `check`, com e sem rede. Saídas reais de árvore em `benchmark/trees/` (`scripts/record-trees.ts`).
+- Benchmark: `src/fake-fetch.ts`, `src/scenarios.ts` e `src/harness.ts`; `test/run.test.ts` roda os 20 casos de pacote pelo `check`, com e sem rede. Saídas reais de árvore em `benchmark/trees/` (`scripts/record-trees.ts`).
 - Teste de arquitetura: o core só importa `node:` e o próprio `src`, e não menciona agente nem hook.
 
 Conferido antes de implementar (ADR-0014): npm 12.2, pip 26.2 e uv 0.14 têm as opções usadas. Com o cache do npm vazio, a resolução do axios só buscou packuments (nenhum `.tgz` no cache) e não criou `node_modules`; o relatório do pip não instalou nada no venv. Com o corte, o npm resolveu o axios 1.22.0, a mesma versão do motor.

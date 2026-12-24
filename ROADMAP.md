@@ -27,7 +27,7 @@ Uma etapa só fecha quando o critério de pronto passa no CI em Windows, macOS e
 - [x] Resolução da árvore sem executar código, com análise incremental e OSV em lote
 - [x] Allowlist de scripts no npm: `npm rebuild` só nos pacotes da lista (ADR-0013)
 - [x] Orquestração do `check` e do `scan` no core
-- [ ] Comandos `check` e `scan`
+- [x] Comandos `check` e `scan` na CLI (saída 0, 1 ou 2; `--json`; `--offline`) e `pnpm benchmark`
 
 **Pronto quando:** `check` acerta todos os casos, com e sem rede.
 

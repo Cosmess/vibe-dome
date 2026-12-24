@@ -10,7 +10,7 @@ Instale o plugin no Claude Code e pronto. Sem configuração, sem comando extra,
 
 [![Licença: Apache-2.0](https://img.shields.io/badge/licen%C3%A7a-Apache--2.0-blue.svg)](https://github.com/Cosmess/vibe-dome/blob/main/LICENSE)
 
-> **Status:** em desenvolvimento, etapa 0 (fundação). **Ainda não protege nada**: não instale esperando proteção. O andamento real, com evidências, fica em [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md).
+> **Status:** em desenvolvimento, etapa 1 (núcleo e CLI). O núcleo de decisão e a CLI `check` e `scan` já funcionam a partir do código-fonte, mas o hook do Claude Code (etapa 2) ainda não existe: **instalar o plugin ainda não protege nada**. O andamento real, com evidências, fica em [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md).
 
 ## O problema
 
@@ -51,6 +51,20 @@ As regras valem para a árvore inteira de dependências, não só para o pacote 
 ```
 
 É só isso. Na primeira sessão, uma linha confirma que o domo está ativo.
+
+## Testar a CLI agora (pelo código-fonte)
+
+Exige Node 22.12 ou superior e pnpm. A CLI consulta só metadados do npm, do PyPI e do OSV; nada é instalado.
+
+```bash
+git clone https://github.com/Cosmess/vibe-dome && cd vibe-dome
+pnpm install --frozen-lockfile && pnpm build
+node packages/cli/dist/bin.js check npm axxios      # imitação de axios: bloqueia
+node packages/cli/dist/bin.js check pypi cv2        # nome de import: sugere opencv-python
+node packages/cli/dist/bin.js scan --cwd ../meu-app # malware nas versões instaladas
+```
+
+`check` verifica o pacote e as dependências que entrariam com ele; `scan` procura malware conhecido nas versões que o projeto já tem (`package-lock.json`, `uv.lock` ou `requirements.txt`). Saída: `0` liberado, `1` bloqueado, `2` erro; `--json` imprime o resultado completo e `--offline` decide só pela lista local.
 
 ## O que ele cobre na versão 0.1
 

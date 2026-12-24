@@ -47,6 +47,7 @@ export { importName } from "./rules/import-name.ts";
 export { lookalike } from "./rules/lookalike.ts";
 export { type ScanReport, type ScanVulnerability, scan } from "./scan.ts";
 export { defaultScriptsAllowlist, type ScriptsPlan, scriptsPlan } from "./scripts.ts";
+export { parseSpec, SpecError } from "./spec.ts";
 export { closestPopular } from "./suggest.ts";
 export {
   NPM_REGISTRY,
