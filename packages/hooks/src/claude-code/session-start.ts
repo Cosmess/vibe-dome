@@ -2,7 +2,7 @@
 // tocar em ~/.npmrc nem pip.conf (ADR-0006 e ADR-0020). Na primeira sessão, confere que
 // o bloqueio funciona e avisa a pessoa em uma linha.
 
-import { appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, utimesSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { DEFAULT_LIMITS, Engine, MemoryCache } from "@vibe-dome/core";
@@ -46,7 +46,12 @@ export async function sessionStart(deps: SessionDeps = {}): Promise<string> {
 
   const stateDir = join(home, ".vibe-dome");
   const welcomed = join(stateDir, "welcome");
-  if (existsSync(welcomed)) return "";
+  if (existsSync(welcomed)) {
+    // A data é a prova, para o `doctor`, de que o Claude Code está chamando os hooks.
+    const now = new Date();
+    utimesSync(welcomed, now, now);
+    return "";
+  }
   if (!(await selfTest())) {
     return JSON.stringify({
       systemMessage:

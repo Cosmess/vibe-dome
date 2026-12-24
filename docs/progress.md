@@ -8,15 +8,17 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 
 **Última atualização:** 2026-12-24
 
-**Onde paramos:** etapa 2 em andamento. Prontos o leitor, o hook `PreToolUse`, o `SessionStart` e os scripts da allowlist depois da instalação (`PostToolUse`), testados ao vivo no Claude Code.
+**Onde paramos:** etapa 2 concluída no macOS: leitor, hooks, proteções da sessão e os comandos `allow`, `doctor` e `remove`.
 
-**Próximo passo:** CLI `allow` (só em terminal interativo; o hook passa a ler `~/.vibe-dome/exceptions.json`), `doctor` (Node, versão do Claude Code para o `onFailure`, hooks ativos, proteções da sessão), `remove` e `init` opcional. Isso fecha a etapa 2.
+**Próximo passo:** corrigir o falso positivo de pacote sequestrado (ver o registro da parte 4). Depois, etapa 3: instruções do agente, marketplace, mensagens em inglês e benchmark dos quatro projetos.
+
+O pacote `vibe-dome` no npm nasce como `NEW_PACKAGE`: o próprio hook vai negar `npx vibe-dome` pelo agente por 30 dias. Decidir na etapa 3, depois de os nomes serem nossos.
 
 Na etapa 3, decidir se `plugins/claude-code/runtime` entra no git ou só no pacote do marketplace.
 
 **Critério de uso:** o humano reforçou em 24/12/2026 que tem de ser fácil para vibecoders. Bloqueio que o agente resolve sozinho não chega à pessoa, e o dia a dia passa em silêncio.
 
-**Pendências do humano:** reservar `vibe-dome` e a organização `@vibe-dome` no npm (com `@vibe-dome/canary`) e `vibe-dome` no PyPI. Em 23/12/2026 os três nomes estavam livres (`npm view` e `pypi.org/pypi/vibe-dome/json` devolveram 404).
+**Pendências do humano:** reservar `vibe-dome` e a organização `@vibe-dome` no npm (com `@vibe-dome/canary`) e `vibe-dome` no PyPI. Em 24/12/2026 os três nomes estavam livres (`npm view` e `pypi.org/pypi/vibe-dome/json` devolveram 404).
 
 **Particularidades do ambiente (macOS):**
 - Node 22.23.2 e pnpm 12.30.1 locais; o CI fixa a versão do pnpm pelo campo `packageManager`.
@@ -35,10 +37,24 @@ Na etapa 3, decidir se `plugins/claude-code/runtime` entra no git ou só no paco
 | Fundação da documentação | Concluída | #1 |
 | 0 — Fundação (código, fixtures e casos) | Concluída (falta a reserva dos nomes) | #2 |
 | 1 — Núcleo e CLI | Concluída | #4, #5, #6, #7 |
-| 2 — Hook do Claude Code | Em andamento | #8, #9, #10 |
+| 2 — Hook do Claude Code | Concluída (falta testar o PowerShell ao vivo) | #8, #9, #10, #11 |
 | 3 — Plugin e versão 0.1 | Pendente | — |
 
 ## Registro
+
+### 2026-12-24 — Etapa 2, parte 4: `allow`, `doctor` e `remove` (PR #11)
+
+Entregue: exceção por versão, `doctor` com o pacote de teste, `remove`, código `CANARY` e ADR-0021. O `init` foi adiado para depois do MVP.
+
+Evidência (macOS, Node 22.23.2, Claude Code 2.1.326):
+
+- `pnpm lint` e `pnpm typecheck` sem erros; `pnpm test` com 821 testes passando; `pnpm benchmark` com 42 de 42; `pnpm smoke:plugin` sem falhas.
+- Pasta pessoal vazia, plugin instalado por um marketplace local com `claude plugin install`: o `doctor` diz "Não protegido" antes da primeira sessão e "Protegido" depois; `remove` desinstala o plugin e apaga `~/.vibe-dome`.
+- Critério da etapa, nessa cópia instalada: o hook nega `axxios` e `cv2` e libera `axios` e `requests`. Ao vivo, com a cópia instalada carregada por `--plugin-dir` numa sessão já autenticada: `@vibe-dome/canary` e `vibe-dome allow` bloqueados, `axios` e `requests` instalados.
+- `allow` num terminal simulado, com os registries reais (só metadados): grava a exceção, cancela com Ctrl+C e recusa `sklearn`, que só tem código-fonte. Com `axxios` liberado, a instalação continuou negada por causa de uma dependência dele.
+- Os testes novos acharam contornos no leitor (`expect`, `script`, `tmux`, `osascript` e `--cwd x allow`), já fechados.
+
+**Falso positivo encontrado:** `coa@2.0.2` é negado como malware, mas o OSV só lista versões posteriores (2.0.3, 2.0.4, 2.1.1, 2.1.3, 3.0.1 e 3.1.3). Pacote fora da lista de populares é condenado inteiro, e a base local faz o mesmo com `ngx-toastr` e `ngx-bootstrap`. Correção na próxima PR.
 
 ### 2026-12-24 — Etapa 2, parte 3: proteções da sessão e scripts (PR #10)
 

@@ -39,7 +39,7 @@ Uma etapa só fecha quando o critério de pronto passa no CI em Windows, macOS e
 - [x] Autoproteção no shell e nas ferramentas de edição
 - [x] Hook `SessionStart`: proteções só nas sessões do Claude e teste de bloqueio na primeira sessão
 - [x] Scripts de instalação: allowlist executada depois da instalação (`PostToolUse`)
-- [ ] `allow`, `doctor` e `remove`; `init` opcional
+- [x] `allow`, `doctor` e `remove` (`init` adiado para depois do MVP: ADR-0021)
 
 **Pronto quando:** numa máquina limpa, só com o plugin instalado, pedir `axxios` ou `cv2` é bloqueado com sugestão, e pedir `axios` ou `requests` instala.
 

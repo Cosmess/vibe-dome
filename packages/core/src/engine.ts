@@ -33,7 +33,23 @@ import { notFound } from "./rules/not-found.ts";
 import { removedVersion } from "./rules/removed-version.ts";
 import { untrustedSource } from "./rules/untrusted-source.ts";
 import { suggestionFor } from "./suggest.ts";
-import type { Evidence, Finding, PackageRequest, Verdict } from "./types.ts";
+import type { Ecosystem, Evidence, Finding, PackageRequest, ReasonCode, Verdict } from "./types.ts";
+
+/** Pacote vazio e nosso, sempre negado: serve para ver o bloqueio acontecer. */
+export const CANARY = "@vibe-dome/canary";
+
+/**
+ * O que uma exceção libera: suspeitas sobre a identidade do pacote, que uma pessoa pode
+ * conferir. Malware, versão recente demais e o que não deu para verificar ficam de fora.
+ */
+export const RELEASABLE: ReadonlySet<ReasonCode> = new Set([
+  "LOOKALIKE",
+  "IMPORT_NAME",
+  "NEW_PACKAGE",
+]);
+
+/** Versões que a pessoa liberou para um pacote (nome na forma canônica). */
+export type Exceptions = (ecosystem: Ecosystem, name: string) => readonly string[];
 
 export interface EngineOptions {
   fetch?: FetchLike;
@@ -43,6 +59,8 @@ export interface EngineOptions {
   now?: () => Date;
   /** Sem rede: decide só com a base local (ADR-0012). */
   offline?: boolean;
+  /** Exceções abertas pela pessoa (ADR-0021). */
+  exceptions?: Exceptions;
 }
 
 export interface EvaluateOptions {
@@ -50,6 +68,12 @@ export interface EvaluateOptions {
   path?: string[];
   /** O comando religa scripts de instalação. */
   scriptsEnabled?: boolean;
+}
+
+export interface Assessment {
+  verdict: Verdict;
+  /** Versão avaliada; null quando a decisão saiu antes de conhecê-la. */
+  version: string | null;
 }
 
 const RULES: Rule[] = [
@@ -68,6 +92,7 @@ export class Engine {
   readonly limits: Limits;
   readonly now: () => Date;
   readonly offline: boolean;
+  private readonly exceptions: Exceptions;
   private readonly npm: NpmClient;
   private readonly pypi: PypiClient;
   private readonly osv: OsvClient;
@@ -79,6 +104,7 @@ export class Engine {
     this.limits = options.limits ?? DEFAULT_LIMITS;
     this.now = options.now ?? (() => new Date());
     this.offline = options.offline ?? false;
+    this.exceptions = options.exceptions ?? (() => []);
     const http: HttpOptions = {
       fetch: options.fetch ?? fetch,
       cache: options.cache ?? new MemoryCache(),
@@ -120,39 +146,80 @@ export class Engine {
   }
 
   async evaluate(request: PackageRequest, options: EvaluateOptions = {}): Promise<Verdict> {
+    const released = this.exceptions(
+      request.ecosystem,
+      canonicalName(request.ecosystem, request.name),
+    );
+    return (await this.judge(request, options, released, released.length > 0)).verdict;
+  }
+
+  /** Avaliação completa, sem exceções e com a versão: é o que o `allow` mostra à pessoa. */
+  assess(request: PackageRequest): Promise<Assessment> {
+    return this.judge(request, {}, [], true);
+  }
+
+  /** `complete`: nome de import não encerra a avaliação, para as outras regras rodarem. */
+  private async judge(
+    request: PackageRequest,
+    options: EvaluateOptions,
+    released: readonly string[],
+    complete: boolean,
+  ): Promise<Assessment> {
+    const early = (verdict: Verdict): Assessment => ({ verdict, version: null });
     const path = options.path ?? [request.name];
     const withPath = (findings: Finding[]) => findings.map((f) => ({ ...f, path }));
 
     const untrusted = untrustedSource(request);
-    if (untrusted.length > 0) return this.verdict(request, withPath(untrusted), false);
+    if (untrusted.length > 0) return early(this.verdict(request, withPath(untrusted), false));
 
     const quick = this.quickChecks(request);
-    if (quick.length > 0) return this.verdict(request, withPath(quick), this.offline);
-    if (this.offline) return this.offlineVerdict(request, path);
+    const held = complete && !this.offline && quick.every((f) => f.code === "IMPORT_NAME");
+    if (quick.length > 0 && !held) {
+      return early(this.verdict(request, withPath(quick), this.offline));
+    }
+    if (this.offline) return early(this.offlineVerdict(request, path));
 
     let timer: NodeJS.Timeout | undefined;
     const deadline = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Timeout()), this.limits.decisionTimeoutMs);
     });
     try {
-      return await Promise.race([this.online(request, path, options), deadline]);
+      const { findings, version } = await Promise.race([
+        this.online(request, path, options),
+        deadline,
+      ]);
+      const all = [...withPath(quick), ...findings];
+      const kept =
+        version !== null && released.includes(version)
+          ? all.filter((f) => !RELEASABLE.has(f.code))
+          : all;
+      return { verdict: this.verdict(request, kept, false), version };
     } catch (error) {
-      if (error instanceof NetworkError) return this.offlineVerdict(request, path);
+      if (error instanceof NetworkError) {
+        return early(
+          quick.length > 0
+            ? this.verdict(request, withPath(quick), true)
+            : this.offlineVerdict(request, path),
+        );
+      }
       const reason =
         error instanceof Timeout
           ? "timeout"
           : error instanceof MalformedResponseError
             ? "malformed"
             : "error";
-      return this.verdict(request, [unverifiable(request, path, { reason })], false);
+      return early(this.verdict(request, [unverifiable(request, path, { reason })], false));
     } finally {
       clearTimeout(timer);
     }
   }
 
-  /** Base local sem rede: nome de import e pacote inteiro malicioso. */
+  /** Base local sem rede: pacote de teste, nome de import e pacote inteiro malicioso. */
   private quickChecks(request: PackageRequest): Finding[] {
     const { ecosystem, name } = request;
+    if (ecosystem === "npm" && canonicalName(ecosystem, name) === CANARY) {
+      return [{ code: "CANARY", package: name, path: [name], evidence: {} }];
+    }
     const findings = importName({ ecosystem, name, base: this.base });
     const local = this.base.malicious(ecosystem, name);
     if (local?.whole) {
@@ -202,7 +269,7 @@ export class Engine {
     request: PackageRequest,
     path: string[],
     options: EvaluateOptions,
-  ): Promise<Verdict> {
+  ): Promise<{ findings: Finding[]; version: string | null }> {
     const { ecosystem, name } = request;
     const now = this.now();
     const metadata = await (ecosystem === "npm"
@@ -218,7 +285,7 @@ export class Engine {
       : null;
     if (resolution && !resolution.understood) {
       const finding = unverifiable(request, path, { reason: "range", range: request.range ?? "" });
-      return this.verdict(request, [finding], false);
+      return { findings: [finding], version: null };
     }
     const requestedExact = resolution?.requestedExact ?? exactVersion(ecosystem, request.range);
     const resolved = resolution?.resolved ?? null;
@@ -263,7 +330,7 @@ export class Engine {
         limits: this.limits,
       }).map((f) => ({ ...f, path })),
     );
-    return this.verdict(request, findings, false);
+    return { findings, version: queried };
   }
 
   /**

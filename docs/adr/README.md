@@ -24,3 +24,4 @@ Cada decisão relevante fica registrada aqui, no formato do [modelo](0000-modelo
 | [0018](0018-registry-privado-e-negado.md) | Instalação por registry privado é negada no MVP | Aceito |
 | [0019](0019-prazos-do-hook.md) | Prazo de 100 segundos por comando, com limite por etapa | Aceito |
 | [0020](0020-protecoes-da-sessao.md) | Proteções da sessão sem mudar o projeto da pessoa | Aceito |
+| [0021](0021-excecao-diagnostico-e-remocao.md) | Exceção por versão, diagnóstico com prova e `init` adiado | Aceito |

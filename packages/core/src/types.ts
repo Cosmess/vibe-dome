@@ -27,6 +27,7 @@ export const REASON_CODES = [
   "INSTALL_SCRIPT",
   "UNTRUSTED_SOURCE",
   "UNVERIFIABLE",
+  "CANARY",
 ] as const;
 
 export type ReasonCode = (typeof REASON_CODES)[number];

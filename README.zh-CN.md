@@ -10,7 +10,7 @@
 
 [![许可证: Apache-2.0](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-Apache--2.0-blue.svg)](https://github.com/Cosmess/vibe-dome/blob/main/LICENSE)
 
-> **状态：** 开发中，第 1 阶段（核心与 CLI）。决策核心以及 `check` 和 `scan` 命令已可从源码运行，但 Claude Code 钩子（第 2 阶段）尚未完成：**安装插件目前还不提供任何保护**。带有证据的真实进度记录在 [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md)（葡萄牙语）。
+> **状态：** 开发中，第 2 阶段（Claude Code 钩子）已完成。从源码运行时拦截已经生效（见下文），但插件**尚未上架 marketplace**，将随 0.1 版本发布。带有证据的真实进度记录在 [`docs/progress.md`](https://github.com/Cosmess/vibe-dome/blob/main/docs/progress.md)（葡萄牙语）。
 
 ## 问题
 
@@ -62,6 +62,9 @@ pnpm install --frozen-lockfile && pnpm build
 node packages/cli/dist/bin.js check npm axxios      # 仿冒 axios：拦截
 node packages/cli/dist/bin.js check pypi cv2        # 导入名：建议 opencv-python
 node packages/cli/dist/bin.js scan --cwd ../meu-app # 已安装版本中的恶意软件
+node packages/cli/dist/bin.js doctor                # 插件是否已安装并在拦截？
+node packages/cli/dist/bin.js allow npm my-package  # 放行某个包的一个版本；只能由你本人在终端运行
+node packages/cli/dist/bin.js remove                # 卸载插件并删除 ~/.vibe-dome
 ```
 
 `check` 检查该包以及会随之安装的依赖；`scan` 在项目已有的版本中查找已知恶意软件（`package-lock.json`、`uv.lock` 或 `requirements.txt`）。退出码：`0` 放行，`1` 拦截，`2` 出错；`--json` 输出完整结果，`--offline` 只依据本地列表判断。目前提示信息为葡萄牙语，英语将随 0.1 版本提供。
@@ -73,7 +76,7 @@ pnpm build:plugin
 claude --plugin-dir plugins/claude-code
 ```
 
-hook 会检查并拦截，应用 3 天的版本时间限制（npm 和 pip），并阻止未知的安装脚本。`allow`、`doctor` 和 `remove` 命令尚未完成。使用 uv 时，3 天限制只适用于所请求的包，不适用于它的依赖。
+hook 会检查并拦截，应用 3 天的版本时间限制（npm 和 pip），并阻止未知的安装脚本。想看到拦截效果，可以让 Claude “安装 `@vibe-dome/canary`”，这是我们的测试包。使用 uv 时，3 天限制只适用于所请求的包，不适用于它的依赖。
 
 ## 0.1 版本的覆盖范围
 

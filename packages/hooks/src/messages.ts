@@ -53,6 +53,8 @@ export function describeFinding(f: Finding, ecosystem: "npm" | "pypi"): string {
         : `o comando religa os scripts de instalação, e ${pkg(f)} tem um.`;
     case "UNTRUSTED_SOURCE":
       return `${pkg(f)} vem de ${e.source === "git" ? "um repositório git" : e.source === "file" ? "um arquivo local" : "uma URL"}, fora do ${REGISTRY[ecosystem]}.`;
+    case "CANARY":
+      return `${pkg(f)} é o pacote de teste do vibe-dome, e o bloqueio funcionou.`;
     case "UNVERIFIABLE":
       switch (e.reason) {
         case "offline":
@@ -209,6 +211,11 @@ export function denialMessage(decision: Decision): string {
   const suggestions = verdicts.flatMap(({ ecosystem, verdict }) =>
     verdict.suggestion ? [{ ecosystem, ...verdict.suggestion }] : [],
   );
+  const findings = verdicts.flatMap(({ verdict }) => verdict.findings);
+  if (denials.length === 0 && findings.every((f) => f.code === "CANARY")) {
+    lines.push("Agora: diga à pessoa que o vibe-dome está ativo e bloqueando. Nada mais a fazer.");
+    return lines.join("\n");
+  }
   if (verdicts.length > 0) {
     const commands = suggestions.map((s) => {
       const separator = s.ecosystem === "npm" ? "@" : "==";

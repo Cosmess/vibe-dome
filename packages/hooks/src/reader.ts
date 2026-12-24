@@ -129,6 +129,13 @@ const RUNS_PROCESS =
 const mentionsInstall = (text: string): boolean =>
   MENTION.test(text.replace(/["'`,()[\]{}]+/g, " "));
 
+/** `expect -c 'spawn vibe-dome allow x'`: um terminal falso para o comando que é da pessoa. */
+function protectSelfText(text: string): void {
+  const plain = text.replace(/["'`,()[\]{}]+/g, " ");
+  const action = /\bvibe-dome\S*(?:\s+-\S+)*\s+(allow|remove)\b/.exec(plain)?.[1];
+  if (action) throw new Denied("SELF_PROTECTION", "vibe_dome", `vibe-dome ${action}`);
+}
+
 /** Última parte do caminho, sem extensão de executável: `C:\x\npm.CMD` → `npm`. */
 export function programName(text: string): string {
   const base = text.split(/[/\\]/).at(-1) ?? "";
@@ -431,6 +438,7 @@ class Reader {
         return;
     }
     if (TEXT.has(name)) return;
+    protectSelfText(args.join(" "));
     this.unknownProgram(name, args, scope);
   }
 
@@ -779,7 +787,10 @@ function exported(args: readonly string[]): void {
 }
 
 function protectSelf(args: readonly string[]): void {
-  const action = args.find((a) => !a.startsWith("-"));
+  // Mesma leitura da CLI: `--cwd x allow` também é `allow`.
+  const action = args.find(
+    (a, i) => !a.startsWith("-") && !/^--(?:cwd|tool|python)$/.test(args[i - 1] ?? ""),
+  );
   if (action === undefined) return;
   if (isDynamic(action) || /^(?:allow|remove|init)$/.test(action)) {
     throw new Denied("SELF_PROTECTION", "vibe_dome", `vibe-dome ${action}`);
@@ -788,6 +799,7 @@ function protectSelf(args: readonly string[]): void {
 
 /** `python -c`, `node -e`: não dá para ler a linguagem, só reconhecer que instala. */
 function inlineCode(name: string, code: string): void {
+  protectSelfText(code);
   if (mentionsInstall(code) && RUNS_PROCESS.test(code)) throw unreadable("inline_code", name);
 }
 

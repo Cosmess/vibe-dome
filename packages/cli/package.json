@@ -2,7 +2,7 @@
   "name": "@vibe-dome/cli",
   "version": "0.0.0",
   "private": true,
-  "description": "CLI do vibe-dome: check, scan, allow, doctor, remove e init opcional.",
+  "description": "CLI do vibe-dome: check, scan, allow, doctor e remove.",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {

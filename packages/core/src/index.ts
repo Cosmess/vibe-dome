@@ -22,7 +22,15 @@ export {
   treeSpec,
 } from "./check.ts";
 export { mapLimit, type OsvQuery } from "./clients/osv.ts";
-export { Engine, type EngineOptions, type EvaluateOptions } from "./engine.ts";
+export {
+  type Assessment,
+  CANARY,
+  Engine,
+  type EngineOptions,
+  type EvaluateOptions,
+  type Exceptions,
+  RELEASABLE,
+} from "./engine.ts";
 export {
   type Cache,
   DiskCache,
