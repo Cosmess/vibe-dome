@@ -7,7 +7,11 @@
       "name": "vibe-dome",
       "description": "Para pacotes npm e PyPI falsos, maliciosos ou inventados antes de o Claude instalar. Instale e pronto.",
       "category": "security",
-      "source": { "source": "github", "repo": "Cosmess/vibe-dome", "ref": "plugin" }
+      "source": {
+        "source": "url",
+        "url": "https://github.com/Cosmess/vibe-dome.git",
+        "ref": "plugin"
+      }
     }
   ]
 }

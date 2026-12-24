@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste projeto ficam aqui. O formato segue o [Keep 
 
 ## [Não lançado]
 
+### Corrigido
+
+- A instalação pela tela `/plugin` não exige mais uma chave SSH no GitHub.
+
 ## [0.1.0] - 2026-12-24
 
 Primeira versão: plugin do Claude Code para npm, pip e uv. Não testada na ferramenta PowerShell do Windows.
