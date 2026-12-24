@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { claudeCodeFiles } from "../agent/build.ts";
-import { readCommand } from "../packages/hooks/src/reader.ts";
+import { claudeCodeFiles } from "../../../agent/build.ts";
+import { readCommand } from "../src/reader.ts";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const files = claudeCodeFiles();
 const json = (path: string) => JSON.parse(readFileSync(join(root, path), "utf8"));
 
