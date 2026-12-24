@@ -1,0 +1,15 @@
+{
+  "description": "Pacotes npm cujos scripts de instalação o vibe-dome roda depois do install, por npm rebuild, se passarem pela verificação (ADR-0013). Lista curta, revisada a cada release; pedidos de inclusão por issue. Com `rebuild: false`, o script não faz falta: o pacote não entra no plano. Scripts conferidos no registry em 2026-12-24.",
+  "npm": [
+    { "name": "esbuild", "reason": "postinstall (node install.js) instala o binário da plataforma; 0.28.2" },
+    { "name": "@prisma/engines", "reason": "postinstall baixa os engines; dependência do prisma 7; 7.10.1" },
+    { "name": "prisma", "reason": "preinstall na linha 6.x (6.19.x); a 8.0.1 não tem script" },
+    { "name": "@prisma/client", "reason": "postinstall gera o cliente na linha 6.x (6.19.x); a 7.10.1 não tem script" },
+    { "name": "bcrypt", "reason": "install (node-gyp-build) escolhe o binário pronto ou compila; 6.0.0" },
+    { "name": "sqlite3", "reason": "install (prebuild-install) baixa o binário da plataforma; 6.0.1" },
+    { "name": "better-sqlite3", "reason": "install (prebuild-install) baixa o binário nas linhas 11.x e 12.x; a 13.2.0 não tem script" },
+    { "name": "puppeteer", "reason": "postinstall (node install.mjs) baixa o Chrome; 26.3.0" },
+    { "name": "cypress", "reason": "postinstall baixa o aplicativo do Cypress; 16.7.0" },
+    { "name": "fsevents", "rebuild": false, "reason": "install recompila um binário que já vem pronto no pacote; dependência opcional do Vite e do chokidar no macOS; 2.3.3" }
+  ]
+}
