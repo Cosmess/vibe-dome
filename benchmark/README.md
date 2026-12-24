@@ -6,10 +6,17 @@ Casos de teste com resultado esperado escrito antes do código (SPEC, "Casos de 
 benchmark/
   cases/       um caso por arquivo JSON; o nome do arquivo é o id
   fixtures/    respostas gravadas de npm, PyPI e OSV (só metadados)
-  scripts/     record-fixtures.ts: grava as fixtures
-  src/         formato dos casos e validador
-  test/        teste do formato dos casos e das fixtures
+  trees/       saídas reais de resolução de árvore (npm, pip e uv) para os leitores do core
+  scripts/     record-fixtures.ts e record-trees.ts: gravam fixtures e árvores
+  src/         formato dos casos, cenários sintéticos, fetch falso e execução dos casos
+  test/        formato dos casos e das fixtures; o check contra todos os casos de pacote
 ```
+
+## Execução dos casos
+
+`src/harness.ts` roda cada caso de pacote pelo `check` do core, com rede (respostas gravadas ou sintéticas, por um `fetch` falso que só responde o que conhece) e sem rede. `test/run.test.ts` exige que todos acertem: é o critério da etapa 1. Os casos reais avaliam o pacote pedido com dados reais; a árvore é coberta pelos casos sintéticos (`src/scenarios.ts`) e pelos testes dos leitores do core com as saídas de `trees/`. Os casos de comando são do hook (etapa 2).
+
+`trees/` é gravado por `node benchmark/scripts/record-trees.ts` (npm, pip 25.3 ou superior e uv no PATH): só pacotes populares, sem instalar nada, com corte de 3 dias e só wheels no Python.
 
 ## Formato de um caso
 

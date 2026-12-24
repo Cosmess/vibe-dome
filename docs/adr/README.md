@@ -16,3 +16,6 @@ Cada decisão relevante fica registrada aqui, no formato do [modelo](0000-modelo
 | [0010](0010-licenca-apache-2.md) | Licença Apache-2.0 | Aceito |
 | [0011](0011-base-local-de-populares-e-maliciosos.md) | Base local de populares e maliciosos, versionada no repositório | Aceito |
 | [0012](0012-offline-decide-pelo-pacote-pedido.md) | Sem rede, a decisão olha o pacote pedido pela base local | Aceito |
+| [0013](0013-allowlist-de-scripts-por-npm-rebuild.md) | Allowlist de scripts do npm por `npm rebuild` | Aceito |
+| [0014](0014-resolucao-da-arvore-sem-executar-codigo.md) | Resolução da árvore sem executar código | Aceito |
+| [0015](0015-scan-procura-malware-nas-versoes-instaladas.md) | O `scan` procura malware nas versões instaladas | Aceito |

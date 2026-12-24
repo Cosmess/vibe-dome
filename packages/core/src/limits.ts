@@ -22,6 +22,8 @@ export interface Limits {
   decisionTimeoutMs: number;
   /** Prazo de cada requisição HTTP, em milissegundos. */
   requestTimeoutMs: number;
+  /** Prazo da resolução da árvore pelo gerenciador (npm, pip, uv), em milissegundos. */
+  treeTimeoutMs: number;
 }
 
 export const DEFAULT_LIMITS: Limits = {
@@ -41,6 +43,7 @@ export const DEFAULT_LIMITS: Limits = {
   ],
   decisionTimeoutMs: 8_000,
   requestTimeoutMs: 4_000,
+  treeTimeoutMs: 60_000,
 };
 
 export function maxDistanceFor(targetLength: number, limits: Limits): number {
