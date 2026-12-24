@@ -73,7 +73,7 @@ pnpm build:plugin
 claude --plugin-dir plugins/claude-code
 ```
 
-目前 hook 已能检查并拦截，但还不会在实际安装时关闭安装脚本，也不会应用 3 天的版本时间限制；这些将在下一次交付中加入。
+hook 会检查并拦截，应用 3 天的版本时间限制（npm 和 pip），并阻止未知的安装脚本。`allow`、`doctor` 和 `remove` 命令尚未完成。使用 uv 时，3 天限制只适用于所请求的包，不适用于它的依赖。
 
 ## 0.1 版本的覆盖范围
 

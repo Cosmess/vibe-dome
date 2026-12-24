@@ -59,7 +59,7 @@ Pronto. Daí em diante:
 
 O que antes era do `init` passa a ser automático e restrito às sessões do Claude Code, sem mexer nos arquivos globais do usuário (`~/.npmrc`, `pip.conf`):
 
-- Um hook `SessionStart` define, só para os comandos do Claude, scripts desligados, só wheels e o corte de data (`npm_config_ignore_scripts`, `npm_config_before`, `PIP_ONLY_BINARY`, `UV_EXCLUDE_NEWER` ou equivalentes). Confirme na documentação de hooks como um `SessionStart` passa variáveis de ambiente para os comandos seguintes.
+- Um hook `SessionStart` define, só para os comandos do Claude, só wheels e o corte de data (`npm_config_before`, `PIP_ONLY_BINARY`, `PIP_UPLOADED_PRIOR_TO`, `UV_NO_BUILD`). Scripts do npm são decididos a cada instalação, porque a variável que os desliga também pula o `prebuild` do projeto ([ADR-0020](adr/0020-protecoes-da-sessao.md)).
 - Se isso não for possível, o hook nega o comando sem as proteções e devolve o comando corrigido. O Claude refaz sozinho; o humano não precisa fazer nada.
 - A CLI (`npx vibe-dome ...`) continua existindo para quem quiser: `check`, `scan`, `allow`, `doctor`. Ninguém precisa dela para estar protegido.
 
@@ -198,7 +198,7 @@ Cada falso positivo empurra a pessoa a desinstalar o vibe-dome. Por isso:
 - **Pacote popular nunca é `LOOKALIKE`.** `preact` não pode ser barrado por parecer `react`.
 - **PyPI:** normalize nomes conforme a PEP 503. A API oficial não dá downloads confiáveis; use uma lista local de populares.
 - **Data de upload no PyPI:** peça o JSON com `Accept: application/vnd.pypi.simple.v1+json`.
-- **Scripts:** o `init` desliga scripts na configuração do npm e exige wheel no pip. O hook só age se o comando tentar religar.
+- **Scripts:** o npm 12 bloqueia script de dependência; no 10 e no 11, o hook pede `--ignore-scripts` quando a árvore traz script fora da allowlist ([ADR-0020](adr/0020-protecoes-da-sessao.md)). Comando que religa scripts é negado.
 - **Allowlist inicial de scripts.** Desligar scripts quebra pacotes populares que precisam deles (por exemplo `prisma`, `@prisma/client`, `esbuild`, `husky`). O `init` já vem com uma lista curta, versionada no repositório e revisada a cada release, no estilo do `onlyBuiltDependencies` do pnpm. O bloqueio explica como pedir a inclusão de outro pacote. O npm não tem allowlist nativa de scripts: o vibe-dome roda `npm rebuild <nome>@<versão>` só nos pacotes da lista que passaram pela verificação, depois do `install` com scripts desligados ([ADR-0013](adr/0013-allowlist-de-scripts-por-npm-rebuild.md)).
 - **sdist sem wheel:** pacotes antigos de Python puro às vezes só têm código-fonte. Antes de fixar a regra, meça no benchmark quantos dos populares caem nela.
 - **Correção urgente:** `FRESH_VERSION` não se aplica quando a versão corrige falha listada no OSV.

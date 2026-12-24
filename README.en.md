@@ -73,7 +73,7 @@ pnpm build:plugin
 claude --plugin-dir plugins/claude-code
 ```
 
-At this stage the hook already checks and blocks, but it does not yet turn off install scripts or apply the 3-day cutoff to the installation itself; that comes in the next delivery.
+The hook checks and blocks, applies the 3-day cutoff (npm and pip) and stops unknown install scripts. The `allow`, `doctor` and `remove` commands are still missing. With uv, the 3-day cutoff applies to the requested package, not to its dependencies.
 
 ## What version 0.1 covers
 
