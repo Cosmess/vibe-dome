@@ -16,9 +16,9 @@
 |---|---|
 | Repositório no GitHub | `Cosmess/vibe-dome` |
 | Plugin do Claude Code | `vibe-dome` |
-| Pacote da CLI no npm | `vibe-dome` (a reservar) |
+| Pacote da CLI no npm | `vibe-dome` (reservado; 0.0.1 sem função) |
 | Pacotes internos | `@vibe-dome/core`, `@vibe-dome/cli`, `@vibe-dome/hooks` |
-| Pacote de teste do `doctor` | `@vibe-dome/canary` (a reservar) |
+| Pacote de teste do `doctor` | `@vibe-dome/canary` (publicado, vazio) |
 | Estado local | `~/.vibe-dome/` |
 
 ## Estado
