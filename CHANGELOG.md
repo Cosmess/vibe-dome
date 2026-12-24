@@ -22,6 +22,8 @@ Todas as mudanças relevantes deste projeto ficam aqui. O formato segue o [Keep 
 - `npm update`, `npm audit fix` e `uv sync --upgrade` conferem as versões novas, e não as do lockfile.
 - `vibe-dome allow` libera um pacote bloqueado numa versão exata, `vibe-dome doctor` confere a proteção vendo um bloqueio acontecer e `vibe-dome remove` desinstala tudo (ADR-0021).
 - `@vibe-dome/canary`, o pacote de teste, é sempre negado: pedir ao Claude para instalá-lo mostra se a proteção está ativa.
+- Agente e skill do Claude Code, gerados de `agent/vibe-dome.md`: escolhem pacotes, explicam bloqueios e conferem a proteção. A CLI vai dentro do plugin.
+- `marketplace.json`, com o plugin montado na branch `plugin` (ADR-0023).
 
 ### Alterado
 

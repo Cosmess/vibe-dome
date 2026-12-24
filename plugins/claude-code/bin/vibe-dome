@@ -1,0 +1,4 @@
+#!/bin/sh
+# CLI do vibe-dome para o agente: o Claude Code põe esta pasta no PATH do Bash.
+# No Windows, o caminho pode chegar com barra invertida.
+exec node "${0%[/\\]*}/../runtime/cli/dist/bin.js" "$@"

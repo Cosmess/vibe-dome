@@ -789,7 +789,7 @@ function exported(args: readonly string[]): void {
 function protectSelf(args: readonly string[]): void {
   // Mesma leitura da CLI: `--cwd x allow` também é `allow`.
   const action = args.find(
-    (a, i) => !a.startsWith("-") && !/^--(?:cwd|tool|python)$/.test(args[i - 1] ?? ""),
+    (a, i) => !a.startsWith("-") && !/^--(?:cwd|tool)$/.test(args[i - 1] ?? ""),
   );
   if (action === undefined) return;
   if (isDynamic(action) || /^(?:allow|remove|init)$/.test(action)) {

@@ -100,5 +100,19 @@ if (withoutNode !== "") {
     }
   }
 }
+
+/** A CLI pelo atalho que o Claude Code põe no PATH do agente. */
+function cli(args: string[]) {
+  const env = { ...process.env, HOME: home, USERPROFILE: home };
+  return spawnSync("sh", [join(root, "bin", "vibe-dome"), ...args], { encoding: "utf8", env });
+}
+const check = cli(["check", "npm", "@vibe-dome/canary"]);
+const cliWorks =
+  check.status === 1 &&
+  check.stdout.includes("pacote de teste") &&
+  cli(["allow", "npm", "x"]).status === 2;
+if (!cliWorks) failures++;
+console.log(`${cliWorks ? "ok   " : "FALHA"} bin/vibe-dome: check e allow ${check.stderr}`);
+
 rmSync(home, { recursive: true, force: true });
 if (failures > 0) process.exitCode = 1;

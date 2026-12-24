@@ -59,7 +59,7 @@ export const EXIT = { allow: 0, deny: 1, error: 2 } as const;
 
 const USAGE = `Uso:
   vibe-dome check <npm|pypi> <pacote...> [--json] [--offline] [--no-tree] [--cwd <pasta>]
-                  [--tool pip|uv] [--python <executável>]
+                  [--tool pip|uv]
   vibe-dome scan [--json] [--offline] [--cwd <pasta>]
   vibe-dome doctor [--json]
   vibe-dome allow <npm|pypi> <pacote>
@@ -114,7 +114,6 @@ function resolverFor(ecosystem: Ecosystem, args: Args, cwd: string, deps: Deps):
     return resolvePythonTree({
       specs,
       tool: args.tool ?? "pip",
-      ...(args.python ? { pip: [args.python, "-m", "pip"] } : {}),
       projectDir: cwd,
       before,
       runner,

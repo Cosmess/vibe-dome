@@ -11,6 +11,7 @@
   "scripts": {
     "build": "pnpm -r --if-present run build",
     "build:plugin": "pnpm build && node scripts/build-plugin.ts",
+    "plugin:branch": "node scripts/plugin-branch.ts",
     "smoke:plugin": "node scripts/smoke-plugin.ts",
     "typecheck": "tsc -p tsconfig.json && pnpm -r --if-present run typecheck",
     "lint": "biome check --error-on-warnings .",

@@ -1,0 +1,13 @@
+{
+  "name": "vibe-dome",
+  "description": "O domo de ferro dos vibecoders: para pacotes npm e PyPI falsos ou maliciosos antes de o Claude instalar.",
+  "owner": { "name": "Cosme Sousa", "url": "https://github.com/Cosmess" },
+  "plugins": [
+    {
+      "name": "vibe-dome",
+      "description": "Para pacotes npm e PyPI falsos, maliciosos ou inventados antes de o Claude instalar. Instale e pronto.",
+      "category": "security",
+      "source": { "source": "github", "repo": "Cosmess/vibe-dome", "ref": "plugin" }
+    }
+  ]
+}
