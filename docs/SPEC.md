@@ -216,15 +216,15 @@ Analisar no MVP:
 
 Reconhecer só para negar (gerenciador não coberto, ver "Escopo do MVP"):
 
-- `pnpm add|install|dlx`, `yarn add|install|dlx`, `bun add|install`, `bunx`, `poetry add|install`
+- `pnpm add|install|dlx`, `yarn add|install|dlx`, `bun add|install`, `bunx`, `poetry add|install`, e os equivalentes de `pipx`, `pipenv`, `pdm`, `rye`, `easy_install` e `deno`
 
 Em todos os casos:
 
 - Comandos encadeados com `&&`, `;`, `|`, subshell, `bash -c` e variáveis de ambiente antes do comando
-- Windows: `npm.cmd`, `pip.exe` e caminhos com `\`. Confirme na documentação qual shell o Claude Code usa no Windows (Git Bash ou PowerShell) e cubra os que ele puder usar
+- Windows: `npm.cmd`, `pip.exe` e caminhos com `\`. O Claude Code usa o Git Bash e, sem ele, a ferramenta `PowerShell` (documentação consultada em 24/12/2026); o leitor cobre os dois
 - Instalação sem nome: ler `package.json`, lockfile, `requirements.txt` ou `pyproject.toml`
 
-Comando de instalação que o leitor não consegue interpretar com certeza é negado (regra 3). Meça no benchmark com que frequência isso acontece em comandos reais de agentes.
+Comando de instalação que o leitor não consegue interpretar com certeza é negado (regra 3), com um motivo que ensina o agente a reescrevê-lo: o bloqueio que o agente resolve sozinho não chega à pessoa. Meça no benchmark com que frequência isso acontece em comandos reais de agentes.
 
 Texto que só menciona instalação deve passar: `echo "npm install x"`, `grep "npm install" README.md`, mensagem de commit.
 
@@ -462,15 +462,16 @@ Ordem sugerida, sujeita à avaliação. Mantida aqui para orientar a arquitetura
 
 Pergunte ao humano quando a tarefa depender de uma delas. Não decida sozinho.
 
-- Como tratar registries privados que o usuário já configurou
-- Leitor de comandos: parser próprio ou uma dependência de parser de shell (conflito entre a regra 8 e a precisão do leitor, principalmente no PowerShell)
-- Runtime do hook: o instalador nativo do Claude Code não exige Node, e quem só faz Python pode não ter Node. Opções: exigir Node e avisar na primeira sessão (quebra a regra 10), ou distribuir um executável único por sistema (Node SEA ou similar), com assinatura e checksum. Decida antes da etapa 2
+Nenhuma no momento.
 
 ## Decisões tomadas
 
 - Licença Apache-2.0 ([ADR-0010](adr/0010-licenca-apache-2.md)).
 - Repositório no perfil pessoal: `Cosmess/vibe-dome`.
 - README em quatro idiomas: português (`README.md`), inglês, chinês e russo. Toda mudança no README vai nos quatro.
+- Runtime do hook: Node da máquina ([ADR-0016](adr/0016-hook-roda-com-o-node-da-maquina.md)).
+- Leitor de comandos próprio, sem dependência ([ADR-0017](adr/0017-leitor-de-shell-proprio.md)).
+- Registry privado é negado no MVP ([ADR-0018](adr/0018-registry-privado-e-negado.md)).
 - As demais decisões estão nos [ADRs](adr/README.md).
 
 ## Como trabalhar neste repositório
