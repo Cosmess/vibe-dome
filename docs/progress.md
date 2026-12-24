@@ -17,7 +17,7 @@ O pacote `vibe-dome` no npm nasce como `NEW_PACKAGE`: o hook negaria `npx vibe-d
 **Critério de uso:** o humano reforçou em 24/12/2026 que tem de ser fácil para vibecoders. Bloqueio que o agente resolve sozinho não chega à pessoa, e o dia a dia passa em silêncio.
 
 **Pendências do humano:**
-- Uma pessoa sem experiência ir de um bloqueio ao pacote certo sem ajuda: é o que falta para fechar a etapa 3.
+- Avaliação do MVP: instalações, falsos positivos relatados e bypasses encontrados, de preferência depois de uma ou duas semanas de uso real.
 - Testar o plugin no Windows pela ferramenta PowerShell.
 
 **Particularidades do ambiente (macOS):**
@@ -38,13 +38,15 @@ O pacote `vibe-dome` no npm nasce como `NEW_PACKAGE`: o hook negaria `npx vibe-d
 | 0 — Fundação (código, fixtures e casos) | Concluída | #2 |
 | 1 — Núcleo e CLI | Concluída | #4, #5, #6, #7 |
 | 2 — Hook do Claude Code | Concluída (falta testar o PowerShell ao vivo) | #8, #9, #10, #11, #12 |
-| 3 — Plugin e versão 0.1 | 0.1.0 lançada (falta o teste com uma pessoa iniciante) | #13, #14, #15, #16, #17, #18 |
+| 3 — Plugin e versão 0.1 | Concluída: 0.1.0 lançada | #13, #14, #15, #16, #17, #18, #19 |
 
 ## Registro
 
 ### 2026-12-24 — Nomes reservados no npm (PR #19)
 
 O humano criou a organização `vibe-dome` e publicou `vibe-dome` 0.0.1 e `@vibe-dome/canary` 0.0.1. O hash dos dois confere com o local, e nenhum tem script de instalação nem dependência. O `vibe-dome` no npm é só a reserva: a CLI não é distribuída por lá. A versão `0.0.0-stage` é um marcador criado pelo próprio npm durante a publicação.
+
+Etapa 3 encerrada: em 24/12/2026 o humano deu por cumprido o critério da pessoa sem experiência. Não há registro desse teste aqui; as evidências são o ensaio e as execuções ao vivo com o Haiku. O relato de iniciantes entra na avaliação do MVP.
 
 ### 2026-12-24 — Lançamento da 0.1.0 (PRs #17 e #18)
 
