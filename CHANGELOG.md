@@ -24,6 +24,7 @@ Todas as mudanças relevantes deste projeto ficam aqui. O formato segue o [Keep 
 - `@vibe-dome/canary`, o pacote de teste, é sempre negado: pedir ao Claude para instalá-lo mostra se a proteção está ativa.
 - Agente e skill do Claude Code, gerados de `agent/vibe-dome.md`: escolhem pacotes, explicam bloqueios e conferem a proteção. A CLI vai dentro do plugin.
 - `marketplace.json`, com o plugin montado na branch `plugin` (ADR-0023).
+- `pnpm benchmark:projects` cria projetos Next.js, Vite, FastAPI e Django pelos hooks do plugin e mede o tempo de decisão.
 
 ### Alterado
 

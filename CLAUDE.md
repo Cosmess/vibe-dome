@@ -62,6 +62,7 @@ pnpm test                        # Vitest, sem rede
 pnpm build                       # compila os pacotes
 pnpm fixtures:record             # regrava as fixtures (rede; só metadados; exige Node 22.18+)
 pnpm benchmark                   # roda os casos de pacote pelo check, com e sem rede (sem rede de verdade)
+pnpm benchmark:projects          # cria projetos reais pelos hooks do plugin montado (rede; só pacotes populares)
 pnpm build:plugin                # compila e monta plugins/claude-code/runtime
 pnpm smoke:plugin                # roda os hooks do plugin montado, sem rede
 pnpm plugin:branch               # grava o plugin montado na branch local `plugin`; não envia

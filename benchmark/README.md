@@ -7,7 +7,7 @@ benchmark/
   cases/       um caso por arquivo JSON; o nome do arquivo é o id
   fixtures/    respostas gravadas de npm, PyPI e OSV (só metadados)
   trees/       saídas reais de resolução de árvore (npm, pip e uv) para os leitores do core
-  scripts/     record-fixtures.ts e record-trees.ts: gravam fixtures e árvores
+  scripts/     record-fixtures.ts e record-trees.ts: gravam fixtures e árvores; projects.ts: projetos reais
   src/         formato dos casos, cenários sintéticos, fetch falso e execução dos casos
   test/        formato dos casos e das fixtures; o check contra todos os casos de pacote
 ```
@@ -17,6 +17,23 @@ benchmark/
 `src/harness.ts` roda cada caso de pacote pelo `check` do core, com rede (respostas gravadas ou sintéticas, por um `fetch` falso que só responde o que conhece) e sem rede. `test/run.test.ts` exige que todos acertem: é o critério da etapa 1. Os casos reais avaliam o pacote pedido com dados reais; a árvore é coberta pelos casos sintéticos (`src/scenarios.ts`) e pelos testes dos leitores do core com as saídas de `trees/`. Os casos de comando são do hook (etapa 2).
 
 `trees/` é gravado por `node benchmark/scripts/record-trees.ts` (npm, pip 25.3 ou superior e uv no PATH): só pacotes populares, sem instalar nada, com corte de 3 dias e só wheels no Python.
+
+## Projetos reais
+
+`pnpm build:plugin && pnpm benchmark:projects` cria Next.js, Vite, FastAPI e Django (os dois últimos com pip e com uv) numa pasta temporária. Cada comando passa pelos hooks do plugin montado e depois roda de verdade; no fim, o projeto tem de compilar ou carregar. Usa a rede, instala só pacotes populares e não roda no CI.
+
+O tempo é o da decisão do hook, com o cache vazio (frio) e na repetição (quente). "Refaz" é um bloqueio que o agente resolve sozinho, pedindo a versão anterior. Medido em 24/12/2026, num Mac, uma execução; o tempo frio depende da rede:
+
+| Projeto | Instalação mais lenta, frio | Quente | Bloqueios |
+|---|---|---|---|
+| Next.js (npm) | 2,5 s | 1,1 s | 0 |
+| Vite (npm) | 6,5 s | 0,4 s | 0 |
+| FastAPI (pip) | 9,3 s | 1,8 s | 0 |
+| FastAPI (uv) | 3,2 s | 0,2 s | 1 refeito pelo agente (versão com menos de 3 dias) |
+| Django (pip) | 2,9 s | 0,7 s | 0 |
+| Django (uv) | 1,9 s | 0,1 s | 0 |
+
+Comando que não instala nada leva cerca de 0,1 s. Numa execução anterior, no mesmo dia, o pior tempo frio foi 13,1 s (`npm install` do Vite).
 
 ## Formato de um caso
 
