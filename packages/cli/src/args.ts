@@ -12,10 +12,9 @@ export interface Args {
   version: boolean;
   cwd: string | undefined;
   tool: "pip" | "uv" | undefined;
-  python: string | undefined;
 }
 
-const VALUE_FLAGS = new Set(["--cwd", "--tool", "--python"]);
+const VALUE_FLAGS = new Set(["--cwd", "--tool"]);
 
 export function parseArgs(argv: string[]): Args {
   const args: Args = {
@@ -28,7 +27,6 @@ export function parseArgs(argv: string[]): Args {
     version: false,
     cwd: undefined,
     tool: undefined,
-    python: undefined,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i] as string;
@@ -45,7 +43,6 @@ export function parseArgs(argv: string[]): Args {
         if (value === undefined || value === "")
           throw new UsageError(`${flag} precisa de um valor`);
         if (flag === "--cwd") args.cwd = value;
-        else if (flag === "--python") args.python = value;
         else if (value === "pip" || value === "uv") args.tool = value;
         else throw new UsageError("--tool aceita pip ou uv");
         continue;

@@ -18,3 +18,8 @@ coverage/
 
 # Plugin montado por `pnpm build:plugin`
 /plugins/claude-code/runtime/
+/plugins/claude-code/agents/
+/plugins/claude-code/skills/
+/plugins/claude-code/LICENSE
+/plugins/claude-code/NOTICE
+/plugins/claude-code/README.md

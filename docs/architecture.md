@@ -35,7 +35,7 @@ Visão de alto nível do vibe-dome no MVP. Os detalhes de cada regra e do contra
 | `packages/core` | Contrato (`PackageRequest`, `Finding`, `Verdict`), regras, clientes de registry e OSV, cache, base local, resolução da árvore | Nada interno |
 | `packages/cli` | `check`, `scan`, `allow`, `doctor` e `remove`; textos em português | `core`, `hooks` (textos dos achados e exceções) |
 | `packages/hooks` | Leitor de comandos, autoproteção e adaptador do Claude Code (`PreToolUse` e `SessionStart`) | `core` |
-| `plugins/claude-code` | Plugin distribuído: `hooks/hooks.json`, lançadores, agente e skill. `pnpm build:plugin` copia o `core` e o `hooks` compilados para `runtime/` (fora do git) | `hooks` (copiado) |
+| `plugins/claude-code` | Plugin distribuído: `hooks/hooks.json`, lançadores, `bin/vibe-dome`, agente e skill. `pnpm build:plugin` gera o `runtime/`, o agente e a skill, fora do git; a versão distribuída fica na branch `plugin` ([ADR-0023](adr/0023-plugin-montado-em-branch-propria.md)) | `core`, `hooks` e `cli` (copiados) |
 | `agent/` | Fonte única das instruções do agente e o build do formato do Claude Code | — |
 | `benchmark/` | Casos, fixtures gravadas e, depois, o script de medição | `core` (a partir da etapa 1) |
 
