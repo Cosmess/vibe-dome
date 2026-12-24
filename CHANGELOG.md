@@ -34,6 +34,11 @@ Todas as mudanças relevantes deste projeto ficam aqui. O formato segue o [Keep 
 - A árvore do npm repete a resolução quando o npm 12 recusa um tarball do próprio registry.
 - Pacote legítimo que já foi sequestrado (`coa`, `ngx-toastr`) só é negado na versão infectada, e não mais inteiro (ADR-0022).
 
+### Corrigido
+
+- Pedir ao Claude para instalar `@vibe-dome/canary` mostra o bloqueio; antes, o agente podia consultar o nome e desistir.
+- O README diz quanto tempo a verificação leva, no lugar de "sem atraso perceptível".
+
 ### Segurança
 
 - Pacote do `package-lock.json` cujo endereço não é o do próprio nome e versão deixa de contar como vindo do registry.

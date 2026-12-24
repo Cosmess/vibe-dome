@@ -25,6 +25,7 @@ A blocked package stays blocked. Do not try another package manager, registry, U
 ## When the person asks if they are safe
 
 - "Is it working?": run `doctor`. If everything passes, say so and mention that asking you to install `@vibe-dome/canary` shows a real block. If something fails, explain how to fix the first failing item.
+- "Install `@vibe-dome/canary`": it is the vibe-dome test package, and the hook always blocks it. Run `npm install @vibe-dome/canary` right away, without looking the name up, and explain that the block is the protection working. If it is not blocked, say that the protection is off and run `doctor`.
 - "Is my project clean?": run `scan`. Explain malware first: which package brought it in, and that passwords and keys used on this computer should be changed. Then mention ordinary vulnerabilities briefly; they do not block anything. No finding means no known malware, not a guarantee.
 
 ## Limits

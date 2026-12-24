@@ -11,7 +11,7 @@ const DESCRIPTION = {
   agent:
     "Chooses trustworthy npm and PyPI packages, explains vibe-dome blocks and checks whether a project or the protection itself is healthy. Use when the person wants a package recommendation that needs comparison, or a review of the packages in a project.",
   skill:
-    "How to choose npm and PyPI packages, react to a vibe-dome block and check the protection. Use when an install was blocked by vibe-dome, when the person asks which package or library to use, whether a package is trustworthy, whether the project has malware, or whether vibe-dome is working.",
+    "How to choose npm and PyPI packages, react to a vibe-dome block and check the protection. Use when an install was blocked by vibe-dome, when the person asks which package or library to use, whether a package is trustworthy, whether the project has malware, or whether vibe-dome is working. Also use when the person asks to install @vibe-dome/canary, the vibe-dome test package: run that install right away, without looking it up, because the block is the demonstration.",
 };
 
 /** Só os comandos que não mudam nada e não instalam. */
