@@ -8,15 +8,18 @@ Registro do estado real e ponto de retomada entre sessões. Só entra aqui o que
 
 **Última atualização:** 2026-12-24
 
-**Onde paramos:** etapa 3 em andamento. Prontos o agente, a skill, a CLI dentro do plugin, o `marketplace.json`, as mensagens em português e inglês e o benchmark dos projetos reais.
+**Onde paramos:** a versão 0.1.0 foi lançada em 24/12/2026: branch `plugin` no commit `dc668f5`, montada a partir de `4f218a7`. As tarefas de código do MVP estão concluídas. O desenvolvimento para aqui, até a avaliação do MVP.
 
-**Próximo passo:** lançar a 0.1.0. Com os nomes reservados e o pedido explícito do humano: mergear a PR #17, e na `main` rodar `pnpm build:plugin`, `pnpm plugin:branch` e `git push origin plugin`. Depois, instalar pelo GitHub numa pasta pessoal vazia e parar para a avaliação do MVP.
+**Próximo passo:** avaliação do MVP pelo humano (SPEC, "Avaliação do MVP"). A etapa 4 não começa sem ela. Correção de bug ou falso positivo segue normalmente: nova versão no `plugin.json`, PR, e na `main` `pnpm build:plugin`, `pnpm plugin:branch` e `git push origin plugin`, com pedido do humano.
 
 O pacote `vibe-dome` no npm nasce como `NEW_PACKAGE`: o hook negaria `npx vibe-dome` pelo agente por 30 dias. Não atrapalha, porque o agente usa a CLI que vem no plugin.
 
 **Critério de uso:** o humano reforçou em 24/12/2026 que tem de ser fácil para vibecoders. Bloqueio que o agente resolve sozinho não chega à pessoa, e o dia a dia passa em silêncio.
 
-**Pendências do humano:** reservar `vibe-dome` e a organização `@vibe-dome` no npm (com `@vibe-dome/canary`) e `vibe-dome` no PyPI. Em 24/12/2026 os três nomes estavam livres (`npm view` e `pypi.org/pypi/vibe-dome/json` devolveram 404).
+**Pendências do humano:**
+- npm: publicar `vibe-dome` 0.0.1 (o npm exige a verificação em duas etapas da conta), criar a organização `vibe-dome` e publicar `@vibe-dome/canary` 0.0.1. No PyPI, o nome `vibe-dome` está reservado desde 24/12/2026.
+- Uma pessoa sem experiência ir de um bloqueio ao pacote certo sem ajuda: é o que falta para fechar a etapa 3.
+- Testar o plugin no Windows pela ferramenta PowerShell.
 
 **Particularidades do ambiente (macOS):**
 - Node 22.23.2 e pnpm 12.30.1 locais; o CI fixa a versão do pnpm pelo campo `packageManager`.
@@ -33,12 +36,20 @@ O pacote `vibe-dome` no npm nasce como `NEW_PACKAGE`: o hook negaria `npx vibe-d
 | Etapa | Estado | PR |
 |---|---|---|
 | Fundação da documentação | Concluída | #1 |
-| 0 — Fundação (código, fixtures e casos) | Concluída (falta a reserva dos nomes) | #2 |
+| 0 — Fundação (código, fixtures e casos) | Concluída (falta a reserva no npm) | #2 |
 | 1 — Núcleo e CLI | Concluída | #4, #5, #6, #7 |
 | 2 — Hook do Claude Code | Concluída (falta testar o PowerShell ao vivo) | #8, #9, #10, #11, #12 |
-| 3 — Plugin e versão 0.1 | Em andamento | #13, #14, #15, #16, #17 |
+| 3 — Plugin e versão 0.1 | 0.1.0 lançada (falta o teste com uma pessoa iniciante) | #13, #14, #15, #16, #17, #18 |
 
 ## Registro
+
+### 2026-12-24 — Lançamento da 0.1.0 (PRs #17 e #18)
+
+- Na `main`, em `4f218a7`: `pnpm lint` e `pnpm typecheck` sem erros, `pnpm test` com 886 testes passando e `pnpm smoke:plugin` sem falhas.
+- `git push origin plugin` criou a branch no GitHub, no commit `dc668f5`.
+- Instalação pelo GitHub, numa pasta pessoal vazia (macOS, Claude Code 2.1.326), com os comandos do README: versão 0.1.0 ligada, `doctor` "Protegido", `check npm axios` liberado com 27 pacotes verificados. Ao vivo com o Haiku, "instale @vibe-dome/canary" foi bloqueado e explicado.
+- PyPI: `vibe-dome` 0.0.1 publicado pelo humano, só para reservar o nome; o SHA-256 dos dois arquivos confere com o local.
+- Repositório: descrição, tópicos, as labels `falso-positivo` e `bypass`, que os modelos de issue já usavam sem existirem, e o relato privado de vulnerabilidades, que o `SECURITY.md` indicava e estava desligado.
 
 ### 2026-12-24 — Ensaio da 0.1 e correção da demonstração (PR #16)
 
