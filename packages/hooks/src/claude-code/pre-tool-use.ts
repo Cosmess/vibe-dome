@@ -54,7 +54,8 @@ export async function preToolUse(input: string, deps: HookDeps = {}): Promise<st
 }
 
 async function respond(input: string, deps: HookDeps): Promise<string> {
-  const event: unknown = JSON.parse(input);
+  // O Windows PowerShell 5.1 põe um BOM na frente do que repassa ao Node.
+  const event: unknown = JSON.parse(input.replace(/^\uFEFF/, ""));
   if (!isObj(event) || !isObj(event.tool_input)) throw new Error("entrada inesperada do hook");
   const tool = event.tool_input;
   const env = deps.env ?? process.env;

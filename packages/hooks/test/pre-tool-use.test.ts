@@ -231,6 +231,11 @@ describe("falha fechada", () => {
     },
   );
 
+  it("aceita o BOM que o Windows PowerShell acrescenta", async () => {
+    const event = { cwd: "/app", tool_name: "PowerShell", tool_input: { command: "ls" } };
+    expect(await preToolUse(`\uFEFF${JSON.stringify(event)}`)).toBe("");
+  });
+
   it("passou do prazo: nega e explica", async () => {
     const r = await hook("npm install axios", project(), {
       timeoutMs: 20,
